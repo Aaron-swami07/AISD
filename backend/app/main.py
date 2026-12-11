@@ -1,48 +1,52 @@
+import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+from app.api.health import router as health_router
+from app.api.v1.router import api_router
 from app.core.config import settings
+from app.core.logging import configure_logging
 
-from sqlalchemy import text
-
-from app.db.session import engine
-
-app = FastAPI(
-    title=settings.APP_NAME,
-    description="Intelligent University Sports Ecosystem",
-    version="1.0.0",
-)
+configure_logging(log_level=settings.LOG_LEVEL, debug=settings.DEBUG)
+logger = logging.getLogger(__name__)
 
 
-@app.get("/")
-def root():
-    return {
-        "message": "Welcome to UniSport AI!",
-        "status": "running",
-    }
+def create_app() -> FastAPI:
+    """Create and configure the FastAPI application."""
+    application = FastAPI(
+        title=settings.APP_NAME,
+        description="Intelligent University Sports Ecosystem",
+        version="1.0.0",
+    )
+
+    if settings.CORS_ORIGINS:
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.CORS_ORIGINS,
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+
+    @application.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        logger.error(
+            "Unhandled exception on %s %s (%s).",
+            request.method,
+            request.url.path,
+            type(exc).__name__,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={"detail": "Internal server error"},
+        )
+
+    application.include_router(health_router)
+    application.include_router(api_router, prefix=settings.API_V1_PREFIX)
+
+    return application
 
 
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy",
-        "application": settings.APP_NAME,
-        "environment": settings.APP_ENV,
-    }
-
-@app.get("/health/db")
-def database_health_check():
-    try:
-        with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
-
-        return {
-            "status": "healthy",
-            "database": "connected",
-        }
-
-    except Exception:
-        return {
-            "status": "unhealthy",
-            "database": "disconnected",
-        }
+app = create_app()
