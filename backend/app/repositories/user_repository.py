@@ -1,0 +1,42 @@
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.enums import UserRole
+from app.models.user import User
+
+
+class UserRepository:
+    """Database persistence operations for user accounts."""
+
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def get_by_email(self, email: str) -> User | None:
+        normalized_email = email.strip().lower()
+        statement = select(User).where(User.email == normalized_email)
+        return self.db.scalar(statement)
+
+    def get_by_id(self, user_id: str) -> User | None:
+        statement = select(User).where(User.id == user_id)
+        return self.db.scalar(statement)
+
+    def create(
+        self,
+        *,
+        full_name: str,
+        email: str,
+        password_hash: str,
+        role: UserRole = UserRole.STUDENT,
+        is_email_verified: bool = False,
+        is_active: bool = True,
+    ) -> User:
+        user = User(
+            full_name=full_name.strip(),
+            email=email.strip().lower(),
+            password_hash=password_hash,
+            role=role,
+            is_email_verified=is_email_verified,
+            is_active=is_active,
+        )
+        self.db.add(user)
+        return user

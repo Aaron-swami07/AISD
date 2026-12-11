@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
-api_router = APIRouter()
+from app.api.v1.auth import router as auth_router
 
-# Future v1 module routers (auth, profile, sports, lobbies, etc.) will be registered here.
+api_router = APIRouter()
+api_router.include_router(auth_router)
 

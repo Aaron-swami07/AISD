@@ -18,6 +18,42 @@ DEFAULT_CORS_ORIGINS: list[str] = [
 ]
 
 
+def _parse_str_list(
+    value: Any,
+    *,
+    default: list[str],
+    field_name: str,
+    normalize_domain: bool = False,
+) -> list[str]:
+    """Parse a list setting from a JSON array string, CSV string, or sequence."""
+    if value is None or value == "":
+        return list(default)
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
+            return list(default)
+        if stripped.startswith("["):
+            parsed = json.loads(stripped)
+            if not isinstance(parsed, list):
+                raise ValueError(f"{field_name} JSON value must be a list.")
+            items = [str(item) for item in parsed]
+        else:
+            items = stripped.split(",")
+    elif isinstance(value, (list, tuple)):
+        items = [str(item) for item in value]
+    else:
+        raise ValueError(f"{field_name} must be a list or comma-separated string.")
+
+    cleaned: list[str] = []
+    for item in items:
+        normalized = item.strip()
+        if normalize_domain:
+            normalized = normalized.lstrip("@").lower()
+        if normalized:
+            cleaned.append(normalized)
+    return cleaned
+
+
 class Settings(BaseSettings):
     APP_NAME: str = "UniSport AI"
     APP_ENV: str = "development"
@@ -33,24 +69,28 @@ class Settings(BaseSettings):
     DB_PASSWORD: str
 
     CORS_ORIGINS: Annotated[list[str], NoDecode] = list(DEFAULT_CORS_ORIGINS)
+    UNIVERSITY_EMAIL_DOMAINS: Annotated[list[str], NoDecode] = []
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: Any) -> list[str]:
         """Accept either a JSON array string, comma-separated string, or list."""
-        if value is None or value == "":
-            return list(DEFAULT_CORS_ORIGINS)
-        if isinstance(value, str):
-            stripped = value.strip()
-            if stripped.startswith("["):
-                parsed = json.loads(stripped)
-                if not isinstance(parsed, list):
-                    raise ValueError("CORS_ORIGINS JSON value must be a list.")
-                return [str(origin).strip() for origin in parsed if str(origin).strip()]
-            return [origin.strip() for origin in stripped.split(",") if origin.strip()]
-        if isinstance(value, (list, tuple)):
-            return [str(origin).strip() for origin in value if str(origin).strip()]
-        raise ValueError("CORS_ORIGINS must be a list or comma-separated string.")
+        return _parse_str_list(
+            value,
+            default=DEFAULT_CORS_ORIGINS,
+            field_name="CORS_ORIGINS",
+        )
+
+    @field_validator("UNIVERSITY_EMAIL_DOMAINS", mode="before")
+    @classmethod
+    def parse_university_email_domains(cls, value: Any) -> list[str]:
+        """Parse allowed university email domains case-insensitively."""
+        return _parse_str_list(
+            value,
+            default=[],
+            field_name="UNIVERSITY_EMAIL_DOMAINS",
+            normalize_domain=True,
+        )
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
