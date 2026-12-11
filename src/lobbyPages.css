@@ -1,0 +1,73 @@
+.lobbyPage{max-width:1180px;margin:18px auto 0;--round:26px}
+.campus .backLink,.crumbs,.stage,.eventLines,.eventLines span,.simulate,.rosterTabs,.rosterTabs button,.player,.confirmRow,.eventLog>div{display:flex;align-items:center}
+.campus .backLink{gap:8px;font-size:14px;color:#63635e;width:fit-content;padding:9px 0}
+.crumbs,.eventLog>div{justify-content:space-between;gap:10px}
+.lobbyPage .pageHead{margin:18px 0 28px}.lobbyPage .pageHead h1{font-size:clamp(38px,4vw,58px)}
+.stage{gap:7px;font:13px 'Space Mono';white-space:nowrap}.stage span{width:30px;height:3px;border-radius:4px;background:#ddd}.stage .on{background:var(--accent)}
+.buildGrid,.detailGrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:26px;align-items:start;margin-top:20px}
+.glassPanel{border:1px solid #e4e5e0;border-radius:var(--round);background:linear-gradient(140deg,#fff 44%,#fafaf8);box-shadow:inset 0 1px 3px #fffa,0 8px 28px #24200e05;overflow:hidden}
+.formBlock,.panelPad,.rosterBox{padding:clamp(20px,2.2vw,34px)}
+.lobbyPage h2{font-size:clamp(24px,2vw,30px)}
+.fieldSet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px 16px;margin:21px 0 0}
+.pick{display:block;font-size:15px;min-width:0}
+.pick select,.pick input,.simulate select{border:1px solid #deded9;background-color:#fff;border-radius:15px;height:50px;margin-top:9px;font-size:15px;cursor:pointer;padding:0 14px;text-overflow:ellipsis;min-width:0}
+.pick select,.simulate select{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23232322' stroke-width='1.8'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.pick :is(select,input):focus{outline:2px solid #ff693831;border-color:var(--accent)}
+.ruleLine{height:1px;background:var(--line);margin:28px 0}
+.datePick{margin-top:20px;gap:10px}.datePick button{padding:12px 4px;gap:6px;font-size:16px}
+.lobbyPage p{font-size:14px;color:#666760;line-height:1.55;margin:15px 0}
+.formBlock>p:last-child{margin:20px 0 0}
+.lobbyPage button:disabled{opacity:.48;cursor:not-allowed}
+.lobbyPhoto{min-height:clamp(280px,25vw,372px);position:relative;isolation:isolate;overflow:hidden;border-radius:var(--round);padding:clamp(24px,2.4vw,38px);display:flex;flex-direction:column;justify-content:space-between;color:white;background:#563620}
+.lobbyPhoto>.sportPhoto,.lobbyPhoto>.board{z-index:-2;animation:develop .48s ease-out}.lobbyPhoto .film{background:linear-gradient(12deg,#090805cc,transparent 68%)}
+.sportTitle{font-size:clamp(42px,4.6vw,74px);line-height:1.04;letter-spacing:-.065em}
+.photoMeta{margin-top:11px;display:flex;gap:10px;font-size:16px}
+.sidePanel .lobbyPhoto{border-radius:0;min-height:clamp(195px,16vw,260px);padding:22px}
+.sidePanel .sportTitle{font-size:clamp(34px,3vw,50px)}
+.sidePanel .photoMeta{font-size:14px;margin-top:6px}
+.eventLines{gap:14px 24px;flex-wrap:wrap;margin:24px 4px;font-size:15px}
+.eventLines span{gap:9px}.eventLines svg{color:#777870}
+.sidePanel .eventLines{flex-direction:column;align-items:start;margin:0;gap:13px}
+.capacity{margin-top:22px}
+.capacity strong{font-weight:500;font-size:17px}.capacity span{color:var(--muted);font-size:14px}
+.segments{display:flex;gap:4px;margin-top:12px}.segments i{border-radius:10px;flex:1;background:#e7e7e2;height:6px}.segments .filled{background:var(--accent)}
+.lobbyPage .solid,.lobbyPage .outline{min-height:48px}.lobbyPage .solid:disabled:hover{background:#191a18}
+.limit{display:block;text-align:center;color:var(--muted);font:12px 'Space Mono';margin-top:14px}
+.reviewList{margin:16px 0}.reviewList div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 0;border-bottom:1px solid var(--line)}
+.reviewList dt{color:var(--muted)}.reviewList dd{margin:0;text-align:right}
+.detailsSide{display:grid;gap:18px;min-width:0}
+.rosterTabs{gap:24px;border-bottom:1px solid var(--line);margin-bottom:7px}.rosterTabs button{color:#70706b;padding:0 0 14px;gap:7px;border-bottom:2px solid transparent}
+.rosterTabs button[aria-pressed=true]{border-color:var(--accent);color:var(--ink)}
+.rosterTabs small{display:grid;place-items:center;border-radius:50%;background:#efefea;color:#44443e;font:12px 'Space Mono';width:23px;height:23px}
+.player,.eventLog>div{padding:13px 0;gap:12px;border-bottom:1px solid #ecece9}
+.player:last-child,.eventLog>div:last-child{border:0;padding-bottom:0}
+.player strong{font-size:15px;font-weight:500;overflow-wrap:anywhere}
+.player small,.eventLog small{margin-left:auto;color:var(--muted);white-space:nowrap;font-size:13px}
+.portrait{display:grid;place-items:center;font-size:13px;width:39px;height:39px;flex:none;border-radius:50%;color:#6b321c;background:#ffe3d4}
+.color1{background:#dfeaf9;color:#1f446c}.color2{background:#e1efdf;color:#235a45}.color3{background:#ece4fc;color:#603580}
+.eventLog>div{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.management .pick{margin:18px 0 13px}
+.lobbyPage .danger{color:#b13213;font-size:14px;padding:10px 0 2px}.lobbyPage .danger:hover{text-decoration:underline}
+.statusBox{padding:13px 15px;background:#fff1e9;color:#9e3510;font-size:14px;border-radius:14px;margin:14px 0 5px;font-variant-numeric:tabular-nums}
+.confirmRow{gap:10px;flex-wrap:wrap}.confirmRow button{flex:1}
+.simulate{gap:10px;font:12px 'Space Mono';color:var(--muted);white-space:nowrap}.simulate select{width:155px;border-radius:35px;margin:0;font:500 14px 'Space Grotesk';height:39px;color:var(--ink)}
+@media(max-width:950px){
+.buildGrid,.detailGrid{grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:16px}
+.fieldSet{gap:16px 10px}.pick select,.pick input{font-size:14px;padding-left:10px}.datePick{gap:5px}.datePick button{font-size:14px;border-radius:13px}
+.rosterTabs{gap:16px}.rosterTabs button{font-size:14px}.eventLog>div{flex-direction:column;align-items:start;gap:5px}.eventLog small{margin-left:0}
+}
+@media(max-width:700px){
+.buildGrid,.detailGrid{grid-template-columns:1fr}.lobbyPage{max-width:600px;margin-top:7px;--round:21px}
+.detailMain{display:contents}.rosterBox{grid-row:4}.lobbyPhoto{min-height:240px}
+.eventLines{margin:4px 0;gap:11px 18px;font-size:14px}
+.sidePanel .eventLines{flex-direction:row;gap:12px 20px}
+.sidePanel .lobbyPhoto{min-height:185px}
+.pageHead .stage span{width:14px}.lobbyPage .pageHead{margin:8px 0 18px}.lobbyPage .pageHead h1{font-size:33px}
+.lobbyPage .stage{font-size:11px}.formBlock,.panelPad,.rosterBox{padding:19px}
+.datePick button{font-size:13px;padding-inline:0}.simulate{gap:5px;font-size:11px}.simulate select{width:132px;font-size:13px}
+}
+@media(max-width:400px){
+.stage span{display:none}.fieldSet{gap:14px 9px}.pick select{padding-right:24px;background-position:right 6px center}
+.datePick button{font-size:12px}.datePick button small{font-size:11px}.rosterTabs{gap:12px}.rosterTabs button{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.lobbyPhoto>.sportPhoto{animation:none}}

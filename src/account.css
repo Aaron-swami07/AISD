@@ -1,0 +1,95 @@
+@tailwind utilities;
+.accountPage{min-height:100dvh;display:grid;grid-template-columns:1fr 1fr;padding:18px;gap:18px}
+.accountPage a,.actions a{text-decoration:none;color:inherit}
+.scene{border-radius:32px;min-height:580px;background:#893f21;isolation:isolate;color:white;--pad:clamp(24px,3.5vw,66px)}
+.scene>img{animation:develop .85s ease-out both}
+@keyframes develop{from{opacity:.62;transform:scale(1.05)}}
+.shade{background:linear-gradient(180deg,#14080057,transparent 30%,transparent 53%,#1008029c)}
+.authBrand{display:inline-flex;align-items:center}
+.scene>.authBrand{position:absolute;top:var(--pad);left:var(--pad)}
+.scene .authBrand span{color:white}
+.sceneBottom{position:absolute;bottom:var(--pad);left:var(--pad);right:var(--pad)}
+.glassArrow,.sportTag{background:linear-gradient(125deg,#ffffff38,#ffffff12);border:1px solid #ffffff65;box-shadow:inset 0 1px 4px #fff3,0 3px 12px #0001;backdrop-filter:blur(15px) saturate(1.5);border-radius:100px}
+.sportTag{width:fit-content;font:13px 'Space Mono';padding:7px 14px}
+.sportTag i{width:7px;height:7px;background:#ff7042;border-radius:50%}
+.slogan{font-size:clamp(32px,4.95vw,105px);letter-spacing:-.07em;line-height:1.1;margin:18px 0 clamp(20px,4vh,50px)}
+.sceneSteps button{height:38px;width:14px;transition:width .35s}
+.sceneSteps button:after{content:'';display:block;height:4px;border-radius:4px;background:#fff6}
+.sceneSteps button[aria-current=true]{width:38px}
+.sceneSteps button[aria-current=true]:after{background:white}
+.glassArrow,.eye,.avatar{display:grid;place-items:center}
+.glassArrow{width:48px;height:48px;color:white}.glassArrow:hover{background:#fff4}
+.glassArrow:first-child svg{transform:rotate(180deg)}
+.accountSide{display:flex;flex-direction:column;padding:clamp(12px,2.3vw,42px);min-width:0}
+.topLine{min-height:32px}.browse{margin-left:auto;font-size:14px}.browse svg{color:var(--accent)}
+.dashboardLink{font-size:14px}
+.dashboardLink:hover{color:#be380d}
+@media(max-width:700px){.dashboardLink{display:none}}
+.formZone{margin:auto;width:min(100%,410px);padding:clamp(28px,5vh,68px) 0}
+.accountIntro{animation:appear .42s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+.accountIntro h1{font-size:clamp(36px,4.2vw,60px);line-height:1.06;white-space:nowrap;margin:0 0 12px;letter-spacing:-.065em}
+.accountIntro em{color:var(--accent);font-style:normal}
+.accountIntro p,.switch,.notice{color:#686866}
+.accountIntro p{font-size:16px;margin:0;line-height:1.55;overflow-wrap:anywhere}
+.accountPage form{gap:20px;margin-top:32px;grid-template-columns:minmax(0,1fr)}
+.field label,.prefLabel{display:block;font-size:15px;margin-bottom:9px}
+.fieldBox{border:1px solid #dededc;border-radius:16px;padding-left:17px;color:#777772;gap:12px;height:54px;transition:border .2s,box-shadow .2s;background:linear-gradient(115deg,#fcfcfb,#fff);box-shadow:0 2px 4px #00000003}
+.fieldBox:focus-within{border-color:#fa6736;box-shadow:0 0 0 4px #ff562615}
+.fieldBox svg{flex-shrink:0}
+.fieldBox input{padding:0;margin:0;border:0;border-radius:0;height:100%;background:transparent;color:var(--ink);min-width:0;outline:none;font:500 16px 'Space Grotesk';width:100%}
+.fieldBox input::placeholder{color:#858583;font-size:15px}
+.fieldBox input:last-child{margin-right:16px}.eye{flex:none;width:46px;height:46px;margin-right:3px;border-radius:50%}.eye:hover{color:black}
+.bad{border-color:#b63516}.error{color:#ac2b0e;font-size:14px;line-height:1.4}.field .error{margin-top:6px}
+.authSubmit{color:white;background:var(--ink);border-radius:50px;height:55px;margin-top:6px;font-size:17px}
+.authSubmit svg{color:#ff6a3d}.authSubmit:hover{background:#30302e}.authSubmit:disabled{opacity:.6}
+.switch{text-align:center;margin-top:24px;font-size:15px}
+.switch a,.switch button{color:var(--ink);border-bottom:1.5px solid var(--accent);padding-bottom:2px;margin-left:3px}
+.switch a:hover,.switch button:hover,.browse:hover{color:#be380d}
+.notice{font:12px 'Space Mono';text-align:center}.notice svg{flex:none}
+.phase{font:12px 'Space Mono';color:#686866;margin-bottom:19px}
+.phase span{width:30px;height:3px;border-radius:4px;background:#ddd}
+.phase span:first-child,.phase .filled{background:var(--accent)}
+.choices button{display:flex;align-items:center;gap:6px;border-radius:30px;border:1px solid #ddd;padding:12px 15px;font-size:15px}
+.choices button[aria-pressed=true]{background:#fff1ec;border-color:#ff7446;color:#9b2904}
+.actions{display:flex;align-items:center;gap:16px}
+.actions .avatar,.actions .loginLink{color:white;background:#161615;border-radius:60px;font-size:14px}
+.avatar{width:44px;height:44px}.loginLink{padding:13px 19px;display:block}
+@media(max-height:810px){
+.accountPage form{gap:14px;margin-top:22px}.formZone{padding:22px 0}.fieldBox{height:48px}.switch{margin-top:18px}.phase{margin-bottom:12px}.accountSide{padding-top:10px;padding-bottom:10px}
+}
+@media(max-width:930px){
+.accountPage{grid-template-columns:43% 1fr;padding:12px;gap:6px}
+.scene{--pad:22px}.glassArrow{width:40px;height:40px}.slogan{font-size:4.5vw}
+.notice{font-size:11px}
+}
+@media(max-width:850px){
+.actions{gap:9px}#create{padding:0 13px}.actions .loginLink{padding:12px 15px}main nav{gap:16px;left:47%}
+}
+@media(max-width:700px){
+.accountPage{display:flex;flex-direction:column;padding:12px;gap:0}
+.scene{min-height:0;height:clamp(138px,23dvh,220px);border-radius:22px;--pad:18px}
+.scene>img{object-position:50% 51%}.scene>.authBrand{top:17px}
+.sceneBottom{bottom:12px}.sportTag,.slogan{display:none}.glassArrow{width:36px;height:36px}
+.sceneSteps button{width:10px}.sceneSteps button[aria-current=true]{width:28px}
+.accountSide{padding:0 12px 8px;flex-grow:1}
+.topLine{position:absolute;top:29px;right:30px;color:white}
+.browse{font-size:13px;text-shadow:0 1px 3px #0005}.browse svg,.browse:hover{color:white}
+.formZone{padding:28px 0}.accountIntro h1{font-size:clamp(32px,9vw,44px)}
+.accountIntro p{font-size:15px}.accountPage form{margin-top:22px;gap:16px}
+.notice{font-size:10px}.switch{font-size:14px;margin-top:18px}
+.fieldBox,.authSubmit{height:50px}
+main nav{left:50%}.actions .avatar{width:39px;height:39px}.actions .loginLink{padding:11px 13px}
+}
+@media(max-width:410px){
+.actions #create{font-size:0;gap:0;width:40px;padding:0}.actions #create svg{width:18px}.actions{gap:8px}
+.scene .brand{font-size:18px}.scene .brand svg{width:26px}.browse{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.scene>img,.accountIntro{animation:none}}
+.smallNotice{display:none}
+@media(max-width:700px),(max-height:740px){
+ .smallNotice{display:block;font:11px/1.5 'Space Mono';color:#686866;margin-top:9px}
+ .accountSide:has(.smallNotice) .notice{display:none}
+ .smallNotice+form{margin-top:17px}
+}
+

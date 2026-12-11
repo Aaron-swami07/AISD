@@ -1,0 +1,161 @@
+.campus{--muted:#686963;--line:#e6e6e2;--soft:#f6f6f3;--pad:clamp(22px,5.2vw,94px);min-height:100dvh;background:#fff;color:#191a17}
+.campus :is(a,button){text-decoration:none;color:inherit}
+.campus a:hover,.campus .clear:hover{color:#c33d12}
+.campus svg{flex:none}
+.campusBar,.campusContent{width:min(100%,1540px);margin:auto;padding-inline:var(--pad)}
+.campusBar,.line,.sectionHead,.featureTop,.pageHead,.campusFoot,.cardTop,.cardBottom,.totals,.week,.groupTabs,.resultHead{display:flex;align-items:center;justify-content:space-between}
+.campusBar{height:94px;position:relative}
+.campusBar .brand svg{color:var(--accent)}
+.campusBar .brand{font-size:24px}
+.campus .tabs,.viewSwitch,.accountTools,.featureMeta,.featureMeta span,.cardBottom span,.arrows,.campus .solid,.campus .outline,.viewGame,.frost,.emptyDay,.sectionHead a,.campusFoot a,.facts span,.detailLines span,.searchBox,.filterBar,.toast,.scheduleRow,.emptyDay a{display:flex;align-items:center;gap:9px}
+.campus .tabs,.viewSwitch{padding:4px;border-radius:32px;background:var(--soft);gap:2px;border:1px solid #eeeee9}
+.campus .tabs{position:absolute;left:50%;transform:translateX(-50%)}
+.tabs a{padding:11px 21px;white-space:nowrap;color:#62645f;font-size:15px;border-radius:40px}
+.campus .tabs a[aria-current],.viewSwitch button[aria-pressed=true]{background:white;color:#141513;box-shadow:0 2px 8px #00000012,0 0 1px #0001}
+.tabs a[aria-current]:before{content:'';display:inline-block;width:7px;height:7px;background:var(--accent);margin:0 8px 2px 0;border-radius:50%}
+.orb,.initials,.viewSwitch button,.cardBottom b{border-radius:50%;display:grid;place-items:center}
+.accountTools{gap:14px}
+.orb,.initials{height:44px;width:44px;position:relative;border:1px solid var(--line);background:white}
+.orb i{position:absolute;right:8px;top:8px;border:1px solid white;width:9px;height:9px;background:var(--accent);border-radius:50%}
+.campus .initials,.campus .loginAction{background:#1b1b19;color:white;font-size:14px;border:0}
+.campus .loginAction{padding:12px 18px;border-radius:30px}
+.campus .initials:hover,.campus .loginAction:hover,.campus button.solid:hover{background:#343531;color:white}
+.pageHead{margin:clamp(24px,3.8vh,60px) 0 30px;gap:16px}
+.pageHead h1{font-size:clamp(40px,4vw,68px);margin-bottom:8px;overflow-wrap:anywhere}
+.pageHead em{color:var(--accent);font-style:normal}
+.subhead,.fine,.campusFoot,.modalBody p{color:var(--muted);font-size:15px;line-height:1.5}
+.campus .solid,.campus .outline,.viewGame{justify-content:center;border-radius:34px;font-size:15px;padding:0 22px;min-height:47px;white-space:nowrap;flex:none}
+.campus .solid{background:#191a18;color:white}.solid svg,.viewGame svg{color:var(--accent)}
+.campus .outline{background:white;border:1px solid #dcdcd7}
+.overview{display:grid;grid-template-columns:minmax(0,1.96fr) minmax(325px,1fr);gap:24px}
+.feature,.schedule,.gameCard{border-radius:28px;overflow:hidden}
+.feature{position:relative;isolation:isolate;background:#34251a;color:white;padding:clamp(24px,2.5vw,42px);display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(318px,26vw,436px)}
+.sportPhoto,.film,.board{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.feature>.sportPhoto,.feature>.board,.film{z-index:-1}
+.feature>.sportPhoto{animation:develop .6s ease-out}
+.film{background:linear-gradient(45deg,#090805ab,transparent 68%),linear-gradient(0deg,#08060344,transparent 68%)}
+.feature .photo1{object-position:50% 57%}.photo2{object-position:50% 34%}.photo6{object-position:50% 35%}
+.frost,.arrows .orb{backdrop-filter:blur(18px) saturate(1.4);background:linear-gradient(135deg,#fff3,#ffffff0f),#1113;border:1px solid #fff6;box-shadow:inset 0 1px 3px #fff2,0 1px 7px #0001;color:#fff}
+.frost{border-radius:36px;padding:9px 14px;font-size:14px;width:fit-content}
+.frost i{width:7px;height:7px;border-radius:50%;background:#93efb6}
+.frost i.orange{background:#ff6635}.frost i.full{background:#ffce74}
+.arrows .orb:hover{background:#ffffff50}
+.featureTitle{font-size:clamp(46px,5vw,82px);line-height:1.07;letter-spacing:-.065em;margin:32px 0 14px}
+.featureMeta{gap:20px;flex-wrap:wrap;font-size:15px}
+.featureMeta span{gap:7px}
+.feature .viewGame{background:white;color:#181916;gap:19px;margin-top:28px}.viewGame:hover{background:#fff2e8}
+.schedule{padding:clamp(19px,2vw,32px);display:flex;flex-direction:column;gap:18px;background:linear-gradient(150deg,#fff 50%,#fafaf8);border:1px solid var(--line);box-shadow:0 6px 24px #00000004}
+.campus h2{font-size:clamp(25px,2.15vw,36px);margin:0;letter-spacing:-.052em}
+.schedule h2{font-size:clamp(23px,1.8vw,32px)}
+.line a{display:grid;place-items:center}
+.week{gap:7px}.week button{border-radius:17px;background:#f6f6f4;flex:1;padding:10px 0 6px;display:grid;place-items:center;gap:4px;font-size:19px}
+.week button small,.scheduleRow small,.note small{display:block;color:var(--muted);font-size:12px}
+.week button[aria-pressed=true]{background:#191a17;color:white}.week button[aria-pressed=true] small{color:white}
+.week i{width:5px;height:5px;border-radius:50%}.week .hasGame{background:var(--accent)}
+.dayList{margin:auto 0;max-height:136px;overflow:auto}
+.emptyDay{padding:8px 0;justify-content:center;gap:15px;font-size:16px}
+.emptyDay>svg{color:#9a9a92}.emptyDay a{font-size:14px;color:#bc3d16;gap:5px;margin-top:5px}
+.totals{padding-top:17px;color:#64645f;font-size:13px;gap:5px;border-top:1px solid var(--line)}
+.scheduleRow{width:100%;text-align:left;gap:12px;padding:6px 0}
+.scheduleRow div{width:49px;height:49px;overflow:hidden;border-radius:13px;position:relative}
+.scheduleRow svg{margin-left:auto}.scheduleRow small{margin-top:4px}
+.sectionHead{margin:38px 0 20px}.sectionHead a{font-size:15px}
+.gameGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.campus .gameCard{border:1px solid var(--line);border-radius:23px;text-align:left;display:flex;flex-direction:column;background:#fff;box-shadow:0 4px 14px #00000004;transition:box-shadow .25s,border-color .25s}
+.gameCard:hover{box-shadow:0 8px 25px #0000000f;border-color:#d5d4ce}
+.gameArt,.detailPhoto{position:relative;width:100%;overflow:hidden;isolation:isolate}
+.gameArt{height:clamp(130px,12vw,195px)}
+.gameArt .sportPhoto{transition:transform .5s}.gameCard:hover img{transform:scale(1.045)}
+.gameArt .frost,.detailPhoto .frost{position:absolute;left:15px;top:15px;font-size:13px;padding:7px 11px;background:#16171259;gap:7px}
+.gameInfo{display:flex;flex-direction:column;flex:1;padding:19px 21px 14px;width:100%}
+.cardTop{gap:6px;flex-wrap:wrap;margin-bottom:13px}
+.cardTop strong{font-size:24px;font-weight:500;letter-spacing:-.05em}.cardTop span{font-size:13px;color:var(--muted)}
+.facts{display:flex;flex-direction:column;gap:7px;color:#545550;font-size:14px;margin-bottom:16px}
+.facts svg,.detailLines svg{color:#85867e}
+.cardBottom{margin-top:auto;gap:15px;justify-content:flex-start;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.cardBottom span:nth-child(2){color:var(--muted)}.cardBottom b{margin-left:auto;background:var(--soft);width:32px;height:32px}
+.gameCard:hover .cardBottom b{background:#191a18;color:white}
+.campusFoot{margin:36px 0 24px;color:var(--muted);font-size:14px;padding-top:20px;border-top:1px solid var(--line)}
+.campusFoot span{font:12px 'Space Mono'}
+.filterBar{gap:10px;flex-wrap:wrap}
+.searchBox,.choice select{height:48px;border:1px solid #deded9;border-radius:32px;min-width:0;background:white}
+.searchBox{padding:0 17px;flex:1;min-width:245px;color:#797973}
+.searchBox input,.choice select{margin:0;font-size:15px}
+.searchBox input{width:100%;border:0;outline:none;min-width:0;padding:0;color:var(--ink)}
+.searchBox:focus-within{border-color:var(--accent)}.choice{position:relative;display:block}
+.choice select{appearance:none;padding:0 36px 0 16px;cursor:pointer}
+.choice svg{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none}
+.resultHead,.groupTabs{gap:14px;margin:26px 0 18px;justify-content:flex-start}
+.resultHead strong{font-weight:500;font-size:19px;letter-spacing:-.04em}
+.resultHead .choice,.groupTabs .viewSwitch{margin-left:auto}
+.resultHead select{border:0;height:38px;padding-left:0;font-size:14px}
+.clear{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.viewSwitch{padding:3px}.viewSwitch button{width:34px;height:34px}
+.groupTabs>button{padding:12px 17px;border-radius:30px;font-size:15px;background:var(--soft);white-space:nowrap}
+.groupTabs small{margin-left:4px}.groupTabs>button[aria-pressed=true]{background:#191a17;color:white}
+.blank{display:grid;justify-items:center;gap:20px;text-align:center;padding:72px 14px;background:#fafaf8;border-radius:26px}
+.gameGrid.asList{grid-template-columns:1fr;gap:12px}
+.asList .gameCard{flex-direction:row;align-items:stretch}.asList .gameArt{height:auto;min-height:128px;width:24%;max-width:230px}
+.asList .gameInfo{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:16px}
+.asList .cardTop,.asList .facts{margin:0;flex-direction:column;align-items:start}.asList .cardBottom{border:none;margin:0;padding:0}
+.campusModal{width:min(470px,94vw);border:1px solid #fff9;background:#fffffff7;backdrop-filter:blur(22px);padding:0}
+.modalBody{padding:30px}.modalBody h2{font-size:32px;padding-right:37px}
+.dismiss{position:absolute;right:16px;top:16px;width:37px;height:37px;z-index:1}
+.detailPhoto{width:calc(100% + 60px);margin:-30px -30px 24px;height:175px}.modalBody p{margin:8px 0 16px;font-size:14px}
+.detailLines{display:grid;gap:12px;margin:21px 0 16px;font-size:15px}
+.meter{height:6px;background:#eeeee9;border-radius:12px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}
+.modalBody details{border-block:1px solid var(--line);padding:16px 0;margin:16px 0;font-size:14px}
+.modalBody summary{cursor:pointer;overflow-wrap:anywhere}.roster{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.roster span{padding:6px 10px;border-radius:14px;background:var(--soft);overflow-wrap:anywhere}
+.wide{width:100%;margin-top:10px}.warning,.modalBody .warning{color:#9d3618;background:#fff2ed;padding:14px;border-radius:14px;font-size:14px;margin-top:14px}
+.gameForm{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px;font-size:14px}
+.gameForm :is(select,input){height:47px;font-size:15px;min-width:0;color:#222}
+.gameForm .fine{align-self:end;padding-bottom:2px;font-size:13px}
+.spanBoth{grid-column:1/-1}.gameForm p{margin:0}
+.note{padding:16px 0;text-align:left;width:100%;border-bottom:1px solid var(--line);font-size:15px}.note small{margin-top:5px}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#181916ed;color:white;border-radius:30px;padding:15px 23px;box-shadow:0 6px 18px #0002;z-index:5;font-size:15px}.toast svg{color:#fc753e}
+.board{background:repeating-linear-gradient(45deg,#74351a,#8c4520 14px,#75361d 32px);display:grid;place-items:center}
+.board i{height:90%;aspect-ratio:1;background:radial-gradient(circle,#c5341a 4%,#251613 5% 9%,#efc792 10% 15%,#7c2411 16% 17%,#ecc48f 18% 55%,#842811 56% 57%,#ebc693 58%);border:8px solid #2d1b15;transform:rotate(20deg);box-shadow:0 8px 20px #0005}
+@media(max-width:1050px){
+.campus{--pad:3.6vw}.overview,.gameGrid{gap:16px}.gameInfo{padding:15px}
+.filterBar .searchBox{flex-basis:100%}.filterBar .choice{flex:1}
+.tabs a{padding:10px 15px}.featureMeta{font-size:14px;gap:10px}
+.cardTop strong{font-size:22px}.feature{padding:22px}
+.asList .gameInfo{grid-template-columns:1fr 1fr}.asList .cardBottom{grid-column:1/-1}
+}
+@media(max-width:890px){
+.campusBar .brand{font-size:20px}.campusBar .brand svg{width:33px;margin-right:6px}
+.campus .tabs{left:51%}.tabs a{font-size:14px;padding:10px 12px}
+.accountTools{gap:8px}.campusBar{height:76px}.campusBar .orb,.initials{height:38px;width:38px}
+.overview{grid-template-columns:minmax(0,1fr) 292px;gap:14px}.schedule{gap:14px;padding:17px}
+.totals{font-size:12px}.gameGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.overview~.gameGrid .gameCard:nth-child(3){display:none}
+.featureMeta{align-items:flex-start;flex-direction:column}.featureTitle{font-size:40px}
+.arrows{gap:5px}.arrows .orb{width:36px;height:36px}.frost{font-size:13px;padding:8px 11px}
+.feature .viewGame{margin-top:20px;min-height:42px}.sectionHead{margin:27px 0 16px}
+.groupTabs{gap:7px}.groupTabs>button{font-size:14px;padding:11px 13px}
+}
+@media(max-width:700px){
+.campus{--pad:17px}.campusBar{height:120px;padding-bottom:52px}
+.campus .tabs{top:67px;left:var(--pad);right:var(--pad);transform:none}.tabs a{text-align:center;flex:1;padding:10px 4px}
+.pageHead{margin:21px 0 22px;align-items:center;gap:8px}.pageHead h1{font-size:clamp(29px,6.8vw,37px)}
+.subhead{font-size:13px}.pageHead .solid{font-size:13px;gap:4px;padding:0 13px;min-height:41px}
+.overview{grid-template-columns:1fr}.feature{min-height:280px}.featureTitle{font-size:44px}
+.featureMeta{flex-direction:row;gap:11px;font-size:13px}.schedule{padding:20px}.week{gap:10px}
+.week button{padding:9px 0 5px}.emptyDay{justify-content:flex-start;padding:4px 0}
+.totals{font-size:13px}.groupTabs{flex-wrap:wrap}.groupTabs .viewSwitch{display:none}.groupTabs>button{font-size:13px;padding:10px}
+.filterBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filterBar .searchBox{grid-column:1/-1;min-width:0}
+.choice select{height:42px;font-size:14px}.resultHead{gap:7px;flex-wrap:wrap;margin:18px 0 13px}
+.resultHead strong{font-size:16px}.resultHead select{width:114px;padding:0 19px 0 4px;font-size:13px}.resultHead .choice svg{right:0}
+.resultHead .clear{font-size:13px;order:5}.campusFoot span{font-size:10px}.campusFoot{font-size:13px}
+.asList .gameInfo{display:flex;align-items:stretch;gap:10px}.asList .gameArt{width:31%;min-width:100px}.asList .frost{top:7px;left:6px;font-size:11px;gap:4px;padding:6px}
+}
+@media(max-width:540px){
+.gameGrid{grid-template-columns:1fr}.gameArt{height:158px}.overview~.gameGrid .gameCard:nth-child(3){display:flex}
+.gameInfo{padding:15px 18px}.cardTop{margin-bottom:10px}.facts{margin-bottom:12px}
+.asList .gameInfo{padding:13px}.asList .cardTop strong{font-size:19px}.asList .cardBottom{gap:6px;font-size:12px}.asList .cardBottom b{display:none}
+.asList .facts{font-size:13px}.groupTabs>button{padding:9px 8px;font-size:12px}.groupTabs small{margin-left:1px}
+.modalBody{padding:22px}.detailPhoto{margin:-22px -22px 21px;width:calc(100% + 44px)}
+}
+@media(prefers-reduced-motion:reduce){.feature>.sportPhoto{animation:none}.gameArt .sportPhoto{transition:none}}
+
