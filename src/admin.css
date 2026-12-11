@@ -1,0 +1,25 @@
+.admin .opHero{min-height:292px}
+.admin .opHero p{color:white;margin:6px 0 18px;font-size:15px}
+.admin .opHero h2{margin-bottom:0}.admin .opHero .film{background:linear-gradient(30deg,#281001cc,transparent 85%)}
+.adTools,.adSwitch,.adBars>div,.adMetrics .opStats,.adStack{display:grid;gap:14px}
+.adTools{grid-template-columns:1fr auto;margin:20px 0 12px}
+.adTools select,.admin select.adRange{width:auto;border-radius:32px;margin:0;padding:0 16px;height:48px;font-size:14px}
+.adTools .searchBox{min-width:0}
+.adTools .searchBox input{margin:0;border:0;background:none;padding:0;font-size:14px}
+.adSwitch{grid-template-columns:1fr auto;align-items:center;border-top:1px solid #eee;padding-top:15px}
+.admin .adSwitch input{appearance:none;margin:0;padding:3px;border-radius:24px;width:46px;cursor:pointer;background:#ddd}
+.adSwitch input:before{display:block;content:'';width:19px;height:19px;background:white;border-radius:50%;transition:transform .18s}
+.admin .adSwitch input:checked{background:#ff5626}.adSwitch input:checked:before{transform:translateX(19px)}
+.admin label span{font-size:16px;color:#181916}.admin .opRow span{min-width:0}
+.adLog span:nth-child(2),.adUser span:nth-child(2){flex:1}.adLog span:first-child,.adUser span:first-child{margin-right:0}
+.adBars{margin-top:24px;display:grid;gap:18px}
+.adBars>div{grid-template-columns:105px 1fr 28px;align-items:center;font-size:14px}
+.adBars>div>div{border-radius:12px;overflow:hidden;background:#eeeee9}
+.adBars i{display:block;background:linear-gradient(90deg,#ff5626,#ff9464);height:12px;border-radius:10px}
+.adBars b{text-align:right;font:14px 'Space Mono'}
+.adMetrics .opStats{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.statCell,.snapshot{padding:20px;font-size:14px}.snapshot{background:#f6f6f3;border-radius:16px;margin:10px 0;line-height:1.65}
+.admin :is(p,h3,.snapshot),.campusNotice{overflow-wrap:anywhere}
+.stockLine{margin-top:22px;font-size:14px}.stockLine .meter{margin-top:9px}
+.campusNotice{padding:15px 20px;background:#fff2e9;border-radius:16px;color:#812e13;font-size:15px}.campusNotice strong{margin-right:10px}
+@media(max-width:700px){.adTools{grid-template-columns:1fr}.adTools select{width:100%}.adMetrics .opStats{grid-template-columns:1fr 1fr}.adBars>div{grid-template-columns:88px 1fr 20px;font-size:13px;gap:8px}.admin .opHeading{flex-wrap:wrap}.admin .opHero{min-height:242px}.admin .adUser span:nth-child(2){min-width:130px}.admin .opStats b{font-size:33px}}

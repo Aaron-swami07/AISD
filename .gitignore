@@ -1,4 +1,14 @@
-﻿# Python
+
+# Node.js
+node_modules/
+
+# Build output
+dist/
+
+# Project files
+proof.jpg
+
+# Python
 __pycache__/
 *.py[cod]
 *.pyd

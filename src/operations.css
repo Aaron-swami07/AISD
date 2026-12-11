@@ -1,0 +1,48 @@
+.ops{--line:#e6e6e2;--muted:#696a65}
+.ops .pageHead h1{font-size:clamp(34px,4vw,62px)}
+.opLayout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr);align-items:start;gap:22px;margin-bottom:24px}
+.opBox,.opHero{border:1px solid var(--line);border-radius:26px;overflow:hidden;background:linear-gradient(130deg,#fff 35%,#fafaf8);box-shadow:0 5px 20px #16161604}
+.opPad{padding:24px}.ops h2{font-size:25px}.ops h3{margin:20px 0 8px;font-size:18px}
+.ops p,.ops small,.ops label{font-size:14px;line-height:1.55;color:var(--muted)}
+.ops small{display:block;font-size:13px;margin-top:4px}.ops button:disabled{opacity:.45;cursor:default}
+.opTabs,.opHeading,.opHeading button,.opVisit,.opRow{display:flex;align-items:center;gap:12px}
+.opTabs{gap:7px;flex-wrap:wrap;margin:0 0 23px}
+.opTabs button,.ops .mini{padding:10px 16px;border-radius:40px;background:#f5f5f2;white-space:nowrap;font-size:14px}
+.opTabs button[aria-pressed=true]{background:#181917;color:white}
+.ops .mini{border:1px solid #dededb;background:white;font-size:13px;padding:9px 14px}
+.ops :is(.mini,.opTabs button):enabled:hover{background:#333;color:white}
+.opHeading,.opRow{justify-content:space-between}.opHeading{margin-bottom:14px}.opHeading button{font-size:14px;gap:6px}
+.opHero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;padding:28px;color:white;min-height:276px}
+.opHero .sportPhoto{z-index:-2}.opHero .film{background:linear-gradient(25deg,#031223d9,transparent 88%)}
+.opHero h2{font-size:clamp(32px,3.4vw,50px);line-height:1.07;margin-bottom:20px}
+.opHero .viewGame{background:white;color:#191916}
+.opStats{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-self:stretch}
+.opStats button{position:relative;padding:20px;text-align:left;font-size:14px}
+.opStats b{display:block;font-size:40px;font-weight:500;letter-spacing:-.06em;margin-bottom:5px}
+.opStats svg{position:absolute;right:16px;top:17px;color:var(--accent)}
+.opStats button:hover,.ops .task:hover{border-color:#ff8760}
+.opRow,.opVisit{width:100%;text-align:left;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.opRow{padding:16px 0;border-bottom:1px solid var(--line)}.opRow:last-child{border:0}
+.opVisit{flex:1;min-width:0}
+.opRow>span:first-child,.caseItem span:nth-child(2){margin-right:auto}
+.opVisit:hover,.caseItem:hover,.opHeading button:hover{color:#be3d13}
+.opRow svg{flex:none}
+.opIcon,.thumb{position:relative;background:#f3f3ef;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex:none;overflow:hidden}
+.thumb{width:64px;height:51px;border-radius:14px}
+.opBadge{display:inline-block;font-size:12px;padding:6px 10px;border-radius:28px;color:#a9340c;background:#ffefe6}
+.fresh .opIcon{background:#ffede5;color:#cd4516}
+.inboxList .opRow{padding:21px 23px}
+.inboxList small{margin:0 0 5px;font:12px 'Space Mono'}
+.readDot{padding:9px}.readDot:after{content:'';display:block;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.ops .task{display:block;text-align:left;width:100%;border:1px solid #ece6db;background:#fffaf5;border-radius:15px;padding:16px;font-size:15px;margin-top:15px}
+.task~.noTasks{display:none}
+.ops .statement{background:#f5f5f2;padding:14px 16px;border-radius:14px;margin:10px 0;overflow-wrap:anywhere;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.ops textarea,.ops input,.ops select{width:100%;font:500 15px 'Space Grotesk';color:#181916;border:1px solid #d9d9d5;padding:12px;border-radius:14px;margin-top:6px;resize:vertical}
+.ops .opSearch{max-width:440px;border-radius:30px;padding-left:18px;margin-bottom:14px}
+.ops .tourney{grid-template-columns:1fr 1.4fr auto;align-items:end;margin-bottom:20px}
+.ops [role=alert]{color:#a22d0b}.ops details{padding:16px 0;border-top:1px solid var(--line)}.ops summary{cursor:pointer}
+.campusFoot{gap:14px;flex-wrap:wrap}
+@media(max-width:930px){.opLayout{grid-template-columns:1fr;gap:16px}.opStats{grid-template-columns:repeat(4,1fr)}.opStats button{padding:15px}.inboxList{order:2}.ops .tourney{grid-template-columns:1fr}.opHero{min-height:240px}.opTabs button{font-size:13px;padding:9px 13px}}
+@media(max-width:600px){.ops .pageHead{flex-wrap:wrap;gap:15px}.ops .pageHead h1{font-size:33px}.ops .outline{font-size:13px;min-height:40px;padding:0 14px}.opStats{grid-template-columns:1fr 1fr}.opPad,.inboxList .opRow{padding:16px}.opRow{gap:8px;flex-wrap:wrap}.opTabs{gap:5px}.opTabs button{padding:8px 10px}.opHero{padding:20px}.opHero h2{font-size:32px}.ops h2{font-size:22px}.opIcon{width:34px;height:34px}.opRow,.opVisit{font-size:14px}.opRow small{font-size:12px}.opRow .thumb{width:45px;height:45px}.opBadge{font-size:11px}.campusFoot{font-size:12px}.ops .mini{padding:8px 10px}}
+
+.checkList{padding:5px 16px;background:#f7f7f4;border-radius:16px;margin:10px 0}.checkList>div{display:flex;justify-content:space-between;align-items:center;padding:10px 0;gap:10px;font-size:14px}.checkList small{margin:0}.opHero .viewGame{color:#191916}.ops .opHero h2{font-size:clamp(29px,3.2vw,46px)}@media(min-width:701px) and (max-width:930px){.ops>.opTabs button{padding:9px 9px;font-size:12px}}
