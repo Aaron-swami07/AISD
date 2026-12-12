@@ -1,13 +1,17 @@
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
 from sqlalchemy import Boolean, DateTime, Enum as SAEnum, Index, String, UniqueConstraint, func, text
-from sqlalchemy.orm import Mapped, mapped_column, validates
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.db.base import Base
 from app.models.enums import UserRole
 from app.utils.datetime import utc_now
+
+if TYPE_CHECKING:
+    from app.models.email_verification_token import EmailVerificationToken
 
 
 class User(Base):
@@ -62,6 +66,11 @@ class User(Base):
         default=utc_now,
         onupdate=utc_now,
         server_default=func.now(),
+    )
+
+    verification_tokens: Mapped[list["EmailVerificationToken"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
     )
 
     @validates("email")

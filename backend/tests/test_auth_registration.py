@@ -240,9 +240,11 @@ def test_openapi_documents_only_implemented_auth_endpoints(client: TestClient) -
     schema = client.get("/openapi.json").json()
     paths = schema["paths"]
 
-    assert "/api/v1/auth/register" in paths
     assert "post" in paths["/api/v1/auth/register"]
-    assert "/api/v1/auth/login" not in paths
+    assert "post" in paths["/api/v1/auth/verify-email"]
+    assert "post" in paths["/api/v1/auth/resend-verification"]
+    assert "post" in paths["/api/v1/auth/login"]
+    assert "get" in paths["/api/v1/auth/me"]
     user_schema_props = schema["components"]["schemas"]["UserPublicResponse"]["properties"]
     assert "password_hash" not in user_schema_props
 

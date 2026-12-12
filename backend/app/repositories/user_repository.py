@@ -11,13 +11,17 @@ class UserRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def get_by_email(self, email: str) -> User | None:
+    def get_by_email(self, email: str, *, for_update: bool = False) -> User | None:
         normalized_email = email.strip().lower()
         statement = select(User).where(User.email == normalized_email)
+        if for_update:
+            statement = statement.with_for_update()
         return self.db.scalar(statement)
 
-    def get_by_id(self, user_id: str) -> User | None:
+    def get_by_id(self, user_id: str, *, for_update: bool = False) -> User | None:
         statement = select(User).where(User.id == user_id)
+        if for_update:
+            statement = statement.with_for_update()
         return self.db.scalar(statement)
 
     def create(
