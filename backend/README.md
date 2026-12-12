@@ -4,6 +4,10 @@
 
 The authentication subsystem uses FastAPI, SQLAlchemy 2.x, MySQL 8 (InnoDB), Argon2id password hashing, SHA-256 hashed single-use email verification tokens, and PyJWT bearer access tokens.
 
+## Database Compatibility
+
+MySQL **8.0.16 or newer** is required. The Sports Catalog schema relies on enforced `CHECK` constraints for sport categories and game-format player limits; MySQL versions before 8.0.16 parse but ignore `CHECK` constraints.
+
 Public registration creates `STUDENT` accounts only and restricts email addresses to the configured university domain allowlist (`UNIVERSITY_EMAIL_DOMAINS=kletech.ac.in`).
 
 ## Authentication Workflows

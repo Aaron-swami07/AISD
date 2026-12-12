@@ -20,25 +20,47 @@ def client() -> Generator[TestClient, None, None]:
 
 @pytest.fixture(scope="session")
 def test_db_engine() -> Generator[Engine, None, None]:
-    """Provide an engine ONLY for an explicitly configured separate MySQL test DB.
+    """Provide an engine only for explicitly configured disposable MySQL test DB access.
 
-    Never falls back to the development database (`settings.DB_NAME`).
+    Test connection settings never fall back to application credentials or host.
     """
     test_db_name = os.getenv("TEST_DB_NAME", "").strip()
     if not test_db_name:
-        pytest.skip("Set TEST_DB_NAME to a separate MySQL test database to run integration tests.")
+        pytest.skip("Set TEST_DB_* variables for a separate disposable MySQL test database.")
 
-    if test_db_name == settings.DB_NAME or test_db_name == "unisport_ai":
+    if test_db_name.casefold() in {settings.DB_NAME.casefold(), "unisport_ai"}:
         pytest.fail(
             f"Refusing to run integration tests against development database '{test_db_name}'."
         )
 
+    normalized_db_name = test_db_name.casefold()
+    if not (normalized_db_name.startswith("test_") or normalized_db_name.endswith("_test")):
+        pytest.fail(
+            "Refusing integration tests unless TEST_DB_NAME starts with 'test_' "
+            "or ends with '_test'."
+        )
+
+    test_db_host = os.getenv("TEST_DB_HOST", "").strip()
+    test_db_port = os.getenv("TEST_DB_PORT", "").strip()
+    test_db_user = os.getenv("TEST_DB_USER", "").strip()
+    test_db_password = os.getenv("TEST_DB_PASSWORD", "")
+    if not all((test_db_host, test_db_port, test_db_user, test_db_password)):
+        pytest.skip(
+            "Set TEST_DB_HOST, TEST_DB_PORT, TEST_DB_USER, and TEST_DB_PASSWORD; "
+            "application database settings are never used as fallbacks."
+        )
+
+    try:
+        parsed_test_db_port = int(test_db_port)
+    except ValueError:
+        pytest.fail("TEST_DB_PORT must be an integer.")
+
     test_db_url = URL.create(
         drivername="mysql+pymysql",
-        username=os.getenv("TEST_DB_USER", settings.DB_USER),
-        password=os.getenv("TEST_DB_PASSWORD", settings.DB_PASSWORD),
-        host=os.getenv("TEST_DB_HOST", settings.DB_HOST),
-        port=int(os.getenv("TEST_DB_PORT", str(settings.DB_PORT))),
+        username=test_db_user,
+        password=test_db_password,
+        host=test_db_host,
+        port=parsed_test_db_port,
         database=test_db_name,
     )
     engine = create_engine(test_db_url, pool_pre_ping=True)

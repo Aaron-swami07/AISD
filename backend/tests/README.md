@@ -12,13 +12,16 @@ Unit and FastAPI route tests use dependency overrides and mocks so they never mo
 
 ## Running MySQL integration tests
 
-Integration tests marked with `@pytest.mark.integration` require an explicitly configured **separate** test database. They are skipped automatically unless `TEST_DB_NAME` is set to a database name other than the development database (`unisport_ai`).
+Integration tests marked with `@pytest.mark.integration` require an explicitly configured **separate disposable MySQL test database**. They are skipped unless all database connection `TEST_DB_*` variables are set. The database name must start with `test_` or end with `_test`, and must not match `DB_NAME` or `unisport_ai`. Test connection settings never fall back to the application's database host, user, or password.
 
-Optional environment variables:
+The Sports Catalog migration integration tests create and remove only the `sports` and `game_formats` tables. They also require the explicit opt-in `TEST_DB_ALLOW_SCHEMA_CHANGES=YES`; they abort if either table already exists. Use an empty, disposable test schema.
 
-- `TEST_DB_NAME` (required to run integration tests; must not equal `DB_NAME` / `unisport_ai`)
-- `TEST_DB_HOST` (defaults to `DB_HOST`)
-- `TEST_DB_PORT` (defaults to `DB_PORT`)
-- `TEST_DB_USER` (defaults to `DB_USER`)
-- `TEST_DB_PASSWORD` (defaults to `DB_PASSWORD`)
+Required/opt-in test environment variables:
+
+- `TEST_DB_NAME` (required; use a dedicated database name starting `test_` or ending `_test`)
+- `TEST_DB_HOST` (required; no fallback to `DB_HOST`)
+- `TEST_DB_PORT` (required; no fallback to `DB_PORT`)
+- `TEST_DB_USER` (required; no fallback to `DB_USER`)
+- `TEST_DB_PASSWORD` (required; no fallback to `DB_PASSWORD`)
+- `TEST_DB_ALLOW_SCHEMA_CHANGES=YES` (required only for catalog migration/constraint integration tests)
 

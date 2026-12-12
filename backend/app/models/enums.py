@@ -7,3 +7,10 @@ class UserRole(str, Enum):
     STUDENT = "STUDENT"
     SPORTS_COORDINATOR = "SPORTS_COORDINATOR"
     ADMINISTRATOR = "ADMINISTRATOR"
+
+
+class SportCategory(str, Enum):
+    """Supported university sport categories."""
+
+    INDOOR = "INDOOR"
+    OUTDOOR = "OUTDOOR"
