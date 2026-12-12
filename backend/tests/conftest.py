@@ -7,6 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import URL, Engine
 
 from app.core.config import settings
+from app.db.timezone import configure_mysql_utc_session
 from app.main import app
 
 
@@ -64,6 +65,7 @@ def test_db_engine() -> Generator[Engine, None, None]:
         database=test_db_name,
     )
     engine = create_engine(test_db_url, pool_pre_ping=True)
+    configure_mysql_utc_session(engine)
     try:
         yield engine
     finally:

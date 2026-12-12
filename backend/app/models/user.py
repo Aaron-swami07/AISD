@@ -3,10 +3,11 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
-from sqlalchemy import Boolean, DateTime, Enum as SAEnum, Index, String, UniqueConstraint, func, text
+from sqlalchemy import Boolean, Enum as SAEnum, Index, String, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.db.base import Base
+from app.db.types import UTCDateTime
 from app.models.enums import UserRole
 from app.utils.datetime import utc_now
 
@@ -55,13 +56,13 @@ class User(Base):
         server_default=sa.true(),
     )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         nullable=False,
         default=utc_now,
         server_default=func.now(),
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         nullable=False,
         default=utc_now,
         onupdate=utc_now,

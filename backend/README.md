@@ -10,6 +10,14 @@ MySQL **8.0.16 or newer** is required. The Sports Catalog schema relies on enfor
 
 Public registration creates `STUDENT` accounts only and restricts email addresses to the configured university domain allowlist (`UNIVERSITY_EMAIL_DOMAINS=kletech.ac.in`).
 
+## Timestamp Convention
+
+- Application datetimes are timezone-aware UTC values. MySQL connections establish UTC as the session timezone.
+- Existing authentication and Sports Catalog timestamp columns retain their current database precision.
+- New gameplay deadline and lifecycle timestamp columns must use SQLAlchemy `UTCDateTime(fsp=6)` and matching MySQL `DATETIME(6)` migration columns.
+- Any model column declared with `UTCDateTime(fsp=6)` must have the same fractional-second precision in its migration.
+- Python datetime microsecond support does not mean the database column preserves microseconds; verify the mapped SQL type and migration precision together.
+
 ## Authentication Workflows
 
 ### 1. Student Registration (`POST /api/v1/auth/register`)

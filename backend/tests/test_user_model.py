@@ -1,5 +1,5 @@
 from collections.abc import Generator
-from datetime import timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import create_engine
@@ -12,7 +12,6 @@ from app.db.base import Base
 from app.models.enums import UserRole
 from app.models.user import User
 from app.schemas.user import UserPublicResponse
-from app.utils.datetime import from_db_utc
 
 
 @pytest.fixture
@@ -81,7 +80,7 @@ def test_user_model_enforces_unique_normalized_email(sqlite_session: Session) ->
     sqlite_session.rollback()
 
 
-def test_user_timestamps_use_utc_and_schema_normalizes_db_datetime(sqlite_session: Session) -> None:
+def test_user_timestamps_are_utc_and_exposed_as_utc(sqlite_session: Session) -> None:
     user = User(
         full_name="Time User",
         email="time@kletech.ac.in",
@@ -91,8 +90,27 @@ def test_user_timestamps_use_utc_and_schema_normalizes_db_datetime(sqlite_sessio
     sqlite_session.commit()
     sqlite_session.refresh(user)
 
-    assert from_db_utc(user.created_at).tzinfo is timezone.utc
-    assert from_db_utc(user.updated_at).tzinfo is timezone.utc
+    assert user.created_at.tzinfo is timezone.utc
+    assert user.updated_at.tzinfo is timezone.utc
 
     public = UserPublicResponse.model_validate(user)
     assert public.created_at.tzinfo is timezone.utc
+
+
+def test_user_datetime_persistence_normalizes_offset_to_utc(sqlite_session: Session) -> None:
+    offset = timezone(timedelta(hours=5, minutes=30))
+    created_at = datetime(2026, 12, 11, 21, 30, 12, 123456, tzinfo=offset)
+    user = User(
+        full_name="Offset Time User",
+        email="offset-time@kletech.ac.in",
+        password_hash=hash_password("CampusPlay2026"),
+        created_at=created_at,
+        updated_at=created_at,
+    )
+    sqlite_session.add(user)
+    sqlite_session.commit()
+    sqlite_session.refresh(user)
+
+    expected = datetime(2026, 12, 11, 16, 0, 12, 123456, tzinfo=timezone.utc)
+    assert user.created_at == expected
+    assert user.updated_at == expected

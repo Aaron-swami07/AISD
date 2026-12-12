@@ -6,6 +6,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
+from app.db.timezone import configure_mysql_utc_session
 
 
 # Build the database URL safely
@@ -25,6 +26,7 @@ engine = create_engine(
     pool_pre_ping=True,
     echo=settings.DEBUG,
 )
+configure_mysql_utc_session(engine)
 
 
 # Create database sessions

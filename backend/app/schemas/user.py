@@ -1,9 +1,8 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr
 
 from app.models.enums import UserRole
-from app.utils.datetime import from_db_utc
 
 
 class UserPublicResponse(BaseModel):
@@ -18,10 +17,3 @@ class UserPublicResponse(BaseModel):
     is_email_verified: bool
     is_active: bool
     created_at: datetime
-
-    @field_validator("created_at", mode="before")
-    @classmethod
-    def normalize_created_at_utc(cls, value: datetime) -> datetime:
-        if isinstance(value, datetime):
-            return from_db_utc(value)
-        return value

@@ -24,7 +24,7 @@ from app.repositories.email_verification_repository import EmailVerificationRepo
 from app.repositories.rate_limit_repository import AuthRateLimitRepository
 from app.repositories.user_repository import UserRepository
 from app.services.email_service import EmailDeliveryError, EmailService
-from app.utils.datetime import from_db_utc, utc_now
+from app.utils.datetime import to_utc, utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -35,8 +35,8 @@ def _utc_now_seconds() -> datetime:
 
 
 def _db_utc_seconds(dt: datetime) -> datetime:
-    """Normalize a database datetime to whole-second UTC precision."""
-    return from_db_utc(dt).replace(microsecond=0)
+    """Normalize an ORM datetime to whole-second UTC precision."""
+    return to_utc(dt).replace(microsecond=0)
 
 
 class RegistrationConfigurationError(Exception):

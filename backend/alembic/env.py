@@ -7,6 +7,7 @@ from sqlalchemy.engine import URL
 
 from app.core.config import settings
 from app.db.base import Base
+from app.db.timezone import configure_mysql_utc_session
 import app.models  # noqa: F401 - register future SQLAlchemy models for autogenerate
 
 
@@ -54,6 +55,7 @@ def run_migrations_online() -> None:
         DATABASE_URL,
         poolclass=pool.NullPool,
     )
+    configure_mysql_utc_session(connectable)
 
     with connectable.connect() as connection:
         context.configure(

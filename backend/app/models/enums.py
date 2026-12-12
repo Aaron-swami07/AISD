@@ -14,3 +14,21 @@ class SportCategory(str, Enum):
 
     INDOOR = "INDOOR"
     OUTDOOR = "OUTDOOR"
+
+
+class GameStatus(str, Enum):
+    """Persisted lifecycle states for a game."""
+
+    CONFIRMED = "CONFIRMED"
+    IN_PROGRESS = "IN_PROGRESS"
+    COMPLETED = "COMPLETED"
+    CANCELLED = "CANCELLED"
+    CLOSED = "CLOSED"
+    ENDED_EARLY = "ENDED_EARLY"
+
+
+class ParticipantStatus(str, Enum):
+    """Seat participation state; LEFT records a released participation."""
+
+    CONFIRMED = "CONFIRMED"
+    LEFT = "LEFT"
