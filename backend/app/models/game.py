@@ -33,6 +33,13 @@ class Game(Base):
         CheckConstraint(
             "target_player_count > 0", name="ck_games_target_player_positive"
         ),
+        CheckConstraint(
+            "minimum_player_count > 0", name="ck_games_minimum_player_positive"
+        ),
+        CheckConstraint(
+            "minimum_player_count <= target_player_count",
+            name="ck_games_minimum_player_lte_target",
+        ),
         Index("ix_games_status_scheduled_start", "status", "scheduled_start_at"),
         Index("ix_games_creator_status", "creator_id", "status"),
         {
@@ -63,6 +70,7 @@ class Game(Base):
     )
     venue_description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     target_player_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    minimum_player_count: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[GameStatus] = mapped_column(
         SAEnum(
             GameStatus,

@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,11 +20,32 @@ class UserRepository:
             statement = statement.with_for_update()
         return self.db.scalar(statement)
 
-    def get_by_id(self, user_id: str, *, for_update: bool = False) -> User | None:
+    def get_by_id(
+        self,
+        user_id: str,
+        *,
+        for_update: bool = False,
+        populate_existing: bool = False,
+    ) -> User | None:
         statement = select(User).where(User.id == user_id)
         if for_update:
             statement = statement.with_for_update()
+        if populate_existing:
+            statement = statement.execution_options(populate_existing=True)
         return self.db.scalar(statement)
+
+    def lock_many_by_id(self, user_ids: Iterable[str]) -> dict[str, User]:
+        """Lock and refresh users in deterministic order to avoid lock cycles."""
+        locked: dict[str, User] = {}
+        for user_id in sorted(set(user_ids)):
+            user = self.get_by_id(
+                user_id,
+                for_update=True,
+                populate_existing=True,
+            )
+            if user is not None:
+                locked[user_id] = user
+        return locked
 
     def create(
         self,

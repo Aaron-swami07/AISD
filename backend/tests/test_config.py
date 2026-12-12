@@ -54,6 +54,18 @@ def test_university_email_domains_parsing_and_fail_closed_default() -> None:
     ]
 
 
+def test_campus_timezone_defaults_to_kolkata_and_can_be_overridden(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("CAMPUS_TIMEZONE", raising=False)
+    default_settings = Settings(_env_file=None, DB_PASSWORD="dummy")
+    assert default_settings.CAMPUS_TIMEZONE == "Asia/Kolkata"
+
+    monkeypatch.setenv("CAMPUS_TIMEZONE", "Europe/London")
+    overridden_settings = Settings(_env_file=None, DB_PASSWORD="dummy")
+    assert overridden_settings.CAMPUS_TIMEZONE == "Europe/London"
+
+
 @pytest.mark.parametrize("prod_env", ["production", "  Production ", "prod", " PROD "])
 @pytest.mark.parametrize(
     "bad_secret",

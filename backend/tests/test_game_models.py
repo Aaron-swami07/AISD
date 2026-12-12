@@ -7,17 +7,19 @@ from pathlib import Path
 import pytest
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
-from sqlalchemy import ForeignKeyConstraint, create_engine, event, select, text
+from sqlalchemy import ForeignKeyConstraint, Integer, create_engine, event, select, text
 from sqlalchemy.dialects import mysql
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
+from alembic.util import CommandError
 
 from app.core.security import hash_password
 from app.db.base import Base
 from app.db.types import UTCDateTime
 from app.models.enums import GameStatus, ParticipantStatus, UserRole
 from app.models.game import Game, GameLifecycleEvent, GameParticipant
+from app.models.game_penalty import GamePenaltyLedgerEntry
 from app.models.sport import GameFormat, Sport
 from app.models.user import User
 
@@ -77,6 +79,7 @@ def _game_fixture(session: Session) -> tuple[Game, User, User]:
         scheduled_start_at=datetime(2027, 1, 2, 12, 0, tzinfo=timezone.utc),
         venue_description="College-provided descriptive venue",
         target_player_count=4,
+        minimum_player_count=2,
     )
     session.add_all([game, participant_user])
     session.flush()
@@ -242,6 +245,7 @@ def test_missing_game_format_foreign_key_is_rejected(game_session: Session) -> N
             game_format_id="missing-format-id",
             scheduled_start_at=datetime(2027, 1, 2, 12, 0, tzinfo=timezone.utc),
             target_player_count=4,
+            minimum_player_count=2,
         )
     )
 
@@ -259,6 +263,7 @@ def test_lifecycle_event_cannot_reference_participant_from_another_game(
         game_format=first_game.game_format,
         scheduled_start_at=datetime(2027, 1, 3, 12, 0, tzinfo=timezone.utc),
         target_player_count=4,
+        minimum_player_count=2,
     )
     first_participant = GameParticipant(game=first_game, user=first_user)
     second_participant = GameParticipant(game=second_game, user=creator)
@@ -441,3 +446,412 @@ def test_game_and_participant_status_enums_have_only_approved_values() -> None:
         "ENDED_EARLY",
     }
     assert {status.value for status in ParticipantStatus} == {"CONFIRMED", "LEFT"}
+
+
+@pytest.mark.parametrize("points_delta", [-100, -2, -1, 0, 1, 2, 100])
+def test_game_penalty_ledger_accepts_signed_zero_and_current_outcomes(
+    game_session: Session,
+    points_delta: int,
+) -> None:
+    game, creator, _ = _game_fixture(game_session)
+    event_record = GameLifecycleEvent(
+        game=game,
+        actor=creator,
+        event_type="CREATOR_CANCELLED",
+        from_status=GameStatus.CONFIRMED,
+        to_status=GameStatus.CANCELLED,
+    )
+    entry = GamePenaltyLedgerEntry(
+        user=creator,
+        game=game,
+        source_event=event_record,
+        points_delta=points_delta,
+        created_at=datetime(2027, 1, 5, 12, 1, 2, 345678, tzinfo=timezone.utc),
+    )
+    game_session.add(entry)
+    game_session.commit()
+    game_session.refresh(entry)
+
+    assert entry.id and len(entry.id) == 36
+    assert entry.points_delta == points_delta
+    assert entry.user is creator
+    assert entry.game is game
+    assert entry.source_event is event_record
+    assert entry.created_at.tzinfo is timezone.utc
+    assert entry.created_at.microsecond == 345678
+
+
+def test_game_penalty_ledger_rejects_duplicate_source_event(
+    game_session: Session,
+) -> None:
+    game, creator, _ = _game_fixture(game_session)
+    event_record = GameLifecycleEvent(game=game, actor=creator, event_type="CANCELLED")
+    game_session.add(event_record)
+    game_session.flush()
+    game_session.add(
+        GamePenaltyLedgerEntry(
+            user=creator, game=game, source_event=event_record, points_delta=1
+        )
+    )
+    game_session.commit()
+
+    game_session.add(
+        GamePenaltyLedgerEntry(
+            user=creator, game=game, source_event=event_record, points_delta=0
+        )
+    )
+    with pytest.raises(IntegrityError):
+        game_session.commit()
+    game_session.rollback()
+
+
+def test_game_penalty_ledger_restricts_history_deletion_and_invalid_references(
+    game_session: Session,
+) -> None:
+    game, creator, _ = _game_fixture(game_session)
+    event_record = GameLifecycleEvent(game=game, actor=creator, event_type="CANCELLED")
+    entry = GamePenaltyLedgerEntry(
+        user=creator, game=game, source_event=event_record, points_delta=0
+    )
+    game_session.add(entry)
+    game_session.commit()
+
+    for record in (event_record, game, creator):
+        game_session.delete(record)
+        with pytest.raises(IntegrityError):
+            game_session.commit()
+        game_session.rollback()
+
+    assert game_session.get(GamePenaltyLedgerEntry, entry.id) is not None
+    assert game_session.get(GameLifecycleEvent, event_record.id) is not None
+    assert game_session.get(Game, game.id) is not None
+    assert game_session.get(User, creator.id) is not None
+
+    with pytest.raises(IntegrityError):
+        game_session.add(
+            GamePenaltyLedgerEntry(
+                user_id="missing-user",
+                game_id=game.id,
+                source_event_id=event_record.id,
+                points_delta=1,
+            )
+        )
+        game_session.commit()
+    game_session.rollback()
+
+
+def test_game_penalty_ledger_entries_cannot_be_updated_or_deleted(
+    game_session: Session,
+) -> None:
+    game, creator, _ = _game_fixture(game_session)
+    event_record = GameLifecycleEvent(game=game, actor=creator, event_type="CANCELLED")
+    entry = GamePenaltyLedgerEntry(
+        user=creator, game=game, source_event=event_record, points_delta=1
+    )
+    game_session.add(entry)
+    game_session.commit()
+
+    entry.points_delta = 2
+    with pytest.raises(ValueError, match="immutable"):
+        game_session.commit()
+    game_session.rollback()
+
+    entry = game_session.get(GamePenaltyLedgerEntry, entry.id)
+    assert entry is not None
+    game_session.delete(entry)
+    with pytest.raises(ValueError, match="immutable"):
+        game_session.commit()
+    game_session.rollback()
+    assert game_session.get(GamePenaltyLedgerEntry, entry.id) is not None
+
+
+def test_game_minimum_player_count_is_a_persisted_format_snapshot(
+    game_session: Session,
+) -> None:
+    game, _, _ = _game_fixture(game_session)
+    game_session.commit()
+
+    assert game.minimum_player_count == 2
+    game.game_format.min_players = 3
+    game_session.commit()
+    game_session.refresh(game)
+
+    assert game.game_format.min_players == 3
+    assert game.minimum_player_count == 2
+
+
+@pytest.mark.parametrize("invalid_minimum", [0, 5])
+def test_game_minimum_snapshot_must_be_positive_and_not_exceed_target(
+    game_session: Session,
+    invalid_minimum: int,
+) -> None:
+    game, _, _ = _game_fixture(game_session)
+    game_session.commit()
+
+    with pytest.raises(IntegrityError):
+        game_session.execute(
+            text(
+                "UPDATE games SET minimum_player_count = :minimum "
+                "WHERE id = :game_id"
+            ),
+            {"minimum": invalid_minimum, "game_id": game.id},
+        )
+        game_session.commit()
+    game_session.rollback()
+
+
+def test_game_foundation_3a_metadata_and_mysql_timestamp_precision() -> None:
+    game_table = Game.__table__
+    ledger_table = GamePenaltyLedgerEntry.__table__
+
+    assert not game_table.c.minimum_player_count.nullable
+    assert "ck_games_minimum_player_positive" in {
+        constraint.name for constraint in game_table.constraints
+    }
+    assert "ck_games_minimum_player_lte_target" in {
+        constraint.name for constraint in game_table.constraints
+    }
+    assert "uq_game_penalty_source_event" in {
+        constraint.name for constraint in ledger_table.constraints
+    }
+    assert isinstance(ledger_table.c.points_delta.type, Integer)
+    assert {
+        element.target_fullname
+        for constraint in ledger_table.foreign_key_constraints
+        for element in constraint.elements
+    } == {
+        "users.id",
+        "games.id",
+        "game_lifecycle_events.id",
+    }
+    assert all(
+        element.ondelete == "RESTRICT"
+        for constraint in ledger_table.foreign_key_constraints
+        for element in constraint.elements
+    )
+    created_at = ledger_table.c.created_at
+    assert isinstance(created_at.type, UTCDateTime)
+    assert created_at.type.fsp == 6
+    assert created_at.type.compile(dialect=mysql.dialect()) == "DATETIME(6)"
+
+
+def test_milestone_3a_migration_chain_and_mysql_upgrade_downgrade_ddl() -> None:
+    migration_path = (
+        Path(__file__).parents[1]
+        / "alembic"
+        / "versions"
+        / "b91f65d2c4a8_add_penalty_ledger_and_game_minimum_snapshot.py"
+    )
+    spec = spec_from_file_location("game_foundation_3a_migration", migration_path)
+    assert spec is not None and spec.loader is not None
+    migration = module_from_spec(spec)
+    spec.loader.exec_module(migration)
+
+    assert migration.revision == "b91f65d2c4a8"
+    assert migration.down_revision == "a7b314e2605d"
+
+    upgrade_output = StringIO()
+    upgrade_context = MigrationContext.configure(
+        dialect=mysql.dialect(),
+        opts={"as_sql": True, "output_buffer": upgrade_output},
+    )
+    with Operations.context(upgrade_context):
+        migration.upgrade()
+    upgrade_ddl = upgrade_output.getvalue()
+
+    assert "ADD COLUMN minimum_player_count INTEGER" in upgrade_ddl
+    assert "UPDATE games AS game_row" in upgrade_ddl
+    assert "MODIFY minimum_player_count INTEGER NOT NULL" in upgrade_ddl
+    assert "CHECK (minimum_player_count > 0)" in upgrade_ddl
+    assert "CHECK (minimum_player_count <= target_player_count)" in upgrade_ddl
+    assert "CREATE TABLE game_penalty_ledger" in upgrade_ddl
+    assert "created_at DATETIME(6) NOT NULL" in upgrade_ddl
+    assert "UNIQUE (source_event_id)" in upgrade_ddl
+    assert "points_delta BETWEEN -2 AND 2" not in upgrade_ddl
+    assert "FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE RESTRICT" in upgrade_ddl
+    assert "FOREIGN KEY(game_id) REFERENCES games (id) ON DELETE RESTRICT" in upgrade_ddl
+    assert (
+        "FOREIGN KEY(source_event_id) REFERENCES game_lifecycle_events (id) ON DELETE RESTRICT"
+        in upgrade_ddl
+    )
+
+    downgrade_output = StringIO()
+    downgrade_context = MigrationContext.configure(
+        dialect=mysql.dialect(),
+        opts={"as_sql": True, "output_buffer": downgrade_output},
+    )
+    with Operations.context(downgrade_context):
+        with pytest.raises(CommandError, match="Cannot generate an offline downgrade"):
+            migration.downgrade()
+    assert "DROP TABLE game_penalty_ledger" not in downgrade_output.getvalue()
+
+
+def _load_milestone_3a_migration(module_name: str):
+    migration_path = (
+        Path(__file__).parents[1]
+        / "alembic"
+        / "versions"
+        / "b91f65d2c4a8_add_penalty_ledger_and_game_minimum_snapshot.py"
+    )
+    spec = spec_from_file_location(module_name, migration_path)
+    assert spec is not None and spec.loader is not None
+    migration = module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    return migration
+
+
+def test_milestone_3a_upgrade_reports_legacy_violations_before_ddl() -> None:
+    migration = _load_milestone_3a_migration("game_foundation_3a_upgrade_guard")
+
+    class _Result:
+        def scalar_one(self):
+            return 1
+
+        def all(self):
+            return [
+                type(
+                    "Violation",
+                    (),
+                    {"id": "legacy-game", "target_player_count": 2, "min_players": 4},
+                )()
+            ]
+
+    class _Connection:
+        queries: list[str] = []
+
+        def execute(self, _statement):
+            self.queries.append(str(_statement))
+            return _Result()
+
+    def unexpected_ddl(*_args, **_kwargs):
+        pytest.fail("Migration DDL must not run when legacy violations exist.")
+
+    class _Ops:
+        @staticmethod
+        def get_context():
+            return type("Context", (), {"as_sql": False})()
+
+        @staticmethod
+        def get_bind():
+            return _Connection()
+
+        add_column = staticmethod(unexpected_ddl)
+
+    migration.op = _Ops()
+    with pytest.raises(CommandError, match="1 legacy game.*No targets were changed.*legacy-game"):
+        migration.upgrade()
+    assert "target_player_count < format_row.min_players" in _Connection.queries[0]
+
+
+@pytest.mark.parametrize(
+    "has_games,has_entries",
+    [(True, False), (False, True), (True, True)],
+)
+def test_milestone_3a_downgrade_refuses_to_drop_existing_history(
+    has_games: bool,
+    has_entries: bool,
+) -> None:
+    migration = _load_milestone_3a_migration("game_foundation_3a_downgrade_guard")
+    executed_queries: list[str] = []
+    destructive_calls: list[str] = []
+
+    class _Result:
+        def __init__(self, value):
+            self.value = value
+
+        def scalar_one(self):
+            return self.value
+
+    class _Connection:
+        def execute(self, statement):
+            sql = str(statement)
+            executed_queries.append(sql)
+            return _Result(has_games if "FROM games" in sql else has_entries)
+
+    class _Ops:
+        @staticmethod
+        def get_context():
+            return type("Context", (), {"as_sql": False})()
+
+        @staticmethod
+        def get_bind():
+            return _Connection()
+
+        @staticmethod
+        def _record(name):
+            destructive_calls.append(name)
+
+        @staticmethod
+        def drop_index(*_args, **_kwargs):
+            _Ops._record("drop_index")
+
+        @staticmethod
+        def drop_table(*_args, **_kwargs):
+            _Ops._record("drop_table")
+
+        @staticmethod
+        def drop_constraint(*_args, **_kwargs):
+            _Ops._record("drop_constraint")
+
+        @staticmethod
+        def drop_column(*_args, **_kwargs):
+            _Ops._record("drop_column")
+
+    migration.op = _Ops()
+    with pytest.raises(CommandError, match="Cannot downgrade b91f65d2c4a8"):
+        migration.downgrade()
+
+    assert len(executed_queries) == 2
+    assert destructive_calls == []
+
+
+def test_milestone_3a_downgrade_proceeds_when_both_tables_are_empty() -> None:
+    migration = _load_milestone_3a_migration("game_foundation_3a_empty_downgrade")
+    destructive_calls: list[str] = []
+
+    class _Result:
+        def scalar_one(self):
+            return False
+
+    class _Connection:
+        def execute(self, _statement):
+            return _Result()
+
+    class _Ops:
+        @staticmethod
+        def get_context():
+            return type("Context", (), {"as_sql": False})()
+
+        @staticmethod
+        def get_bind():
+            return _Connection()
+
+        @staticmethod
+        def _record(name):
+            destructive_calls.append(name)
+
+        @staticmethod
+        def drop_index(*_args, **_kwargs):
+            _Ops._record("drop_index")
+
+        @staticmethod
+        def drop_table(*_args, **_kwargs):
+            _Ops._record("drop_table")
+
+        @staticmethod
+        def drop_constraint(*_args, **_kwargs):
+            _Ops._record("drop_constraint")
+
+        @staticmethod
+        def drop_column(*_args, **_kwargs):
+            _Ops._record("drop_column")
+
+    migration.op = _Ops()
+    migration.downgrade()
+    assert destructive_calls == [
+        "drop_index",
+        "drop_table",
+        "drop_constraint",
+        "drop_constraint",
+        "drop_column",
+    ]

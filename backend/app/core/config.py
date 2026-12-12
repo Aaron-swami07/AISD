@@ -73,7 +73,7 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     API_V1_PREFIX: str = "/api/v1"
     LOG_LEVEL: str = "INFO"
-    CAMPUS_TIMEZONE: str = "UTC"
+    CAMPUS_TIMEZONE: str = "Asia/Kolkata"
 
     DB_HOST: str = "localhost"
     DB_PORT: int = 3306
