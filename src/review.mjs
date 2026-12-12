@@ -78,12 +78,12 @@ export function cancelBooking(db,id,role,reason,now){
  log(db,now,role,g.cancelled,id);
 }
 export function setupReview(db,now){
- db.cases??=[];db.audit??=[];db.offline??=[];db.events??=[];db.stock??=[{name:'Training bibs',total:24,out:6},{name:'Basketballs',total:12,out:3},{name:'Badminton rackets',total:16,out:4}];
+ db.cases??=[];db.audit??=[];db.events??=[];db.stock??=[{name:'Training bibs',total:24,out:6},{name:'Basketballs',total:12,out:3},{name:'Badminton rackets',total:16,out:4}];
  if(!db.reviewSample){
  db.reviewSample=true;
  const t=now-2*hour;
  for(const i of [0,1]){
- const g={...seed(day(t),i?6:0),id:'practice-'+i,training:true,start:t-i*hour,started:true,checked:true,closed:true,venue:'Practice court '+(i+1),min:4,size:6};
+ const g={...seed(day(t),i?6:0),id:'practice-'+i,training:true,start:t-i*hour,started:true,checked:true,closed:true,min:4,size:6};
  g.players=[{id:'demo-0',name:'Asha Shah'},{id:'demo-1',name:'Sam Roy'},{id:'demo-2',name:'Ira Rao'},{id:'demo-3',name:'Kabir Das'},{id:'demo-4',name:'Tara Sen'},i?{id:'demo-5',name:'Dev Jain'}:{id:'guest',name:'Guest player'}];
  g.creator=g.players[0].id;g.checkins={'demo-0':g.start,'demo-1':g.start+60000,'demo-2':g.start+300000};
  db.games.push(g);

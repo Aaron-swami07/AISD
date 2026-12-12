@@ -4,7 +4,7 @@ import {hour,day,create,act,prepare,seed,tick,waiting,joined,reason,formats} fro
 const now=+new Date(2026,11,11,12),tomorrow=day(now,1);
 const user={id:'u',name:'Test'},other={id:'v',name:'Other'},third={id:'w',name:'Third'};
 const fixture=()=>({games:[],notes:[],read:{}});
-const input={sport:1,start:tomorrow+hour*10,format:'Singles',size:2,venue:'Clay Court 2',level:'All levels'};
+const input={sport:1,start:tomorrow+hour*10,format:'Singles',size:2,level:'All levels'};
 test('five-day horizon, capacity configuration and creator included once',()=>{
  const db=fixture();assert.throws(()=>create(db,{...input,start:day(now,5)},user,now));
  assert.throws(()=>create(db,{...input,size:5},user,now));
@@ -12,15 +12,14 @@ test('five-day horizon, capacity configuration and creator included once',()=>{
  const g=create(db,input,user,now);assert.equal(g.players.length,1);assert.equal(g.players[0].id,user.id);
  assert.throws(()=>act(db,g.id,user,'join',now));assert.equal(formats[9][0].slice(2).join(), '2,3,4');
 });
-test('venue overlap, independent courts, two hosts limit, back-to-back play',()=>{
+test('simultaneous games with different players, two hosts limit, back-to-back play',()=>{
  const db=fixture();create(db,input,user,now);
- assert.throws(()=>create(db,{...input,start:input.start+hour/2},other,now),/venue/);
- create(db,{...input,venue:'Clay Court 3'},other,now);
+ create(db,{...input},other,now);
  create(db,{...input,start:input.start+hour},user,now);
  assert.throws(()=>create(db,{...input,start:input.start+2*hour},user,now),/two active/);
 });
 test('instant join, no overfill, overlapping waitlist blocked, leave and no rejoin',()=>{
- const db=fixture(),a=create(db,input,user,now),b=create(db,{...input,venue:'Court B'},third,now);
+ const db=fixture(),a=create(db,input,user,now),b=create(db,{...input},third,now);
  act(db,a.id,other,'join',now);assert.throws(()=>act(db,a.id,{id:'free',name:'Free'},'join',now),/full/);
  assert.match(reason(b,db,other.id,now),/Overlaps/);
  act(db,a.id,other,'leave',now);assert.throws(()=>act(db,a.id,other,'join',now),/cannot rejoin/);
@@ -39,7 +38,7 @@ function offer(){
  const db=fixture(),g=create(db,input,user,now);
  act(db,g.id,other,'join',now);act(db,g.id,third,'wait',now);
  const last={name:'Last',id:'l'};act(db,g.id,last,'wait',now);
- assert.throws(()=>create(db,{...input,venue:'Court C'},last,now),/overlaps/);
+ assert.throws(()=>create(db,{...input},last,now),/overlaps/);
  act(db,g.id,other,'leave',now);return {db,g,last}
 }
 test('shared seat, first eligible claim wins',()=>{

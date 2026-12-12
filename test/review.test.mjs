@@ -6,7 +6,7 @@ const now=Date.now();
 function setup(){
  const g=seed(now,0);g.start=now;g.players=['host','player','target','witness'].map(id=>({id,name:id}));
  const db={games:[g],cases:[],notes:[],audit:[],read:{}};
- const act=(id,action,target,t=now)=>attendance(db,g.id,id,action,{target,statement:'Observed at the venue'},t);
+ const act=(id,action,target,t=now)=>attendance(db,g.id,id,action,{target,statement:'Observed at the game'},t);
  return {db,g,act}
 }
 test('only confirmed students can check in, only after start and during game',()=>{
@@ -37,7 +37,7 @@ test('24 hours exactly closes disputes without automatically penalizing',()=>{
  decide(db,c.id,staff,'Confirmed','Records verified',c.deadline);
  assert.equal(db.reliability.length,1);
 });
-test('operational cancellation releases the venue and notifies players and waitlist',()=>{
+test('operational cancellation notifies players and waitlist',()=>{
  const {db,g}=setup();g.wait=[{id:'waiting'}];assert.throws(()=>cancelBooking(db,g.id,'host','storm',now));
  assert.throws(()=>cancelBooking(db,g.id,staff,' ',now));cancelBooking(db,g.id,staff,'storm',now);
  assert.equal(g.penalty,null);assert.ok(!live(g,now));assert.equal(g.wait.length,0);assert.equal(db.notes[0].ids.length,5);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {hour,day,create,act,manage,owner,joined,tick,live,waiting} from '../src/lobbies.mjs';
 const now=+new Date(2026,11,11,12),start=day(now,1)+hour*10;
 const [a,b,c,d,e]=['Ada','Ben','Cora','Dee','Em'].map(name=>({id:name,name}));
-const input={sport:9,start,format:'Casual',size:4,venue:'Games Room 2',level:'All levels'};
+const input={sport:9,start,format:'Casual',size:4,level:'All levels'};
 function setup(n=3){
  const db={games:[],notes:[],read:{}},g=create(db,input,a,now);
  for(const p of [b,c,d].slice(0,n-1))act(db,g.id,p,'join',now);
@@ -35,7 +35,7 @@ test('absent owner safety inside four hours, even after a two-player checkpoint'
  const {g,cmd,db}=setup(2);cmd(a,'absent',start-2*hour);
  tick(db,start-2*hour+1);assert.ok(g.recovery&&!g.cancelled);cmd(b,'accept',start-2*hour+2);assert.ok(owner(g,b.id));
 });
-test('timed-out recovery releases venue, rejects a late acceptance and records once',()=>{
+test('timed-out recovery rejects a late acceptance and records once',()=>{
  const {g,cmd,db}=setup();cmd(a,'absent');tick(db,now+599999);assert.ok(live(g,now));
  assert.throws(()=>cmd(c,'accept',now+600000));assert.ok(g.cancelled&&!g.penalty);
  const n=db.notes.length;tick(db,now+600001);assert.equal(db.notes.length,n);create(db,input,d,now+600001);
@@ -51,8 +51,8 @@ test('a seat and ownership become available separately',()=>{
  assert.ok(g.history.some(e=>e.text.includes('Em joined the waitlist')));
  assert.ok(db.notes.some(n=>n.ids.includes(e.id)&&n.text.includes('You joined the waitlist')));
 });
-test('voluntary cancellation blocks the creator and allows another player to rebook',()=>{
- const {db,g,cmd}=setup(1);cmd(a,'cancel');assert.equal(g.penalty,'Normal');assert.throws(()=>create(db,input,a,now),/reclaim/);
+test('voluntary cancellation frees the hosting slot',()=>{
+ const {db,g,cmd}=setup(1);cmd(a,'cancel');assert.equal(g.penalty,'Normal');create(db,input,a,now);
  create(db,input,b,now+1);assert.throws(()=>cmd(a,'cancel'));
  const late=setup();late.cmd(a,'cancel',start-4*hour);assert.equal(late.g.penalty,'Double');
 });

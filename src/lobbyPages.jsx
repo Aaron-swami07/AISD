@@ -1,7 +1,7 @@
 import {Attendance} from './operations.jsx';
 import React,{useState} from 'react';
 import {Link} from 'react-router-dom';
-import {hour,cutoff,sports,venues,formats,levels,day,dates,clock,short,when,count,owner,joined,waiting,live,reason,act,create,validateCreation,hosted,manage,overlap} from './lobbies.mjs';
+import {hour,cutoff,sports,formats,levels,day,dates,clock,short,when,count,owner,joined,waiting,live,reason,act,create,validateCreation,hosted,manage} from './lobbies.mjs';
 import './lobbyPages.css';
 
 const initials=name=>name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
@@ -18,7 +18,7 @@ function Summary({g,I,now}){
  return <div className="eventLines">
  <span><I n="calendar"/>{when(g.start,now)}{day(g.start)<=day(now,1)?', '+short(g.start):''}</span>
  <span><I n="clock"/>{clock(g.start)} – {clock(g.start+hour)}</span>
- <span><I n="pin"/>{g.venue}</span></div>
+ </div>
 }
 function Meter({g}){
  return <div className="capacity"><div className="line"><strong>{count(g)} / {g.size} players</strong><span>Minimum {g.min}</span></div>
@@ -28,10 +28,10 @@ function Select({text,items,value,set}){
  return <label className="pick">{text}<select value={value} onChange={e=>set(e.target.value)}>{items.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
 }
 export function CreatePage({db,who,now,commit,error,fail,back,Picture,I,initial,dateParam}){
- const [sport,S]=useState(initial),[index,F]=useState(0),[court,C]=useState(2),[target,T]=useState(null),[date,D]=useState(dates(now).includes(dateParam)?dateParam:day(now,1)),[time,H]=useState('17:00'),[level,L]=useState(levels[0]);
+ const [sport,S]=useState(initial),[index,F]=useState(0),[target,T]=useState(null),[date,D]=useState(dates(now).includes(dateParam)?dateParam:day(now,1)),[time,H]=useState('17:00'),[level,L]=useState(levels[0]);
  const [review,R]=useState(false),[busy,B]=useState(false);
  const f=formats[sport][index],size=target??f.at(-1),[h,m]=time.split(':').map(Number),start=time?date+(60*h+m)*60000:date;
- const input={sport,format:f[0],venue:venues[sport]+' '+court,start,size,level};
+ const input={sport,format:f[0],start,size,level};
  const draft={...input,players:[who],min:f[1]};
  let issue='';
  try{validateCreation(db,input,who,now)}catch(e){issue=e.message}
@@ -40,25 +40,25 @@ export function CreatePage({db,who,now,commit,error,fail,back,Picture,I,initial,
  if(!review){R(true);window.scrollTo(0,0);return}
  B(true);await commit((next,t)=>create(next,input,who,t),'Lobby created');B(false);
  };
- const rows=[['Sport',sports[sport]],['Format',f[0]],['Skill level',level],['Venue',input.venue],['Starts',short(start)+' · '+clock(start)],['Target',size+' players including you']];
+ const rows=[['Sport',sports[sport]],['Format',f[0]],['Skill level',level],['Starts',short(start)+' · '+clock(start)],['Target',size+' players including you']];
  return <div className="lobbyPage">
  <Back {...{back,I}}/>
- <div className="pageHead"><div><h1>{review?'Review lobby':'Create lobby'}<em>.</em></h1><div className="subhead">{review?'Check the details before inviting players.':'Choose your sport, venue and time.'}</div></div>
+ <div className="pageHead"><div><h1>{review?'Review lobby':'Create lobby'}<em>.</em></h1><div className="subhead">{review?'Check the details before inviting players.':'Choose your sport, date and time.'}</div></div>
  <div className="stage"><span className="on"/><span className={review?'on':''}/>{review?'02':'01'} / 02</div></div>
  <form className="buildGrid" onSubmit={advance} onChange={()=>fail('')}>
  <section className="glassPanel formBlock">
  {review?<><h2>Game details</h2><dl className="reviewList">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
- <p>After creation, the sport, format, venue, time and target are fixed. Changing them requires cancelling this lobby and creating a new one.</p>
+ <p>After creation, the sport, format, time and target are fixed. Changing them requires cancelling this lobby and creating a new one.</p>
  <button className="outline" type="button" onClick={()=>{R(false);fail('')}}>Edit details</button></>:<>
  <h2>Game setup</h2>
  <div className="fieldSet"><Select text="Sport" items={sports.map((s,i)=>[i,s])} value={sport} set={v=>{S(+v);F(0);T(null)}}/>
  <Select text="Format" items={formats[sport].map(([s],i)=>[i,s])} value={index} set={v=>{F(+v);T(null)}}/>
  <Select text="Skill level" items={levels.map(s=>[s,s])} value={level} set={L}/>
  <Select text="Target players" items={f.slice(2).map(n=>[n,n+' players'])} value={size} set={v=>T(+v)}/></div>
- <div className="ruleLine"/><h2>When and where</h2>
+ <div className="ruleLine"/><h2>Schedule</h2>
  <div className="week datePick">{dates(now).map(d=><button key={d} type="button" aria-pressed={date===d} onClick={()=>{D(d);fail('')}}><small>{d===day(now)?'Today':new Date(d).toLocaleDateString('en-GB',{weekday:'short'})}</small>{short(d)}</button>)}</div>
- <div className="fieldSet"><label className="pick">Start time<input required type="time" value={time} onChange={e=>H(e.target.value)}/></label>
- <Select text="Venue" value={court} set={v=>C(+v)} items={[1,2,3].map(n=>{const v=venues[sport]+' '+n;return [n,v+(db.games.some(o=>live(o,now)&&o.venue===v&&overlap(start,o.start))?' · Booked':'')]})}/></div>
+ <div style={{marginTop:18}}><label className="pick">Start time<input required type="time" value={time} onChange={e=>H(e.target.value)}/></label>
+ </div>
  <p>Each game lasts one hour. You’ll join automatically as host.</p>
  </>}
  </section>
@@ -77,7 +77,7 @@ const success={offer:'Ownership offered',withdraw:'Offer withdrawn',accept:'Owne
 const copies={
  leave:['Leave game?','Your seat will be released immediately. You cannot rejoin this game.','Leave game'],
  absent:['Unavailable to host?','You’ll leave the game. The remaining players will have 10 minutes to take over. If nobody can take over, the lobby closes.','Mark unavailable'],
- cancel:['Cancel lobby?','All players and waitlisted students will be notified. The venue will be released and you cannot reclaim this slot.','Cancel lobby']
+ cancel:['Cancel lobby?','All players and waitlisted students will be notified.','Cancel lobby']
 };
 export function LobbyPage({g,db,who,now,commit,error,fail,back,Picture,I,Modal}){
  const [tab,show]=useState('Players'),[intent,ask]=useState(''),[to,pick]=useState(''),[actor,change]=useState(''),[busy,B]=useState(false);
@@ -121,7 +121,6 @@ export function LobbyPage({g,db,who,now,commit,error,fail,back,Picture,I,Modal})
  <p>{g.cancelled||(!active?'This game has finished.':started?'The game is underway. Joining has closed.':locked?'The readiness check is complete. Ordinary departures are locked.':(count(g)<g.min?'Needs '+(g.min-count(g))+' more to play. ':'Minimum reached. ')+'Readiness check on '+short(g.start-cutoff)+' at '+clock(g.start-cutoff)+'.')}</p>
  {!closed&&(playing?host?null:locked?<div className="statusBox">Your seat is confirmed.</div>:action('leave','Leave game','outline'):wait?<>{g.until?<><div className="statusBox">Seat available · {duration(g.until,now)} left</div><p>The first eligible player to claim gets the seat.</p>{blocked?<p>{blocked}</p>:action('claim','Claim seat')}</>:<p>You have no reserved seat. You can leave the waitlist at any time.</p>}{action('unwait','Leave waitlist','outline')}</>:blocked?<p className="warning">{blocked}</p>:<>{full&&<p>Joining the waitlist blocks overlapping games. A seat is not guaranteed.</p>}{action(full?'wait':'join',full?'Join waitlist':'Join lobby')}</>)}
  {g.until>now&&!wait&&<p>Shared seat claim · {duration(g.until,now)} remaining</p>}
- {g.rebookUntil>now&&<p>Rebooking window ends at {clock(g.rebookUntil)}.</p>}
  </section>
  {active&&(host||direct||g.recovery)&&<section className="glassPanel panelPad management">
  <h2>{host?'Host controls':direct?'Ownership offer':'Host needed'}</h2>

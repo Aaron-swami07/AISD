@@ -1,6 +1,5 @@
 export const hour=3600000, cutoff=4*hour;
 export const sports=['Basketball','Tennis','Football','Swimming','Cricket','Badminton','Volleyball','Table Tennis','Athletics','Carrom'];
-export const venues=['East Court','Clay Court','North Field','Aquatic Centre','Cricket Oval','Indoor Hall','West Court','Student Centre','Athletics Track','Games Room'];
 // Initial campus choices. A format has a minimum and one or more target sizes.
 export const formats=[
  [['Half court',4,6],['Full court',6,8,10]],
@@ -26,13 +25,13 @@ export const mine=(g,id)=>joined(g,id)||waiting(g,id);
 export const live=(g,now)=>!g.cancelled&&g.start+hour>now;
 export const overlap=(a,b)=>Math.abs(a-b)<hour;
 export const clashes=(games,g,id,now)=>games.find(o=>o.id!==g.id&&live(o,now)&&mine(o,id)&&overlap(o.start,g.start));
-export const title=g=>sports[g.sport]+' · '+g.venue;
+export const title=g=>sports[g.sport]+' · '+g.format;
 export function seed(startDay,sport){
  const k=Math.floor(startDay/86400000)+sport, f=formats[sport][0],size=f.at(-1);
  const start=startDay+[18,17,19,7,16,18,20,12,8,15][sport]*hour+(sport===5?hour/2:0);
  const total=k%4===0||sport===7?size:Math.max(f[1]-Number(k%5===0),size-(k%3+1));
  const players=Array.from({length:total},(_,i)=>({id:'sample-'+k+'-'+i,name:hosts[(i+k)%hosts.length]}));
- return {id:startDay+'-'+sport,sport,format:f[0],min:f[1],size,venue:venues[sport]+' 1',start,level:levels[(k%5)%3],players,wait:[],left:[]};
+ return {id:startDay+'-'+sport,sport,format:f[0],min:f[1],size,start,level:levels[(k%5)%3],players,wait:[],left:[]};
 }
 function notify(db,g,message,people=[...g.players,...g.wait],at=Date.now(),event=message){
  if(event)(g.history??=[]).unshift({at,text:event});
@@ -91,7 +90,6 @@ export function manage(db,id,user,action,now,target){
  }else if(action==='cancel'){
  if(g.start<=now)throw Error('This game has already started.');
  g.creator??=uid;g.cancelledBy=uid;g.penalty=g.start-now<=cutoff?'Double':'Normal';
- g.rebookUntil=Math.min(g.start,now+2*hour);
  closeGame(db,g,'Cancelled by '+current.name+'. '+g.penalty+' host penalty.',now);
  }else throw Error('Unknown management action.');
 }
@@ -123,12 +121,23 @@ export function tick(db,now){
 }
 export function prepare(db,now){
  db=db||{games:[],notes:[],read:{}};
+ // Upgrade existing browser data without dropping players, games or accounts.
+ if(!db.locationFree){
+ delete db.offline;
+ for(const g of db.games){
+ delete g.venue;delete g.rebookUntil;
+ for(const e of g.history||[])e.text=e.text.replace(/Lobby created at .+\.$/,'Lobby created.');
+ }
+ for(const n of db.notes||[])n.text=n.text.replace(/You created a lobby at .+\.$/,'You created a lobby.');
+ db.audit=db.audit?.filter(a=>!/^Venue (closed|reopened)$/.test(a.event)&&!/(Court|Field|Centre|Oval|Hall|Track|Room) [123] (closed|reopened)$/.test(a.event))||[];
+ db.locationFree=true;
+ }
  const start=day(now);
  if(db.date!==start){
  db.games=db.games.filter(g=>g.start>=day(start,-7)||db.cases?.some(c=>c.game===g.id)||g.training);
  const ids=new Set(db.games.map(g=>g.id));
  for(const date of dates(now))for(let i=0;i<sports.length;i++){
- const g=seed(date,i);if(!ids.has(g.id)&&g.start>now&&!db.offline?.includes(g.venue))db.games.push(g)
+ const g=seed(date,i);if(!ids.has(g.id)&&g.start>now)db.games.push(g)
  }
  db.date=start;
  }
@@ -179,22 +188,19 @@ export function act(db,id,user,action,now){
 }
 export function validateCreation(db,input,user,now){
  if(db.settings?.creation===false)throw Error('New lobby creation is paused by campus administration.');
- if(db.offline?.includes(input.venue))throw Error('This venue is currently unavailable.');
- const {sport,format,venue,start,size,level}=input,config=formats[sport]?.find(f=>f[0]===format);
- if(!config||!config.slice(2).includes(size)||!venue||!levels.includes(level))throw Error('Check the game format and target.');
+ const {sport,format,start,size,level}=input,config=formats[sport]?.find(f=>f[0]===format);
+ if(!config||!config.slice(2).includes(size)||!levels.includes(level))throw Error('Check the game format and target.');
  if(!(start>now&&start<day(now,5)))throw Error('Pick a future time within the five-day window.');
- if(db.games.some(g=>g.cancelledBy&&g.venue===venue&&overlap(start,g.start)&&(g.creator===user.id||g.cancelledBy===user.id)))throw Error('You cannot reclaim this cancelled venue slot.');
  if(start-now<=cutoff&&config[1]>1)throw Error('The minimum-player checkpoint has passed. Choose a later game so players can join.');
  const open=db.games.filter(g=>live(g,now));
  if(open.filter(g=>owner(g,user.id)).length>=2)throw Error('You can host up to two active games.');
- if(open.some(g=>g.venue===venue&&overlap(g.start,start)))throw Error('This venue is booked during that time.');
  if(clashes(open,input,user.id,now))throw Error('This overlaps with a game or waitlist on your schedule.');
  return config[1];
 }
 export function create(db,input,user,now){
  tick(db,now);
  const min=validateCreation(db,input,user,now);
- const {sport,format,venue,start,size,level}=input;
- const g={id:crypto.randomUUID(),sport,format,venue,start,size,level,min,creator:user.id,players:[{name:user.name,id:user.id}],wait:[],left:[]};
- db.games.push(g);notify(db,g,'You created a lobby at '+venue+'.',g.players,now,user.name+' created this lobby.');return g;
+ const {sport,format,start,size,level}=input;
+ const g={id:crypto.randomUUID(),sport,format,start,size,level,min,creator:user.id,players:[{name:user.name,id:user.id}],wait:[],left:[]};
+ db.games.push(g);notify(db,g,'You created a lobby.',g.players,now,user.name+' created this lobby.');return g;
 }

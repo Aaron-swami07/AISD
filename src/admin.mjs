@@ -1,9 +1,9 @@
-import {key,day,live,sports,venues} from './lobbies.mjs';
+import {key,day,sports} from './lobbies.mjs';
 export const roles=['Student','Sports Coordinator','Administrator'];
 export const permissions={
  Student:'Play, host games and manage a personal profile.',
  'Sports Coordinator':'Manage bookings, equipment, attendance, disputes and tournaments.',
- Administrator:'Manage accounts, facilities and settings. Review analytics and audit logs.'
+ Administrator:'Manage accounts and settings. Review analytics and audit logs.'
 };
 export const defaults={campus:'University campus',notice:'',registration:true,creation:true};
 export const demoAdmin='admin-demo';
@@ -37,14 +37,6 @@ export function change(db,actor,at,kind,ref,next,reason=''){
  const before=db.settings||defaults;
  if(JSON.stringify(before)===JSON.stringify(after))throw Error('No settings have changed.');
  db.settings=after;record(db,actor,at,'Configuration saved','Campus settings',before,after,why);
- }else if(kind==='venue'){
- if(!venues.some(v=>[1,2,3].some(i=>v+' '+i===ref)))throw Error('Unknown venue.');
- if(db.games.some(g=>g.venue===ref&&live(g,at)))throw Error('Resolve active bookings before closing this venue.');
- const off=db.offline.includes(ref);
- if(off===next)throw Error('Venue status already changed.');
- if(next&&!why)throw Error('Enter the reason for closure.');
- db.offline=next?[...db.offline,ref]:db.offline.filter(v=>v!==ref);
- record(db,actor,at,next?'Venue closed':'Venue reopened',ref,off?'Closed':'Open',next?'Closed':'Open',why);
  }else throw Error('Unknown change.');
 }
 export function statistics(db,now,period){

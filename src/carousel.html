@@ -117,7 +117,6 @@ h1{font-size:min(12vw,7vh)}.controls{gap:10px}dialog{padding:22px}}
 const $=id=>document.getElementById(id), images=[...$('photos').children], N=images.length;
 const wrap=i=>(i%N+N)%N, pad=n=>String(n).padStart(2,'0'), name=i=>images[wrap(i)].alt;
 const motion=matchMedia('(prefers-reduced-motion: reduce)'), panel=$('panel');
-const venues=['East Court','Clay Court','North Field','Aquatic Centre','Cricket Oval','Indoor Hall','West Court','Student Centre','Athletics Track'];
 let openCounts=[];
 const canvas=$('strip'),texture=document.createElement('canvas'),ctx=texture.getContext('2d');
 let gl=canvas.getContext('webgl',{alpha:false,antialias:false}),program;
@@ -211,7 +210,7 @@ function roll(el,value,animate){
 }
 function label(i,animate=true){
  active=wrap(i);const n=openCounts[active]||0;
- roll($('title'),name(i),animate);roll($('sub'),n+' open '+(n===1?'lobby':'lobbies')+' · '+venues[active],animate);
+ roll($('title'),name(i),animate);roll($('sub'),n+' open '+(n===1?'lobby':'lobbies'),animate);
  $('count').textContent=pad(active+1);[...$('steps').children].forEach((b,j)=>b.setAttribute('aria-current',j===active));
 }
 function schedule(){

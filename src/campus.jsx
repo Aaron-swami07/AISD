@@ -58,7 +58,7 @@ function Card({g,uid,now,open}){
  return <button className="gameCard" onClick={()=>open(g)}>
  <div className="gameArt"><Picture sport={g.sport}/><span className="frost"><i className={mine(g,uid)?'orange':g.size===count(g)?'full':''}/>{status(g,uid,now)}</span></div>
  <div className="gameInfo"><div className="cardTop"><strong>{sports[g.sport]}</strong><span>{g.format}</span></div>
- <div className="facts"><span><I n="calendar" s={16}/>{when(g.start,now)} · {clock(g.start)}</span><span><I n="pin" s={16}/>{g.venue}</span></div>
+ <div className="facts"><span><I n="calendar" s={16}/>{when(g.start,now)} · {clock(g.start)}</span></div>
  <div className="cardBottom"><span><I n="people" s={16}/>{count(g)}/{g.size}</span><span>{g.level}</span><b><I n="diag" s={16}/></b></div></div>
  </button>
 }
@@ -109,7 +109,7 @@ export default function Campus({page,user,Brand}){
  const notes=db.notes.filter(n=>n.ids.includes(uid)),unread=notes.some(n=>isNew(n,uid,db));
  const matches=upcoming.filter(g=>(sport===''||g.sport===+sport)&&(!date||day(g.start)===+date)&&(!level||level===g.level)&&
  (!availability||(availability==='open'?count(g)<g.size&&!reason(g,db,uid,now):availability==='full'?count(g)===g.size:who.sports?.includes(sports[g.sport])))&&
- [sports[g.sport],g.venue,g.format,g.recovery?"":g.players[0]?.name].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+ [sports[g.sport],g.format,g.recovery?"":g.players[0]?.name].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
  if(sort==='spots')matches.sort((a,b)=>(b.size-count(b))-(a.size-count(a)));
  const cards=rows=><div className={'gameGrid '+(list?'asList':'')}>{rows.map(g=><Card key={g.id} {...{g,uid,now}} open={detail}/>)}</div>;
  const reset=()=>{setParams({},{replace:true});Q('');L('');A('');order('soon')};
@@ -134,7 +134,7 @@ export default function Campus({page,user,Brand}){
  <div className="featureTop"><span className="frost"><i className="orange"/>{confirmed.includes(hero)?(hero===confirmed[0]?'Next game':'Upcoming game'):who.sports?.includes(sports[hero.sport])?'Your sports':'Featured lobby'}</span>
  {slides.length>1&&<div className="arrows">{[-1,1].map(n=><button key={n} className="orb" aria-label={n<0?'Previous game':'Next game'} onClick={()=>slide((index+n+slides.length)%slides.length)}><I n={n<0?'prev':'next'}/></button>)}</div>}</div>
  <div className="featureCopy"><div className="featureTitle">{sports[hero.sport]}</div>
- <div className="featureMeta"><span><I n="clock"/>{when(hero.start,now)} · {clock(hero.start)}</span><span><I n="pin"/>{hero.venue}</span></div>
+ <div className="featureMeta"><span><I n="clock"/>{when(hero.start,now)} · {clock(hero.start)}</span><span><I n="people"/>{hero.format}</span></div>
  <button className="viewGame" onClick={()=>detail(hero)}>View lobby <I n="diag"/></button></div>
  </div>}
  <section className="schedule"><div className="line"><h2>My schedule</h2><Link to="/games" aria-label="Open my games"><I n="diag" s={21}/></Link></div>
@@ -146,7 +146,7 @@ export default function Campus({page,user,Brand}){
  {cards([...picks.filter(g=>g!==hero),...picks.filter(g=>g===hero)].slice(0,3))}
  </>}
  {browse&&<>
- <div className="filterBar"><label className="searchBox"><I n="search" s={21}/><input type="search" aria-label="Search lobbies" placeholder="Search sports, venues or hosts" value={query} onChange={e=>Q(e.target.value)}/></label>
+ <div className="filterBar"><label className="searchBox"><I n="search" s={21}/><input type="search" aria-label="Search lobbies" placeholder="Search sports, formats or hosts" value={query} onChange={e=>Q(e.target.value)}/></label>
  <Choice label="Sport" value={sport} onChange={v=>setFilter('sport',v)} options={[[ '', 'All sports'],...sports.map((s,i)=>[i,s])]}/>
  <Choice label="Date" value={date} onChange={v=>setFilter('day',v)} options={[['','All dates'],...days.map(d=>[d,when(d,now)])]}/>
  <Choice label="Availability" value={availability} onChange={A} options={[['','Availability'],['open','Open spots'],['full','Full lobbies'],...(user?[['fav','My sports']]:[])]}/>
