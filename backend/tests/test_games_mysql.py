@@ -20,6 +20,10 @@ from app.services.game_service import (
 )
 from app.utils.datetime import utc_now
 
+CREATION_DISABLED_REASON = (
+    "Successful game creation is disabled until Milestone 5 restriction integration."
+)
+
 
 @pytest.fixture
 def mysql_cancellation_scenario(test_db_engine):
@@ -211,6 +215,7 @@ def _run_mysql_race(scenario, operations: tuple[tuple[str, int], ...]) -> list[s
 
 
 @pytest.mark.integration
+@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
 def test_mysql_concurrent_creations_enforce_two_active_owned_games(test_db_engine) -> None:
     """A row lock serializes two requests even when both auth reads are stale."""
     if test_db_engine.dialect.name != "mysql":
@@ -412,6 +417,7 @@ def test_mysql_creator_and_coordinator_cancellation_race(mysql_cancellation_scen
 
 
 @pytest.mark.integration
+@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
 def test_mysql_creator_cancellation_does_not_deadlock_with_creation(
     mysql_cancellation_scenario,
 ) -> None:

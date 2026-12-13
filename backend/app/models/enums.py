@@ -32,3 +32,14 @@ class ParticipantStatus(str, Enum):
 
     CONFIRMED = "CONFIRMED"
     LEFT = "LEFT"
+
+
+class CollegeTimeSlotStatus(str, Enum):
+    AVAILABLE = "AVAILABLE"
+    RESERVED = "RESERVED"
+    CANCELLED = "CANCELLED"
+
+
+class GameParticipationEventType(str, Enum):
+    JOINED = "JOINED"
+    LEFT = "LEFT"

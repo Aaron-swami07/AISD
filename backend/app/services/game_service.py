@@ -3,21 +3,20 @@ import binascii
 import json
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
-from zoneinfo import ZoneInfoNotFoundError
 
+from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.models.enums import GameStatus, ParticipantStatus, UserRole
-from app.models.game import Game, GameLifecycleEvent, GameParticipant
+from app.models.enums import GameParticipationEventType, GameStatus, ParticipantStatus, UserRole
+from app.models.game import Game, GameLifecycleEvent, GameParticipant, GameParticipationEvent
 from app.models.game_penalty import GamePenaltyLedgerEntry
 from app.models.user import User
 from app.repositories.game_repository import GameRepository
-from app.repositories.sport_repository import SportRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.game import GameCreateRequest, GameListResponse, GameResponse, game_response
-from app.utils.datetime import to_local_timezone, to_utc, utc_now
+from app.services.slot_service import SlotService
+from app.utils.datetime import to_utc, utc_now
 
 ACTIVE_OWNED_GAME_LIMIT = 2
 DEFAULT_GAME_PAGE_SIZE = 50
@@ -58,6 +57,26 @@ class InvalidGameCancellationReasonError(Exception):
 
 class GameLockUnavailableError(Exception):
     """A transient MySQL deadlock or lock timeout aborted the operation."""
+
+
+class LegacyScheduleUnavailableError(Exception):
+    """An unmapped legacy game prevents safe fixed-slot booking."""
+
+
+class GameScheduleConflictError(Exception):
+    """The creator already has an overlapping confirmed game."""
+
+
+class GameSlotUnavailableError(Exception):
+    """A selected or required slot is no longer bookable."""
+
+
+class RestrictionServiceUnavailableError(Exception):
+    """Game creation and joining fail closed until restriction checks exist."""
+
+
+class ParticipationConflictError(Exception):
+    """The participant or game is not in a leaveable state."""
 
 
 def _normalize_cancellation_reason(
@@ -121,105 +140,15 @@ class GameService:
     def __init__(self, db: Session) -> None:
         self.db = db
         self.games = GameRepository(db)
-        self.sports = SportRepository(db)
         self.users = UserRepository(db)
+        self.slots = SlotService(db)
 
     def create(self, authenticated_user: User, request: GameCreateRequest) -> GameResponse:
-        """Create the game, creator seat and audit event in the current transaction."""
-        try:
-            # Authentication has already queried in this request-scoped Session, so
-            # SQLAlchemy has autobegun a transaction. Do not nest db.begin() here.
-            creator = self.users.get_by_id(
-                authenticated_user.id,
-                for_update=True,
-                populate_existing=True,
-            )
-            if (
-                creator is None
-                or creator.role is not UserRole.STUDENT
-                or not creator.is_active
-                or not creator.is_email_verified
-            ):
-                raise GameCreatorNotAuthorizedError
-
-            active_games = self.games.lock_active_owned_games(creator.id)
-            if len(active_games) >= ACTIVE_OWNED_GAME_LIMIT:
-                raise GameOwnershipLimitError
-
-            format_and_sport = self.sports.get_active_format_with_sport(
-                str(request.game_format_id)
-            )
-            if format_and_sport is None:
-                raise GameNotFoundError
-            game_format, sport = format_and_sport
-
-            target_count = request.target_player_count
-            if not game_format.min_players <= target_count <= game_format.max_players:
-                raise InvalidGameRequestError(
-                    "target_player_count must be within the selected format's player range."
-                )
-
-            now = utc_now()
-            scheduled_start = to_utc(request.scheduled_start_at)
-            if scheduled_start <= now + timedelta(hours=4):
-                raise InvalidGameRequestError(
-                    "scheduled_start_at must be strictly more than four hours from now."
-                )
-            try:
-                campus_now = to_local_timezone(now, settings.CAMPUS_TIMEZONE)
-                campus_start = to_local_timezone(scheduled_start, settings.CAMPUS_TIMEZONE)
-            except (ValueError, ZoneInfoNotFoundError) as exc:
-                raise RuntimeError("CAMPUS_TIMEZONE is invalid.") from exc
-            if not campus_now.date() <= campus_start.date() <= campus_now.date() + timedelta(days=4):
-                raise InvalidGameRequestError(
-                    "scheduled_start_at must fall between today and the next four campus dates."
-                )
-
-            game = Game(
-                creator_id=creator.id,
-                game_format_id=game_format.id,
-                scheduled_start_at=scheduled_start,
-                venue_description=sport.venue_description,
-                target_player_count=target_count,
-                minimum_player_count=game_format.min_players,
-                status=GameStatus.CONFIRMED,
-                created_at=now,
-                updated_at=now,
-            )
-            participant = GameParticipant(
-                game=game,
-                user_id=creator.id,
-                status=ParticipantStatus.CONFIRMED,
-                created_at=now,
-                updated_at=now,
-            )
-            lifecycle_event = GameLifecycleEvent(
-                game=game,
-                actor_user_id=creator.id,
-                event_type="GAME_CREATED",
-                from_status=None,
-                to_status=GameStatus.CONFIRMED,
-                occurred_at=now,
-            )
-            self.db.add_all((game, participant, lifecycle_event))
-            self.db.flush()
-            response = game_response(
-                game=game,
-                sport=sport,
-                game_format=game_format,
-                confirmed_player_count=1,
-                reader_user_id=creator.id,
-            )
-            self.db.commit()
-            return response
-        except OperationalError as exc:
-            self.db.rollback()
-            if _is_mysql_lock_error(exc):
-                raise GameLockUnavailableError from exc
-            raise
-        except Exception:
-            self.db.rollback()
-            raise
+        """Fail closed until creation can enforce the authoritative restriction."""
+        # Authentication may already have autobegun this request-scoped session.
+        # Roll it back before returning 503; do not inspect or mutate game/slot rows.
+        self.db.rollback()
+        raise RestrictionServiceUnavailableError
 
     def list_games(
         self,
@@ -265,6 +194,52 @@ class GameService:
             confirmed_player_count=confirmed_count,
             reader_user_id=reader.id,
         )
+
+    def join_game(self, *, game_id: UUID, authenticated_actor: User) -> None:
+        # User has no restriction state/service; never assume an account is unrestricted.
+        raise RestrictionServiceUnavailableError
+
+    def leave_game(self, *, game_id: UUID, authenticated_actor: User) -> GameResponse:
+        try:
+            actor = self.users.get_by_id(authenticated_actor.id, for_update=True, populate_existing=True)
+            if actor is None or actor.role is not UserRole.STUDENT or not actor.is_active or not actor.is_email_verified:
+                raise GameCreatorNotAuthorizedError
+            game = self.games.get_by_id_for_update(str(game_id))
+            if game is None:
+                raise GameNotFoundError
+            if game.status is not GameStatus.CONFIRMED or to_utc(game.scheduled_start_at) - utc_now() <= timedelta(hours=4):
+                raise ParticipationConflictError
+            participant = self.db.scalar(
+                select(GameParticipant).where(
+                    GameParticipant.game_id == game.id, GameParticipant.user_id == actor.id
+                ).with_for_update().execution_options(populate_existing=True)
+            )
+            if participant is None or participant.status is not ParticipantStatus.CONFIRMED:
+                raise ParticipationConflictError
+            now = utc_now()
+            previous = participant.status
+            participant.status = ParticipantStatus.LEFT
+            participant.updated_at = now
+            sequence = int(self.db.scalar(select(func.coalesce(func.max(GameParticipationEvent.sequence_number), 0)).where(
+                GameParticipationEvent.participant_id == participant.id
+            )) or 0) + 1
+            self.db.add(GameParticipationEvent(
+                game_id=game.id, participant_id=participant.id, actor_user_id=actor.id,
+                event_type=GameParticipationEventType.LEFT, previous_status=previous,
+                new_status=ParticipantStatus.LEFT, sequence_number=sequence, occurred_at=now,
+            ))
+            self.db.flush()
+            response = self._build_cancellation_response(game, actor)
+            self.db.commit()
+            return response
+        except OperationalError as exc:
+            self.db.rollback()
+            if _is_mysql_lock_error(exc):
+                raise GameLockUnavailableError from exc
+            raise
+        except Exception:
+            self.db.rollback()
+            raise
 
     def _lock_cancellation_rows(
         self,
@@ -352,6 +327,7 @@ class GameService:
             )
             game.status = GameStatus.CANCELLED
             game.updated_at = now
+            self.slots.release_game(game.id, reason=normalized_reason or "Creator cancellation", now=now)
             self.db.flush()
 
             cancellation_event = GameLifecycleEvent(
@@ -409,6 +385,7 @@ class GameService:
             now = utc_now()
             game.status = GameStatus.CANCELLED
             game.updated_at = now
+            self.slots.release_game(game.id, reason=normalized_reason, now=now)
             self.db.flush()
 
             cancellation_event = GameLifecycleEvent(

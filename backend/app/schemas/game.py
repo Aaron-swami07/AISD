@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 from typing import Annotated
 from uuid import UUID
 
@@ -47,20 +47,34 @@ class CoordinatorCancellationRequest(BaseModel):
 
 
 class GameCreateRequest(BaseModel):
-    """Student-supplied game details; identity and venue are server-derived."""
+    """Student selects a generated base slot; identity and venue are server-derived."""
 
     model_config = ConfigDict(extra="forbid")
 
     game_format_id: UUID
-    scheduled_start_at: datetime
+    starting_slot_id: UUID
+    extension_minutes: Annotated[int, Field(strict=True, ge=0, le=45)] = 0
     target_player_count: Annotated[int, Field(strict=True, gt=0)]
 
-    @field_validator("scheduled_start_at")
+    @field_validator("extension_minutes")
     @classmethod
-    def require_timezone_aware_start(cls, value: datetime) -> datetime:
-        if value.tzinfo is None or value.utcoffset() is None:
-            raise ValueError("scheduled_start_at must include a timezone offset.")
+    def validate_extension(cls, value: int) -> int:
+        if value not in {0, 15, 30, 45}:
+            raise ValueError("extension_minutes must be one of 0, 15, 30, or 45.")
         return value
+
+
+class SlotResponse(BaseModel):
+    id: str
+    slot_code: str
+    campus_date: date
+    start_time: time
+    end_time: time
+    status: str
+
+
+class SlotListResponse(BaseModel):
+    items: list[SlotResponse]
 
 
 class GameSportResponse(BaseModel):
@@ -84,6 +98,10 @@ class GameResponse(BaseModel):
     game_format: GameFormatResponse
     venue_description: str | None
     scheduled_start_at: datetime
+    starting_slot_id: str | None
+    actual_end_at: datetime | None
+    extension_minutes: int | None
+    booked_slot_count: int | None
     target_player_count: int
     minimum_player_count: int
     status: GameStatus
@@ -119,6 +137,10 @@ def game_response(
         ),
         venue_description=game.venue_description,
         scheduled_start_at=game.scheduled_start_at.astimezone(timezone.utc),
+        starting_slot_id=game.starting_slot_id,
+        actual_end_at=(game.actual_end_at.astimezone(timezone.utc) if game.actual_end_at is not None else None),
+        extension_minutes=game.extension_minutes,
+        booked_slot_count=game.booked_slot_count,
         target_player_count=game.target_player_count,
         minimum_player_count=game.minimum_player_count,
         status=game.status,

@@ -17,8 +17,8 @@ from alembic.util import CommandError
 from app.core.security import hash_password
 from app.db.base import Base
 from app.db.types import UTCDateTime
-from app.models.enums import GameStatus, ParticipantStatus, UserRole
-from app.models.game import Game, GameLifecycleEvent, GameParticipant
+from app.models.enums import GameParticipationEventType, GameStatus, ParticipantStatus, UserRole
+from app.models.game import Game, GameLifecycleEvent, GameParticipant, GameParticipationEvent
 from app.models.game_penalty import GamePenaltyLedgerEntry
 from app.models.sport import GameFormat, Sport
 from app.models.user import User
@@ -436,6 +436,37 @@ def test_corrective_migration_compiles_mysql_upgrade_and_downgrade() -> None:
     assert "DROP INDEX uq_game_participants_game_id_id" in downgrade_ddl
 
 
+def test_fixed_slot_migration_refuses_offline_upgrade_and_downgrade() -> None:
+    migration_path = Path(__file__).parents[1] / "alembic" / "versions" / "d4c7a9b21e60_add_fixed_slots_reservations_and_participation.py"
+    spec = spec_from_file_location("fixed_slot_migration", migration_path)
+    assert spec is not None and spec.loader is not None
+    migration = module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    assert migration.revision == "d4c7a9b21e60"
+    assert migration.down_revision == "b91f65d2c4a8"
+
+    offline_cases = (
+        (
+            migration.upgrade,
+            "Offline upgrade SQL is refused",
+        ),
+        (
+            migration.downgrade,
+            "Offline downgrade is refused",
+        ),
+    )
+    for operation, refusal_message in offline_cases:
+        output = StringIO()
+        context = MigrationContext.configure(
+            dialect=mysql.dialect(),
+            opts={"as_sql": True, "output_buffer": output},
+        )
+        with Operations.context(context):
+            with pytest.raises(CommandError, match=refusal_message):
+                operation()
+        assert output.getvalue() == ""
+
+
 def test_game_and_participant_status_enums_have_only_approved_values() -> None:
     assert {status.value for status in GameStatus} == {
         "CONFIRMED",
@@ -516,7 +547,11 @@ def test_game_penalty_ledger_restricts_history_deletion_and_invalid_references(
     game_session.add(entry)
     game_session.commit()
 
-    for record in (event_record, game, creator):
+    game_session.delete(event_record)
+    with pytest.raises(ValueError, match="immutable"):
+        game_session.commit()
+    game_session.rollback()
+    for record in (game, creator):
         game_session.delete(record)
         with pytest.raises(IntegrityError):
             game_session.commit()
@@ -563,6 +598,49 @@ def test_game_penalty_ledger_entries_cannot_be_updated_or_deleted(
         game_session.commit()
     game_session.rollback()
     assert game_session.get(GamePenaltyLedgerEntry, entry.id) is not None
+
+
+def test_lifecycle_and_participation_events_are_orm_append_only(game_session: Session) -> None:
+    game, creator, participant_user = _game_fixture(game_session)
+    participant = GameParticipant(game=game, user=participant_user)
+    game_session.add(participant)
+    game_session.flush()
+    lifecycle = GameLifecycleEvent(game=game, actor=creator, event_type="GAME_CREATED")
+    participation = GameParticipationEvent(
+        game_id=game.id,
+        participant_id=participant.id,
+        actor_user_id=participant_user.id,
+        event_type=GameParticipationEventType.JOINED,
+        previous_status=None,
+        new_status=ParticipantStatus.CONFIRMED,
+        sequence_number=1,
+    )
+    game_session.add_all((lifecycle, participation))
+    game_session.commit()
+
+    lifecycle.reason = "mutation"
+    with pytest.raises(ValueError, match="immutable"):
+        game_session.flush()
+    game_session.rollback()
+    lifecycle = game_session.get(GameLifecycleEvent, lifecycle.id)
+    assert lifecycle is not None
+    game_session.delete(lifecycle)
+    with pytest.raises(ValueError, match="immutable"):
+        game_session.flush()
+    game_session.rollback()
+
+    participation = game_session.get(GameParticipationEvent, participation.id)
+    assert participation is not None
+    participation.new_status = ParticipantStatus.LEFT
+    with pytest.raises(ValueError, match="immutable"):
+        game_session.flush()
+    game_session.rollback()
+    participation = game_session.get(GameParticipationEvent, participation.id)
+    assert participation is not None
+    game_session.delete(participation)
+    with pytest.raises(ValueError, match="immutable"):
+        game_session.flush()
+    game_session.rollback()
 
 
 def test_game_minimum_player_count_is_a_persisted_format_snapshot(

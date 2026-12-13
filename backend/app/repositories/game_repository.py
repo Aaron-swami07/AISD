@@ -41,6 +41,41 @@ class GameRepository:
         )
         return self.db.scalar(statement)
 
+    def confirmed_participant_games_for_update(self, user_id: str) -> list[Game]:
+        """Current locking read used while the participant's user row is already locked."""
+        participant_games = select(GameParticipant.game_id).where(
+            GameParticipant.user_id == user_id,
+            GameParticipant.status == ParticipantStatus.CONFIRMED,
+        )
+        statement = (
+            select(Game)
+            .where(
+                Game.id.in_(participant_games),
+                Game.status.in_((GameStatus.CONFIRMED, GameStatus.IN_PROGRESS)),
+            )
+            .order_by(Game.id)
+            .with_for_update(of=Game)
+            .execution_options(populate_existing=True)
+        )
+        return list(self.db.scalars(statement).all())
+
+    def lock_confirmed_participation_rows(self, user_id: str, game_ids: list[str]) -> set[str]:
+        """Lock participant rows only after the transaction has locked slots/reservations."""
+        if not game_ids:
+            return set()
+        rows = self.db.scalars(
+            select(GameParticipant)
+            .where(
+                GameParticipant.game_id.in_(game_ids),
+                GameParticipant.user_id == user_id,
+                GameParticipant.status == ParticipantStatus.CONFIRMED,
+            )
+            .order_by(GameParticipant.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        ).all()
+        return {row.game_id for row in rows}
+
     def list_page(
         self,
         *,
