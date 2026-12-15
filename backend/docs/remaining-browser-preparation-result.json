@@ -1,0 +1,31 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "offline_checks_passed": 63,
+  "database_connections": 0,
+  "database_writes": 0,
+  "servers_started": false,
+  "workers_started": false,
+  "live_sources_and_private_configuration_unchanged": true,
+  "live_gates_and_switches_changed": false,
+  "migrations": 0,
+  "emails": 0,
+  "scenario_ids": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "V1",
+    "V2",
+    "K1",
+    "K2",
+    "K3",
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5"
+  ],
+  "execution": "PENDING_OWNER_APPROVAL"
+}

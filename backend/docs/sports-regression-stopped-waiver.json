@@ -1,0 +1,66 @@
+{
+  "tests_run": 26,
+  "errors": [],
+  "failures": [
+    [
+      "ops.sports_regression_cases.SportsRegressionCases.test_05_duplicate_waiver_requests_create_one_pending_record",
+      "AssertionError",
+      [
+        {
+          "file": "sports_regression_cases.py",
+          "line": 144,
+          "function": "test_05_duplicate_waiver_requests_create_one_pending_record"
+        },
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 33,
+          "function": "race"
+        },
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 30,
+          "function": "invoke"
+        },
+        {
+          "file": "sports_regression_cases.py",
+          "line": 143,
+          "function": "request"
+        },
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 140,
+          "function": "api"
+        }
+      ],
+      {
+        "method": "POST",
+        "status": 500
+      }
+    ]
+  ],
+  "skips": 0,
+  "baseline_restored": true,
+  "exact_patch_sha256": "846bed0750db6ea4ea9579b1d1d6fdcc775ab5c3094fbc482fdc4f7c3fbf1219",
+  "normalized_patch_sha256": "6ec5de3c36c1142d488429ac60df92523732fd0bcc37273ca5c3915e0f7dcd99",
+  "application_access": false,
+  "source_patch_applied": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "workers_started": true,
+  "external_emails": 0,
+  "application_activation": false,
+  "transport": "IN_PROCESS_HTTP_ACTUAL_PROSPECTIVE_APP",
+  "status": "STOPPED_DUPLICATE_WAIVER_HTTP_500",
+  "tests_passed": 25,
+  "tests_not_run": 1,
+  "independent_read_only_postcheck": "passed",
+  "postcheck_revision": "f80801000001",
+  "postcheck_tables": 31,
+  "postcheck_business_rows": 0,
+  "test_supervisors_cleanly_stopped": 15,
+  "controlled_worker_restarts": 1,
+  "recorded_test_processes_still_running": 0,
+  "live_inspection_sources_unchanged": true,
+  "private_configuration_unchanged": true,
+  "root_cause_status": "SUSPECTED_STALE_AUTHENTICATION_SNAPSHOT_NOT_EXCEPTION_CONFIRMED"
+}

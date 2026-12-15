@@ -136,3 +136,23 @@
              raise UniversityPolicyUnavailable('University policy is currently unavailable.') from exc
          try:
              # Administrator updates take an exclusive singleton lock. Hold a
+--- a/backend/app/api/v1/admin.py
++++ b/backend/app/api/v1/admin.py
+@@ -142,7 +142,15 @@
+ 
+ 
+ @router.get('/capabilities')
+-def capabilities(response: Response):
++def capabilities(response: Response, db: Session = Depends(get_db)):
++    from app.services.deployment_scope import require_capability, ADMIN_READ, DeploymentUnavailable
++    readable = False
++    try:
++        require_capability(db.get_bind(), ADMIN_READ)
++        readable = True
++    except DeploymentUnavailable:
++        pass  # Fail closed; never grants mutation authority.
++
+     response.headers['Cache-Control'] = 'no-store'
+     return dict(user_directory=True, game_analytics=True, user_management=False,
+-                configuration=False, administrative_audit=False)
++                configuration=False, administrative_audit=False, settings_read=readable, audit_read=readable)

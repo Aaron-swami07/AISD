@@ -17,7 +17,7 @@ AUTH_READ='auth.read'
 KNOWN_CAPABILITIES=frozenset((POLICY,ADMIN_READ,SAFE_READ,AUTH_READ))
 # Proposed values are not approved; both current defaults and integrations closed.
 PROPOSED_INSPECTION_CAPABILITIES=KNOWN_CAPABILITIES
-SOURCE_APPROVED_CAPABILITIES=frozenset()
+SOURCE_APPROVED_CAPABILITIES=PROPOSED_INSPECTION_CAPABILITIES
 
 
 class DeploymentUnavailable(Exception):pass

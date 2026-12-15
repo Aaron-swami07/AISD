@@ -1,14 +1,14 @@
 """Operational switches, staged behind the existing administrator activation gate.
 
-Before activation, preserve existing behavior without querying unapplied tables.
-After activation, missing settings/storage fail closed. This service never enables
+Inspection rollout requires engine-bound startup evidence.
+Missing evidence or settings/storage fail closed; no pre-rollout fallback. This service never enables
 booking, restriction checks or administrator management, and never seeds defaults.
 """
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.administration import UniversitySettings
-from app.services.administration import AdministrationService, AdminActivationPending, AdminUnavailable
+from app.services.deployment_scope import require_capability,POLICY,DeploymentUnavailable
 
 
 class UniversityPolicyUnavailable(Exception):
@@ -27,12 +27,8 @@ class UniversityPolicyService:
 
     def _require(self, field, paused_message):
         try:
-            AdministrationService(self.db).require_activation()
-        except AdminActivationPending:
-            # Explicit pre-rollout state only. Never treat a storage outage or a
-            # general AdminUnavailable as permission to bypass active policy.
-            return
-        except AdminUnavailable as exc:
+            require_capability(self.db.get_bind(),POLICY)
+        except DeploymentUnavailable as exc:
             raise UniversityPolicyUnavailable('University policy is currently unavailable.') from exc
         try:
             # Administrator updates take an exclusive singleton lock. Hold a

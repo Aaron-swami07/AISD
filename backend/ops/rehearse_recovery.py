@@ -50,6 +50,8 @@ def main():
     global STAGE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', action='store_true', help='Requires approval for isolated recovery writes and migrations')
+    parser.add_argument('--backup-manifest', type=Path, help='Explicit private reviewed backup manifest')
+    parser.add_argument('--current-schema-only', action='store_true', help='Restore final schema without migrations')
     args = parser.parse_args()
     if not args.run:
         parser.error('No database accessed. Explicit --run and owner approval required.')
@@ -64,7 +66,10 @@ def main():
     if check.returncode or check.stdout.strip() != b'PRIVATE_BACKUP_ACL_VERIFIED':
         raise RuntimeError('Private ACL prerequisite failed.')
     STAGE = 'backup_verification'
-    manifests = list((ROOT/'.local-ops/backups').glob('*.manifest.json'))
+    private_backups=(ROOT/'.local-ops/backups').resolve()
+    manifests = [args.backup_manifest.resolve()] if args.backup_manifest else list(private_backups.glob('*.manifest.json'))
+    if any(p.parent != private_backups or p.is_symlink() for p in manifests):
+        raise RuntimeError('Manifest must be directly inside the protected backups directory.')
     if len(manifests) != 1:
         raise RuntimeError('Select the reviewed single backup before rehearsal.')
     manifest = json.loads(manifests[0].read_text(encoding='utf-8'))
@@ -73,7 +78,7 @@ def main():
         raise RuntimeError('Unexpected backup path.')
     if hashlib.sha256(backup.read_bytes()).hexdigest() != manifest['sha256']:
         raise RuntimeError('Backup checksum mismatch.')
-    audit = json.loads((ROOT/'docs/application-readiness-audit.json').read_text(encoding='utf-8'))
+    audit = None if args.current_schema_only else json.loads((ROOT/'docs/application-readiness-audit.json').read_text(encoding='utf-8'))
     recovery = ROOT/'.local-ops/recovery'
     if recovery.is_symlink():
         raise RuntimeError('Recovery root cannot be a reparse point.')
@@ -178,25 +183,33 @@ def main():
         engine = create_engine(URL.create('mysql+pymysql',host='127.0.0.1',port=port,username='root',password=password,database='unisport_ai'),
                                echo=False,hide_parameters=True,poolclass=NullPool)
         key = secrets.token_bytes(32)
-        STAGE = 'restored_record_baseline'
-        with engine.connect() as connection:
-            assert connection.scalar(text('SELECT version_num FROM alembic_version')) == 'cf0501000001'
-            columns, before, counts = snapshot(connection,key=key)
-            expected = {k:v for k,v in audit['row_counts'].items() if k != 'alembic_version'}
-            if counts != expected:
-                raise RuntimeError('Restored record counts require review against the audited backup baseline.')
-        STAGE = 'migration_rehearsal'
-        from alembic import command
-        from alembic.config import Config
-        config = Config()
-        config.set_main_option('script_location',str(ROOT/'alembic'))
-        for revision in ('d60601000001','e70701000001','f80801000001'):
-            command.upgrade(config,revision)
+        if args.current_schema_only:
+            STAGE = 'current_schema_restore_validation'
             with engine.connect() as connection:
-                assert connection.scalar(text('SELECT version_num FROM alembic_version')) == revision
-                _, after, after_counts = snapshot(connection,columns,key)
-                if before != after or counts != after_counts:
-                    raise RuntimeError('Migration changed preserved business records.')
+                assert connection.scalar(text('SELECT version_num FROM alembic_version')) == 'f80801000001'
+                columns, before, counts = snapshot(connection,key=key)
+            # No upgrade/downgrade is called on this path. Validate stored data
+            # without manufacturing an expected historical source fingerprint.
+        else:
+            STAGE = 'restored_record_baseline'
+            with engine.connect() as connection:
+                assert connection.scalar(text('SELECT version_num FROM alembic_version')) == 'cf0501000001'
+                columns, before, counts = snapshot(connection,key=key)
+                expected = {k:v for k,v in audit['row_counts'].items() if k != 'alembic_version'}
+                if counts != expected:
+                    raise RuntimeError('Restored record counts require review against the audited backup baseline.')
+            STAGE = 'migration_rehearsal'
+            from alembic import command
+            from alembic.config import Config
+            config = Config()
+            config.set_main_option('script_location',str(ROOT/'alembic'))
+            for revision in ('d60601000001','e70701000001','f80801000001'):
+                command.upgrade(config,revision)
+                with engine.connect() as connection:
+                    assert connection.scalar(text('SELECT version_num FROM alembic_version')) == revision
+                    _, after, after_counts = snapshot(connection,columns,key)
+                    if before != after or counts != after_counts:
+                        raise RuntimeError('Migration changed preserved business records.')
         STAGE = 'final_schema_validation'
         from sqlalchemy import inspect
         from app.worker import verify_worker_schema
@@ -205,9 +218,11 @@ def main():
             tables = inspect(connection).get_table_names()
             assert len(tables)==31
         report = dict(status='passed',isolated_instance=True,backup_sha256=manifest['sha256'],
-            restored_revision='cf0501000001',final_revision='f80801000001',restored_tables=22,final_tables=31,
-            preserved_business_rows=sum(counts.values()),per_revision_record_fingerprints_match=True,
-            restored_counts_match_audit=True,model_schema_parity=True,port=port,
+            restored_revision='f80801000001' if args.current_schema_only else 'cf0501000001',final_revision='f80801000001',restored_tables=31 if args.current_schema_only else 22,final_tables=31,
+            migrations_applied=0 if args.current_schema_only else 3,
+            source_record_comparison='NOT_PERFORMED' if args.current_schema_only else 'AUDITED_LEGACY_COUNTS',
+            preserved_business_rows=sum(counts.values()),per_revision_record_fingerprints_match=None if args.current_schema_only else True,
+            restored_counts_match_audit=None if args.current_schema_only else True,model_schema_parity=True,port=port,
             application_server_access=False,test_server_access=False,api_activation=False,
             worker_started=False,emails_sent=0,original_backup_preserved=True)
     finally:

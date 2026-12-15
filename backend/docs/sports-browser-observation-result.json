@@ -1,0 +1,51 @@
+{
+  "status": "PARTIAL_BROWSER_ACCEPTANCE_CLEANED",
+  "database": "unisport_ai_test",
+  "browser": "Native Chrome via computer-use skill; browser connector unavailable",
+  "desktop_window_pixels": [
+    1536,
+    816
+  ],
+  "mobile_emulated_viewport": [
+    390,
+    844
+  ],
+  "passed": [
+    "Administrator normal login and profile",
+    "User directory 25 to 28 loaded users",
+    "Settings announcement save advanced version 1 to 2 with both switches disabled",
+    "Audit displays settings changed and settings initialized",
+    "Administrator settings/audit/profile mobile layout",
+    "Student normal login and mobile empty dashboard/schedule/waitlist states",
+    "Student own fixture inbox",
+    "Mark read, reload persisted read state, restore unread",
+    "Student logout",
+    "Coordinator normal login and empty no-show queue",
+    "Coordinator mobile empty queue layout",
+    "Coordinator logout before teardown"
+  ],
+  "not_run": [
+    "User search/filter combinations",
+    "Role/status change and restore through browser",
+    "Stale JWT role revocation through browser",
+    "Inactive/unverified login rejection through browser",
+    "360px and 768px viewports",
+    "Full keyboard/focus-return sweep",
+    "Throttled/interrupted network handling",
+    "All pages at both desktop and mobile",
+    "Positive booking/claims/attendance cases (outside no-worker checkpoint)"
+  ],
+  "limitations": [
+    "No physical mobile-device acceptance",
+    "No automated scrollWidth measurement; screenshots showed no visible horizontal overflow in inspected pages",
+    "React Router future warnings observed; no console claim covering every page",
+    "Screenshots inspected in tool output; no screenshot artifacts saved",
+    "No complete-checklist PASS claimed"
+  ],
+  "server_evidence": "sports-browser-session-result.json",
+  "application_access": false,
+  "workers_started": false,
+  "migrations": 0,
+  "emails": 0,
+  "live_gates_and_switches_changed": false
+}

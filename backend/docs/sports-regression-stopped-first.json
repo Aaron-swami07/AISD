@@ -1,0 +1,70 @@
+{
+  "tests_run": 19,
+  "errors": [
+    [
+      "ops.sports_workflow_cases.SportsWorkflowCases.test_07_worker_loss_blocks_join_but_preserves_exit",
+      "PermissionError",
+      [
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 233,
+          "function": "test_07_worker_loss_blocks_join_but_preserves_exit"
+        },
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 73,
+          "function": "start_worker"
+        },
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 82,
+          "function": "wait_worker"
+        },
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 22,
+          "function": "wait_for"
+        },
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 82,
+          "function": "<lambda>"
+        },
+        {
+          "file": "sports_workflow_cases.py",
+          "line": 76,
+          "function": "worker_state"
+        }
+      ]
+    ]
+  ],
+  "failures": [],
+  "skips": 0,
+  "baseline_restored": true,
+  "exact_patch_sha256": "846bed0750db6ea4ea9579b1d1d6fdcc775ab5c3094fbc482fdc4f7c3fbf1219",
+  "normalized_patch_sha256": "6ec5de3c36c1142d488429ac60df92523732fd0bcc37273ca5c3915e0f7dcd99",
+  "application_access": false,
+  "source_patch_applied": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "workers_started": true,
+  "external_emails": 0,
+  "application_activation": false,
+  "transport": "IN_PROCESS_HTTP_ACTUAL_PROSPECTIVE_APP",
+  "status": "STOPPED_TEST_HARNESS_ERROR",
+  "tests_passed": 18,
+  "tests_not_run": 8,
+  "independent_read_only_postcheck": "passed",
+  "postcheck_revision": "f80801000001",
+  "postcheck_tables": 31,
+  "postcheck_business_rows": 0,
+  "test_supervisors_cleanly_stopped": 8,
+  "controlled_worker_restarts": 1,
+  "recorded_test_processes_still_running": 0,
+  "live_inspection_sources_unchanged": true,
+  "private_configuration_unchanged": true,
+  "diagnosis": "TEST_STATUS_READER_PERMISSION_ERROR",
+  "test_harness_bounded_retry_prepared": true,
+  "offline_preparation_checks_passed": 34,
+  "retry_executed": false
+}

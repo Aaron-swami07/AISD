@@ -28,9 +28,13 @@
     "app/services/university_policy.py": {
       "current_sha256": "5459f302fd85f166db3ff532413be29b8eb3da3de96dc084c0c6ffdcfb17f1ab",
       "proposed_sha256": "8e81e49b0f888a5ee1920badd1fd5be92a667897b0e0fdd0a88825809b51beec"
+    },
+    "app/api/v1/admin.py": {
+      "current_sha256": "3411675541246a715e1555b2d71c34fa217f87c77992acd4812efd93f1c321a4",
+      "proposed_sha256": "f78c586d3aed31f4c23fa5c7bc0d4f5e300de074dc1a70d362c01d4a914fa92e"
     }
   },
-  "patch_sha256": "49ae38aa8086b89d35795296fa561d5627c5fafc72ce3fccbc6cb6a217f24df7",
+  "patch_sha256": "c525ce99e2ad1ddf610d68f4da650dc9fb234740fbc767e4a507eb4e556b0923",
   "database_writes": 0,
   "activation_performed": false,
   "worker_started": false,

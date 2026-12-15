@@ -91,6 +91,8 @@ class InspectionMySQLCases(unittest.TestCase):
                 self.assertNotIn('password_hash',response.text);self.assertNotIn('payload_hash',response.text)
             caps=client.get('/api/v1/admin/capabilities',headers=headers).json()
             self.assertFalse(caps['user_management']);self.assertFalse(caps['configuration'])
+            self.assertFalse(caps['administrative_audit'])
+            self.assertTrue(caps['settings_read']);self.assertTrue(caps['audit_read'])
             settings=client.get('/api/v1/admin/settings',headers=headers).json()
             self.assertFalse(settings['registration_enabled']);self.assertFalse(settings['lobby_creation_enabled'])
         self.assertEqual(SNAPSHOT(),before)

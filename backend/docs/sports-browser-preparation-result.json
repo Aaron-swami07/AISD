@@ -1,0 +1,16 @@
+{
+  "status": "PREPARED_NOT_RUN",
+  "offline_checks_passed": 53,
+  "database_connections": 0,
+  "fixture_writes": 0,
+  "workers_started": false,
+  "source_patch_applied": false,
+  "live_sources_unchanged": true,
+  "private_configuration_unchanged": true,
+  "registration_enabled": false,
+  "lobby_creation_enabled": false,
+  "proposed_users": 28,
+  "proposed_notifications": 3,
+  "scope": "PAUSED_NO_WORKER_BROWSER",
+  "browser_observations": "NOT_RUN"
+}

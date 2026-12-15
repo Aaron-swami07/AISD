@@ -1,0 +1,29 @@
+{
+  "cases": 2,
+  "passed": 2,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "collect_only": false,
+  "baseline_restored": true,
+  "application_access": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "external_emails": 0,
+  "workers_started": true,
+  "independent_readonly_postcheck": "PASSED",
+  "final_revision": "f80801000001",
+  "final_tables": 31,
+  "final_business_rows": 0,
+  "live_inspection_source_unchanged": true,
+  "private_configuration_unchanged": true,
+  "all_recorded_test_processes_exited": true,
+  "test_supervisors_stopped_cleanly": true,
+  "observed_restart_counts": [
+    0,
+    1
+  ],
+  "permanent_service_installed": false,
+  "application_worker_started": false,
+  "sports_activation_performed": false
+}

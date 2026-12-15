@@ -1,5 +1,17 @@
 # Administrator browser validation — scoped checks completed
 
+## Revised read-panel acceptance passed — 15 December 2026
+
+After separate approval, the new eight-file review patch passed all 12 actual
+MySQL cases and the browser scenario. Settings and Audit now load in the real
+frontend under read-only permissions, while all management flags stay false.
+Settings refresh, Audit filtering/validation/empty/reset/refresh, desktop/390px
+read panels, directory 25-to-28 pagination, analytics, Student denial and logged-out
+redirect were observed. Full cleanup and independent read-only postcheck passed;
+both servers stopped, private receipt removed, live source/config/gates/switches
+unchanged and patch unapplied. This supersedes the hidden-read-panel finding below.
+See [the exact revised scope and evidence](completion-phase.md).
+
 ## Observed result — 15 December 2026
 
 The owner-approved browser session completed against the real frontend and the

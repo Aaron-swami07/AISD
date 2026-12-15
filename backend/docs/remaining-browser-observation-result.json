@@ -1,0 +1,96 @@
+{
+  "status": "TARGETED_CHECKS_PASSED_WITH_REMAINING_MATRIX",
+  "completed_local_date": "2026-12-16",
+  "timezone": "Asia/Calcutta",
+  "transport": "NATIVE_CHROME_UI",
+  "scenarios": {
+    "R1": {
+      "status": "PARTIAL",
+      "evidence": "Exact-name filter, inactive filter (student_25 only), and explicit no-match state passed. Student+Active combination not exercised; 25-to-28 pagination passed in first session."
+    },
+    "R2": {
+      "status": "PASS",
+      "evidence": "Changed status draft to Inactive, entered reason, Escape cancelled. No audit/write; account stayed active."
+    },
+    "R3": {
+      "status": "PASS",
+      "evidence": "Student logged in independently in private context; Administrator deactivation caused existing session refresh to return login; new login rejected inactive. Server recorded protected profile 403."
+    },
+    "R4": {
+      "status": "PASS",
+      "evidence": "Administrator restored active Student; normal login succeeded. Read-only aggregate audit/state check confirmed restoration."
+    },
+    "R5": {
+      "status": "PARTIAL",
+      "evidence": "Existing private student_02 session refreshed after Coordinator promotion, displayed Coordinator navigation and opened its dashboard without login. After Student restoration same-session refresh showed role-required denial. Explicit Student-only API request during promotion not exercised; JWT bytes not inspected."
+    },
+    "R6": {
+      "status": "PASS",
+      "evidence": "Unchanged student_25 denied inactive; student_26 denied email verification required. No verification/email request."
+    },
+    "V1": {
+      "status": "PARTIAL",
+      "evidence": "360x800 Student dashboard and Administrator settings modal; 768x1024 Student discovery/inbox and Administrator settings/modal. Prior 390x844 and desktop observations retained. No visible page-wide overflow in inspected pages, but not every page at every viewport."
+    },
+    "V2": {
+      "status": "PASS",
+      "evidence": "Open settings draft with unsaved reason survived 360-to-768 resize; scrolling and Tab reached action controls; Escape cancelled without saving."
+    },
+    "K1": {
+      "status": "PARTIAL",
+      "evidence": "Settings modal Tab to Close, Shift+Tab to Reason, visible focus outlines and Escape returning focus to opener observed. Access dialog Escape passed. Full keyboard-only directory-to-dialog cycle/wraparound not exercised."
+    },
+    "K2": {
+      "status": "PARTIAL",
+      "evidence": "Empty reason kept Confirm disabled. Confirmed access changes produced exactly four audit events. Rapid double-submit while busy not exercised."
+    },
+    "K3": {
+      "status": "PASS_WITH_LIMITATION",
+      "evidence": "Tab through inbox search/filter to action; Space marked read; after refocusing, Enter restored unread. Action lost focus during update; immediate second Space did not toggle. Mobile modal Escape checked separately."
+    },
+    "N1": {
+      "status": "PASS",
+      "evidence": "One-shot 3s delay showed Loading users and disabled refresh, then real fixture results."
+    },
+    "N2": {
+      "status": "PASS",
+      "evidence": "One-shot 503 displayed useful error and Refresh results; explicit refresh recovered with session retained."
+    },
+    "N3": {
+      "status": "PASS",
+      "evidence": "Real settings command committed before delayed response. Client displayed timeout and no-automatic-retry message with fixed values and Retry same request. Read-only state before retry: version 2 and two total audit rows including initialization."
+    },
+    "N4": {
+      "status": "PASS",
+      "evidence": "Explicit same-request retry succeeded and closed modal. Read-only state still version 2 and two audits; exactly one settings-change event, switches false/false. This demonstrates idempotent effect; request identifiers were not emitted."
+    },
+    "N5": {
+      "status": "PASS",
+      "evidence": "Private Chrome Offline preset caused inbox connection error and Retry. Restored No throttling and explicit Retry recovered own inbox without login. DevTools closed, private context destroyed afterward."
+    }
+  },
+  "read_only_precleanup_evidence": {
+    "target_students_restored": true,
+    "settings_version": 2,
+    "both_switches_paused": true,
+    "audit_counts": {
+      "SETTINGS_INITIALIZED": 1,
+      "SETTINGS_CHANGED": 1,
+      "USER_ACCESS_CHANGED": 4
+    }
+  },
+  "limitations": [
+    "Full page-by-viewport matrix not certified",
+    "Rapid busy double-submit not tested",
+    "Physical devices not tested",
+    "No byte-for-byte JWT inspection claimed",
+    "Native focused_element metadata reported stale address-bar focus; keyboard focus conclusions use visible outlines",
+    "Screenshots inspected in tool output; no screenshot artifacts saved"
+  ],
+  "application_access": false,
+  "workers_started": false,
+  "migrations": 0,
+  "emails": 0,
+  "live_gates_and_switches_changed": false,
+  "cleanup_evidence": "sports-browser-session-result.json"
+}

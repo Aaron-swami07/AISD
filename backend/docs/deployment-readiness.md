@@ -1,5 +1,257 @@
 # Local/demo activation readiness — 14 December 2026
 
+## Targeted remaining checks executed; cleanup verified — 16 December 2026
+
+Owner-approved browser execution passed independent-session deactivation and
+restoration, same-session Coordinator promotion/access and subsequent denial,
+inactive/unverified login rejection, and slow/503/offline read recovery. The
+post-commit settings response timed out without automatic resend; explicit retry
+left version 2 and exactly one settings-change audit. Both switches stayed false.
+Read-only checks confirmed both changed Students restored and exactly four
+access-change audits. Bootstrap staff and email verification were unchanged.
+
+At 360x800 and 768x1024, inspected Student and Administrator views remained usable;
+the open settings draft survived resizing, action controls were reachable, and
+Tab/Shift+Tab/Escape showed visible focus and returned focus to the opener.
+Keyboard inbox read/unread worked after refocusing. The action loses focus during
+its update, so an immediate repeated Space did not toggle; record this usability
+limitation, not a data-integrity failure.
+
+This is not a full-checklist PASS: page-by-viewport matrix, Student+Active filter
+combination, full keyboard-only access traversal/wraparound, Student-only request
+during promotion and rapid busy double-submit remain unverified. Existing exact
+JWT/API acceptance remains separate; JWT bytes were not displayed or compared.
+See [per-scenario observations](remaining-browser-observation-result.json).
+
+Cleanup restored all 31 definitions/counts/fingerprints. Independent read-only
+postcheck confirmed f80801000001, model parity and zero business rows; test
+API/frontend listeners closed, private receipt/fault markers removed, private
+browser context closed and Administrator logged out. Live source/private-config
+hashes match. No app database access, workers, migrations, schema changes, emails
+or gate/switch changes occurred. See [safe cleanup evidence](sports-browser-session-result.json).
+
+Any new fixture/action run needs approval. Positive sports browser workflows and
+permanent worker operations remain separate, and the sports patch is unapplied.
+
+## Remaining browser checks prepared offline
+
+All 63 offline checks passed for the narrowed fixture access scope and one-shot
+read delay/failure and successful-settings response timeout. No database, server,
+worker or email operation occurred. Live sources/configuration/gates/switches
+are unchanged. Roles/status, multiple viewports, keyboard/focus and network
+scenarios are ready for review; browser execution remains pending approval.
+See [the ordered scenarios and fault controls](remaining-browser-checks.md).
+
+## First observed browser pass — partial coverage, cleanup verified
+
+Owner-approved fixtures and scoped actions ran on unisport_ai_test. Actual native
+Chrome login/profile passed for Administrator, Student and Coordinator. The user
+directory loaded 25 then all 28 fixtures. Administrator announcement save advanced
+settings version 1 to 2 with both switches Disabled; its settings-changed audit
+entry was visible. Student mark-read persisted across reload, then was restored
+unread. Student empty dashboard/schedule/waitlist and Coordinator empty no-show
+queue rendered. Desktop window was 1536x816; mobile emulation was 390x844.
+Inspected mobile settings/audit/profile/dashboard/inbox/queue fit visibly within
+the page. This does not certify physical devices or all overflow/focus behavior.
+
+The browser connector was unavailable; native Windows Chrome control was used
+through the computer-use skill. Credential-save prompts were declined, passwords
+remained masked and the final session was logged out. The correct frontend entry
+is `http://127.0.0.1:5181/#/login` because this application uses HashRouter. Initial
+sandbox frontend connectivity and an incorrect /login path were corrected before
+login; no product change was required.
+
+This is **partial browser acceptance**, not an all-checklist pass. Role/status
+change/restore and stale-JWT browser tests, directory filters, inactive/unverified
+login rejection, 360px/768px, keyboard/focus and network interruption checks remain
+unrun. Positive sports workflows remain outside this no-worker fixture scope.
+See [observed outcomes and limitations](sports-browser-observation-result.json).
+
+Scoped teardown restored all 31 definitions/counts/fingerprints. Independent
+read-only postcheck confirmed f80801000001, model parity and zero business rows;
+private fixture receipt removed, test API/frontend listener ports 8001/5181 closed.
+Live source/private configuration hashes match. No app database access, workers,
+migrations, schema changes, emails or live gate/switch changes occurred. See
+[the safe server and cleanup result](sports-browser-session-result.json).
+
+Next: prepare the remaining browser checks for a repeatable native-control or
+restored browser-connector session, then request fixture/action-write approval
+before recreating records. No temporary fixtures or servers are left running.
+
+## Paused desktop/mobile browser checkpoint prepared
+
+The exact-sports browser harness and desktop/mobile checklist are ready. All 53
+offline checks passed; live source/configuration hashes remain unchanged. No
+database connection/write, fixture, server or worker ran. The proposed checkpoint
+uses 28 temporary accounts, paused settings/catalog and three inbox notifications,
+with scoped administrator/inbox actions and cleanup. Workers and policy unpause
+are prohibited. Positive sports browser workflows require a later separate scope.
+See [the review and observation checklist](sports-browser-acceptance.md). Execution
+requires fixture/action-write approval and exclusive unisport_ai_test availability.
+
+## Revised 27-case MySQL acceptance passed — 15 December 2026
+
+All 27 owner-approved exact-source MySQL/HTTP cases passed with zero failures,
+errors or skips against exclusively available unisport_ai_test. This includes
+concurrent duplicate waiver requests (one success/one conflict), duplicate
+approvals (one compensation), late case decisions and restriction expiry/old-cycle
+races. Full 31-table definitions/counts/fingerprints were restored. Independent
+read-only verification confirmed f80801000001, model parity and zero business
+rows. All sixteen test supervisors stopped cleanly; one controlled worker restart
+succeeded, and no recorded test process remains running.
+
+The accepted revised normalized patch hash is
+4d2b3cbca1f26bfcd4fe4a5a54e327c62702a2ced0f0c2a39b38ec0597f1c34d;
+physical hash is 473d00182fe88179c5ebc3462c77cad81a3e8e5a404e86798c97d54695629aa4.
+No waiver database error diagnostics were recorded in this successful run. The
+race is resolved in this acceptance run; the original underlying DB exception
+was not captured, so the prior stale-snapshot diagnosis remains source-supported
+rather than exception-confirmed.
+
+Live inspection source/configuration hashes, gates and both policy switches are
+unchanged. No application access, migrations, schema changes or emails occurred.
+The eleven-file sports patch remains **unapplied**. See
+[the safe acceptance result](sports-regression-result.json). The earlier pending
+and failed-run notes below are retained as history and superseded by this result.
+
+Next: prepare exact-source desktop/mobile browser acceptance and its scoped
+fixtures/actions for review; additional database writes or worker runs require
+approval. Remaining worker failure/recovery, monitoring and permanent supervision
+acceptance still precede separately approved live activation. This focused suite
+does not replace the full legacy regression or certify all browser behavior.
+
+## Waiver correction remains unvalidated on MySQL
+
+The new unapplied patch passes 45 offline checks and 27-case collection; it has
+not run against either database. Old acceptance hashes differ. Live sources,
+configuration, gates and policy switches remain unchanged. Another concrete
+test-write/worker/cleanup approval is required. See [the fix review](waiver-fix-review.md).
+
+## Duplicate waiver race remains a blocker
+
+The combined rerun passed 25 cases and stopped on duplicate waiver HTTP 500 at
+case 26; the final case did not run. Complete baseline restoration, independent
+read-only test-schema verification and process exit passed. Live configuration,
+sources, gates and switches remain unchanged. No app access, migration, schema
+change or email occurred. Product transaction/error-handling review and corrected
+acceptance must precede activation. See [current evidence and plan](sports-regression-plan.md).
+
+## Combined run needs approved rerun — 15 December 2026
+
+The 27-case run stopped at case 19 on a test-harness status-file PermissionError:
+18 passed, one error, eight not run. Complete scoped cleanup, independent read-only
+31-table verification and recorded test process exit passed. A test-only bounded
+polling correction passes 34 offline checks; no database writes have been retried.
+Live sources/configuration/gates/switches remain unchanged and the product patch
+is unapplied. No application access, migration, schema change or email occurred.
+See [the stopped result and concrete rerun scope](sports-regression-plan.md).
+
+## Combined prospective regression ready for approval — 15 December 2026
+
+The next prepared checkpoint collects 27 exact-source boundary/workflow/race cases,
+including six new late Coordinator decision, restriction expiry and duplicate/old-
+cycle waiver scenarios. All 32 offline preparation checks, 99 frontend tests/build
+and read-only empty-test-schema preflight passed. Execution, real test workers
+and fixture writes await new approval; live sports patch/gates/switches are
+unchanged. Browser and remaining operational acceptance follow. See
+[the concrete scope](sports-regression-plan.md).
+
+## Healthy-worker sports workflows accepted — 15 December 2026
+
+All nine owner-approved exact-source workflow cases passed with zero errors,
+failures or skips, including actual worker readiness/restart and shared claim,
+quota/restriction races. Complete 31-table baseline restoration, independent
+read-only schema/empty-data verification and recorded process exit passed. Live
+inspection sources/configuration and policy switches are unchanged; the sports
+patch remains unapplied. No application access, migration, schema change,
+permanent service or email occurred. Broader prospective regression/browser,
+late case decisions and remaining operational recovery acceptance are next before
+separately approved activation. See [the result](sports-workflow-result.json) and
+[coverage limits](sports-workflow-acceptance.md).
+
+## Prospective sports boundaries accepted — 15 December 2026
+
+All 12 owner-approved exact-source MySQL/HTTP boundary cases passed with complete
+31-table baseline restoration and independent read-only postcheck. Separate pools,
+SQL-free guards, paused registration, missing-worker denial, admin CAS/replay,
+notification privacy and maintenance paths passed. Live inspection/configuration
+stay unchanged; the eleven-file sports patch is unapplied. No app access, worker,
+migration, schema change or email. Positive workflows/races with actual prospective
+worker readiness and broader UI/operational acceptance remain pending. See
+[the result and limits](sports-activation-patch-review.md).
+
+## Actual operational-supervisor acceptance passed — 15 December 2026
+
+Two approved MySQL cases passed for the actual operational supervisor: real
+heartbeats, duplicate rejection, one controlled worker crash/restart, lifecycle
+idempotency and clean stop. Full 31-table baseline restored; independent read-only
+postcheck passed and test processes exited. No app access, permanent service,
+application worker, migration, source gate/switch change or email. Live inspection
+source/configuration hashes match. Full sports activation is still review-only;
+its exact source patch and prospective acceptance are next, before production
+worker/OS supervision and policy unpause. See
+[the actual result](operational-supervisor-result.json).
+
+## Inspection-only activation accepted — 15 December 2026
+
+Both existing staff accounts passed actual network login/JWT/profile checks.
+Administrator inspection endpoints returned 200; Coordinator administrator reads
+returned 403. Independent read-only post-check preserved all 31 definitions/counts/
+fingerprints, paused switches and private configuration. API remains running with
+read-only database sessions. No application write, migration, worker or email.
+This supersedes the pending staff-input status below. Full sports-write activation,
+policy unpause and permanent worker operations still need separate preparation,
+acceptance and approval. See [final rollout status](inspection-rollout-result.json).
+
+## Inspection-only activation performed — 15 December 2026
+
+The owner-approved exact eight-file patch is applied and FastAPI is running on
+localhost:8000. Actual public smoke checks and server-enforced read-only engine
+checks passed. Complete 31-table definitions/counts/fingerprints and private config
+match the pre-rollout baseline. Both live policy switches stay false; management,
+sports writes and maintenance routes remain blocked. No database write, migration,
+worker or email occurred. Authenticated live staff smoke checks await hidden local
+password entry and report verification. The old manifest's review-only label is
+historical; see [the current rollout state](inspection-rollout-result.json) and
+[checkpoint details](completion-phase.md). Full sports operation is not active.
+
+## Current backup and recovery accepted — 15 December 2026
+
+Owner-approved current application export completed in protected local storage;
+checksum/completion verified and older backups retained. That exact snapshot
+restored into an isolated temporary MySQL instance at f80801000001 with all 31
+tables and model parity; zero migrations, clean shutdown and temporary credential
+removal. No existing database write, test access, live gate/switch/config change,
+worker, email or activation occurred. No independent source-record fingerprint
+comparison is claimed. The next checkpoint needs separate approval for read-only
+application revalidation, exact eight-file inspection patch application and API
+restart. See [the current evidence](current-backup-recovery-result.json) and
+[remaining rollout boundaries](completion-phase.md).
+
+## Revised read permissions accepted — 15 December 2026
+
+All 12 revised prospective MySQL cases and scoped administrator browser acceptance
+passed with owner approval. Settings/Audit reads are visible at desktop/390px,
+mutation authority stays closed, and complete fixture cleanup plus independent
+read-only verification passed. The exact revised eight-file patch is still
+unapplied; live source/config/gates/switches are unchanged. No application access,
+migration, worker or email occurred. Current private application backup and
+isolated recovery acceptance are next, pending separate approval. See
+[completion checkpoint evidence](completion-phase.md).
+
+## Completion-phase patch revised — 15 December 2026
+
+Settings/Audit frontend reads now use separate explicit read permissions; mutation
+controls retain independent authority checks. The review-only patch adds those
+read flags after engine-bound startup evidence and now contains eight files.
+It remains unapplied. The prior twelve-case/browser results below describe the
+previous patch and do not certify this new revision. All 99 frontend tests/build,
+120 existing offline checks and six new completion checks passed; actual revised
+MySQL/browser reruns await approval. Current-schema isolated recovery and a dormant
+worker supervisor are prepared but unexecuted. No new database access/write,
+gate/switch change, worker or email occurred. See
+[the remaining checkpoints](completion-phase.md).
+
 ## Scoped administrator browser checks completed — 15 December 2026
 
 The separately approved 32-row browser fixture scenario completed on

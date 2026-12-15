@@ -17,7 +17,7 @@ class InspectionPreparationTests(unittest.TestCase):
         self.net.start();self.addCleanup(self.net.stop)
 
     def test_exact_overlay_manifest_and_patch_match(self):
-        sources=verified_sources();self.assertEqual(len(sources),7)
+        sources=verified_sources();self.assertEqual(len(sources),8)
         self.assertIn('lifespan=inspection_lifespan(engine)',sources['app/main.py'])
 
     def test_twelve_cases_collect_without_fixture_setup(self):

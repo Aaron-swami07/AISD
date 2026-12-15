@@ -1,0 +1,129 @@
+{
+  "transport": "ACTUAL_LOCALHOST_HTTP",
+  "public_checks": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/health",
+      "status": 200
+    },
+    {
+      "path": "/health/db",
+      "status": 200
+    },
+    {
+      "path": "/auth/me",
+      "status": 401
+    },
+    {
+      "path": "/admin/capabilities",
+      "status": 401
+    },
+    {
+      "path": "/admin/users",
+      "status": 401
+    },
+    {
+      "path": "/admin/settings",
+      "status": 401
+    },
+    {
+      "path": "/admin/audit",
+      "status": 401
+    },
+    {
+      "path": "/auth/register",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/games",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/auth/verify-email",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/auth/resend-verification",
+      "method": "POST",
+      "status": 503
+    },
+    {
+      "path": "/admin/settings",
+      "method": "PUT",
+      "status": 503
+    },
+    {
+      "path": "/games/slots",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/restrictions/me",
+      "method": "GET",
+      "status": 503
+    }
+  ],
+  "staff_checks": [
+    {
+      "role": "ADMINISTRATOR",
+      "login": 200,
+      "profile": 200,
+      "jwt_valid": true,
+      "checks": [
+        {
+          "path": "/admin/capabilities",
+          "status": 200
+        },
+        {
+          "path": "/admin/users",
+          "status": 200
+        },
+        {
+          "path": "/admin/settings",
+          "status": 200
+        },
+        {
+          "path": "/admin/audit",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "role": "SPORTS_COORDINATOR",
+      "login": 200,
+      "profile": 200,
+      "jwt_valid": true,
+      "checks": [
+        {
+          "path": "/admin/capabilities",
+          "status": 403
+        },
+        {
+          "path": "/admin/users",
+          "status": 403
+        },
+        {
+          "path": "/admin/settings",
+          "status": 403
+        },
+        {
+          "path": "/admin/audit",
+          "status": 403
+        }
+      ]
+    }
+  ],
+  "database_writes": 0,
+  "workers_started": false,
+  "external_emails": 0,
+  "passwords_saved": false,
+  "jwts_saved": false,
+  "public_status": "PASSED",
+  "staff_status": "PASSED"
+}

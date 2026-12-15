@@ -7,6 +7,8 @@ from fastapi.responses import JSONResponse
 from app.api.health import router as health_router
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.db.session import engine
+from app.services.deployment_scope import inspection_lifespan
 from app.core.logging import configure_logging
 
 configure_logging(log_level=settings.LOG_LEVEL, debug=settings.DEBUG)
@@ -19,6 +21,7 @@ def create_app() -> FastAPI:
         title=settings.APP_NAME,
         description="Intelligent University Sports Ecosystem",
         version="1.0.0",
+        lifespan=inspection_lifespan(engine),
     )
 
     if settings.CORS_ORIGINS:

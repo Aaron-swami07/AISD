@@ -1,16 +1,18 @@
 {
   "status": "passed",
   "isolated_instance": true,
-  "backup_sha256": "2db72755fb6532571179d0b357f9be5c446d1ce10fc203c516bc25eee76d2ab5",
-  "restored_revision": "cf0501000001",
+  "backup_sha256": "a9e1726ee4e581cae44d5934ac37ae26954a8dab6ef0af4268c0020c68fd0dc7",
+  "restored_revision": "f80801000001",
   "final_revision": "f80801000001",
-  "restored_tables": 22,
+  "restored_tables": 31,
   "final_tables": 31,
-  "preserved_business_rows": 8,
-  "per_revision_record_fingerprints_match": true,
-  "restored_counts_match_audit": true,
+  "migrations_applied": 0,
+  "source_record_comparison": "NOT_PERFORMED",
+  "preserved_business_rows": 26,
+  "per_revision_record_fingerprints_match": null,
+  "restored_counts_match_audit": null,
   "model_schema_parity": true,
-  "port": 51106,
+  "port": 51544,
   "application_server_access": false,
   "test_server_access": false,
   "api_activation": false,
@@ -19,5 +21,5 @@
   "original_backup_preserved": true,
   "clean_shutdown": true,
   "temporary_credentials_removed": true,
-  "utc_completed": "2026-12-15T08:48:59.765327+00:00"
+  "utc_completed": "2026-12-15T14:30:28.117534+00:00"
 }

@@ -24,7 +24,9 @@ DATABASE_URL = URL.create(
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    echo=settings.DEBUG,
+    echo=False,
+    hide_parameters=True,
+    connect_args={"init_command": "SET SESSION TRANSACTION READ ONLY"},
 )
 configure_mysql_utc_session(engine)
 

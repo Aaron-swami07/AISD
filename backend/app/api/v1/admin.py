@@ -142,7 +142,15 @@ def analytics(start_date: date, end_date: date, response: Response,
 
 
 @router.get('/capabilities')
-def capabilities(response: Response):
+def capabilities(response: Response, db: Session = Depends(get_db)):
+    from app.services.deployment_scope import require_capability, ADMIN_READ, DeploymentUnavailable
+    readable = False
+    try:
+        require_capability(db.get_bind(), ADMIN_READ)
+        readable = True
+    except DeploymentUnavailable:
+        pass  # Fail closed; never grants mutation authority.
+
     response.headers['Cache-Control'] = 'no-store'
     return dict(user_directory=True, game_analytics=True, user_management=False,
-                configuration=False, administrative_audit=False)
+                configuration=False, administrative_audit=False, settings_read=readable, audit_read=readable)

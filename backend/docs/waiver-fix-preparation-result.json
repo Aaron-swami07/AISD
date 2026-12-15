@@ -1,0 +1,18 @@
+{
+  "status": "PREPARED_OFFLINE_ONLY",
+  "offline_checks_passed": 45,
+  "collected_cases": 27,
+  "prospective_files": 11,
+  "normalized_patch_sha256": "4d2b3cbca1f26bfcd4fe4a5a54e327c62702a2ced0f0c2a39b38ec0597f1c34d",
+  "exact_patch_sha256": "473d00182fe88179c5ebc3462c77cad81a3e8e5a404e86798c97d54695629aa4",
+  "live_inspection_sources_unchanged": true,
+  "private_configuration_unchanged": true,
+  "database_connections": 0,
+  "database_writes": 0,
+  "workers_started": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "source_patch_applied": false,
+  "external_emails": 0,
+  "mysql_validation": "PENDING_OWNER_APPROVAL"
+}

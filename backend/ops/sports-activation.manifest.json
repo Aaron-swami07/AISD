@@ -1,0 +1,52 @@
+{
+  "status": "REVIEW_ONLY_NOT_APPLIED",
+  "changes": {
+    "app/services/sports_route_policy.py": {
+      "current_sha256": null,
+      "proposed_sha256": "0bc6ac259d7f452a0d0defc749275d2c564e8ad89b8536d60e4c4b9688063a6d"
+    },
+    "app/services/worker_readiness.py": {
+      "current_sha256": null,
+      "proposed_sha256": "896c6b17a3875e71e5fba1109f38ea410145dc73af14ea9cb9283a75792f9bec"
+    },
+    "app/services/deployment_scope.py": {
+      "current_sha256": "2114540117a18a9f4ed731db82be9a1b201b9e0a1aa4026df729e4c1b00059bf",
+      "proposed_sha256": "13fcdea6c4ffa358e3ff0f9372c9ea3b1e219517c4ebb3076790da90467d1269"
+    },
+    "app/db/session.py": {
+      "current_sha256": "da6947f3a96023375cfc8e7450b804b36f29657d18c9ee0d5a1bedab9bfe1219",
+      "proposed_sha256": "8570209ed47086009e7df71f19ae5954c014103e2e84346180dda263fb96bde9"
+    },
+    "app/main.py": {
+      "current_sha256": "03e12773cad49c14f7378f76c7f329a2005345efebf6e21935954f73440927b4",
+      "proposed_sha256": "638cc1ebe22bec10d994cd040cfdeedef95dc3e34fe86892eb14fe46e4b43765"
+    },
+    "app/api/deployment.py": {
+      "current_sha256": "25e1205d0dd614fc8a86bcf57456e84732ae69b46e58c18d739ff353f711e3cb",
+      "proposed_sha256": "8517d097d3c937ef85dcc30c0b5ad0d673b7b934908acbb04a9a70a6be86577d"
+    },
+    "app/services/restrictions.py": {
+      "current_sha256": "29e50d2b6c80a380ebc04dc00e90edf3b9b45edf6c90ad1fda9d1d27a2bd3b48",
+      "proposed_sha256": "8c9a8f851c33a8fca876d31993d0b3294c8d34e4ca81d24501040fab4bdc2ea7"
+    },
+    "app/services/attendance.py": {
+      "current_sha256": "4a4341454be37d5a2dca78b9cc6e461e7715bf6258a6672cc743693f2f1a8a77",
+      "proposed_sha256": "5e0a5e4b24f334b15de0ef346866d9b5827194816f796d9de54850d53f57bdce"
+    },
+    "app/services/administration.py": {
+      "current_sha256": "4ab0fc121325484e97c1b03c03248d3f3a93d63b75051a752c3b9712f369960b",
+      "proposed_sha256": "0fad0ab8510fd276bd724601e907276fcacd55549fbb94fcd5146abfdb06b913"
+    },
+    "app/api/v1/admin.py": {
+      "current_sha256": "f78c586d3aed31f4c23fa5c7bc0d4f5e300de074dc1a70d362c01d4a914fa92e",
+      "proposed_sha256": "9a8ddf3b890a30a3731abc5ede774a8121a1dce5ef5fc106e55336b0c295d9ec"
+    },
+    "ops/supervise_worker.py": {
+      "current_sha256": "874ba3bc8f8ff4dd8dd4bea38b953f0dbb9588f73bec239551454611a9e85811",
+      "proposed_sha256": "dbb7778519024225d313268820e8e8fe0339484405bacb3fc8b3cac0bfa4b8d9"
+    }
+  },
+  "patch_sha256": "4d2b3cbca1f26bfcd4fe4a5a54e327c62702a2ced0f0c2a39b38ec0597f1c34d",
+  "database_connections": 0,
+  "activation": false
+}

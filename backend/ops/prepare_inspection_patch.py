@@ -67,6 +67,18 @@ def require_inspection_scope(request:Request):
     source=replace_once(source,'Before activation, preserve existing behavior without querying unapplied tables.\nAfter activation, missing settings/storage fail closed.',
         'Inspection rollout requires engine-bound startup evidence.\nMissing evidence or settings/storage fail closed; no pre-rollout fallback.')
     result[path]=source
+    path='app/api/v1/admin.py';source=(ROOT/path).read_text(encoding='utf-8')
+    source=replace_once(source,'def capabilities(response: Response):',
+        'def capabilities(response: Response, db: Session = Depends(get_db)):\n'
+        '    from app.services.deployment_scope import require_capability, ADMIN_READ, DeploymentUnavailable\n'
+        '    readable = False\n'
+        '    try:\n'
+        '        require_capability(db.get_bind(), ADMIN_READ)\n'
+        '        readable = True\n'
+        '    except DeploymentUnavailable:\n'
+        '        pass  # Fail closed; never grants mutation authority.\n')
+    result[path]=replace_once(source,'configuration=False, administrative_audit=False)',
+        'configuration=False, administrative_audit=False, settings_read=readable, audit_read=readable)')
     for source in result.values():ast.parse(source)
     return result
 

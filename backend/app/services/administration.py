@@ -29,7 +29,12 @@ class AdministrationService:
         self.db = db
 
     def require_activation(self):
-        raise AdminActivationPending('Administrator management awaits migration and MySQL acceptance approval.')
+        from app.services.deployment_scope import require_capability,ADMIN_READ,DeploymentUnavailable
+        try: require_capability(self.db.get_bind(),ADMIN_READ)
+        except DeploymentUnavailable as exc: raise AdminUnavailable('Administrator inspection is unavailable.') from exc
+
+    def require_management_activation(self):
+        raise AdminUnavailable('Administrator mutations remain disabled for inspection rollout.')
 
     def now(self):
         return from_db_utc(self.db.scalar(select(func.utc_timestamp(6)))) if self.db.get_bind().dialect.name == 'mysql' else utc_now()
@@ -77,7 +82,7 @@ class AdministrationService:
                     next_cursor={'before_at': last.occurred_at, 'before_id': last.id} if last else None)
 
     def execute(self, *, actor_id, command, target_id=None):
-        self.require_activation()  # Must precede SQL or session changes.
+        self.require_management_activation()  # Must precede SQL or session changes.
         action = 'USER_ACCESS_CHANGED' if target_id is not None else ('SETTINGS_INITIALIZED' if command.expected_version == 0 else 'SETTINGS_CHANGED')
         fingerprint = hashlib.sha256(json.dumps(dict(action=action, target_id=str(target_id) if target_id else None,
             payload=command.model_dump(mode='json')), sort_keys=True, separators=(',', ':')).encode()).hexdigest()

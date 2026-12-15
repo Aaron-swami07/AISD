@@ -1,0 +1,513 @@
+--- /dev/null
++++ b/backend/app/services/sports_route_policy.py
+@@ -0,0 +1,59 @@
++"""Explicit reviewed operational route policy.
++
++Method/template classification is explicit. Authentication, eligibility, policy
++switches and service transactions must still authorize each admitted operation.
++"""
++from dataclasses import dataclass
++
++
++@dataclass(frozen=True)
++class RouteRule:
++    capability: str
++    mutates: bool
++    switch: str | None = None
++
++
++def rules():
++    result={}
++    def add(capability,method,paths,*,mutates=False,switch=None):
++        for path in paths:
++            key=(method,path)
++            if key in result:raise ValueError('Duplicate route classification')
++            result[key]=RouteRule(capability,mutates,switch)
++    add('auth.read','POST',['/auth/login'])
++    add('auth.write','POST',['/auth/register'],mutates=True,switch='registration_enabled')
++    add('auth.write','POST',['/auth/verify-email','/auth/resend-verification'],mutates=True)
++    add('safe.read','GET',['/auth/me','/sports','/sports/{sport_id}/formats','/games','/games/{game_id}',
++        '/students/me/schedule','/students/me/waitlist','/notifications'])
++    add('admin.read','GET',['/admin/capabilities','/admin/users','/admin/analytics','/admin/settings','/admin/audit'])
++    add('admin.write','PATCH',['/admin/users/{user_id}/access'],mutates=True)
++    add('admin.write','PUT',['/admin/settings'],mutates=True)
++    add('sports.write','POST',['/games'],mutates=True,switch='lobby_creation_enabled')
++    add('sports.write','GET',['/games/slots','/restrictions/me','/games/{game_id}/waitlist/me',
++        '/games/{game_id}/ownership'],mutates=True)
++    add('sports.write','POST',['/games/{game_id}/participants','/games/{game_id}/participants/me/undo-leave',
++        '/games/{game_id}/cancel','/games/{game_id}/coordinator-cancel',
++        '/games/{game_id}/waitlist','/games/{game_id}/waitlist/claim',
++        '/games/{game_id}/ownership/relinquish','/games/{game_id}/ownership/claim',
++        '/penalty-waivers','/penalty-waivers/{waiver_id}/review'],mutates=True)
++    add('sports.write','DELETE',['/games/{game_id}/participants/me','/games/{game_id}/waitlist/me',
++        '/games/slots/{slot_id}','/games/slots/date/{campus_date}'],mutates=True)
++    add('sports.read','GET',['/games/{game_id}/leave-recovery-attempts','/penalty-waivers','/penalty-waivers/me'])
++    add('inbox.write','PATCH',['/notifications/{notification_id}/read'],mutates=True)
++    add('attendance.read','GET',['/games/{game_id}/witness-opportunities',
++        '/no-show-reports/{report_id}/witness-eligibility','/games/{game_id}/attendance/me',
++        '/games/{game_id}/attendance','/no-show-reports/me','/no-show-reports/{report_id}',
++        '/coordinator/no-show-reports'])
++    add('attendance.write','POST',['/games/{game_id}/attendance/check-in','/games/{game_id}/no-show-reports',
++        '/no-show-reports/{report_id}/statements','/no-show-reports/{report_id}/response',
++        '/coordinator/no-show-reports/{report_id}/decision'],mutates=True)
++    return result
++
++
++def admit(method,template,capabilities,*,registration=False,creation=False):
++    """Pure proposed decision, not deployment authority. No DB/engine access."""
++    rule=rules().get((method,template))
++    if rule is None or 'policy' not in capabilities or rule.capability not in capabilities:return False
++    if rule.switch=='registration_enabled' and registration is not True:return False
++    if rule.switch=='lobby_creation_enabled' and creation is not True:return False
++    return True
+--- /dev/null
++++ b/backend/app/services/worker_readiness.py
+@@ -0,0 +1,57 @@
++"""Operational endpoint-bound, fresh operational worker evidence.
++
++No connection, process launch, SQL or activation authority. Local status alone
++cannot grant capabilities; this only narrows already approved commitments.
++"""
++from datetime import datetime,timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++
++ROOT=Path(__file__).resolve().parents[2]
++
++
++def endpoint_key(url):
++    return hashlib.sha256(json.dumps([url.host,url.port or 3306,url.database,url.username],separators=(',',':')).encode()).hexdigest()
++
++
++def receipt_path(url):
++    return ROOT/'.local-ops/setup/worker-readiness'/(endpoint_key(url)+'.json')
++
++
++def process_alive(pid):
++    if not isinstance(pid,int) or isinstance(pid,bool) or pid<=0:return False
++    if os.name=='nt':
++        import ctypes
++        from ctypes import wintypes
++        kernel=ctypes.WinDLL('kernel32',use_last_error=True)
++        kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD];kernel.OpenProcess.restype=wintypes.HANDLE
++        kernel.GetExitCodeProcess.argtypes=[wintypes.HANDLE,ctypes.POINTER(wintypes.DWORD)]
++        kernel.CloseHandle.argtypes=[wintypes.HANDLE]
++        handle=kernel.OpenProcess(0x1000,False,pid)
++        if not handle:return False
++        try:
++            code=wintypes.DWORD()
++            return bool(kernel.GetExitCodeProcess(handle,ctypes.byref(code))) and code.value==259
++        finally:kernel.CloseHandle(handle)
++    try:os.kill(pid,0);return True
++    except (ProcessLookupError,PermissionError):return False
++
++
++def require_worker(bind):
++    from app.services.deployment_scope import DeploymentUnavailable
++    engine=getattr(bind,'engine',bind)
++    try:
++        path=receipt_path(engine.url)
++        if path.is_symlink() or path.parent.is_symlink():raise ValueError()
++        value=json.loads(path.read_text(encoding='utf-8'))
++        if value['endpoint_key']!=endpoint_key(engine.url) or value['state']!='RUNNING':raise ValueError()
++        now=datetime.now(timezone.utc)
++        updated=datetime.fromisoformat(value['updated_at'])
++        heartbeat=datetime.fromisoformat(value['last_success_at'])
++        if updated.tzinfo is None or heartbeat.tzinfo is None:raise ValueError()
++        if not 0<=(now-updated).total_seconds()<=30 or not 0<=(now-heartbeat).total_seconds()<=60:raise ValueError()
++        if not process_alive(value['supervisor_pid']) or not process_alive(value['worker_pid']):raise ValueError()
++    except (OSError,ValueError,KeyError,TypeError,json.JSONDecodeError) as exc:
++        raise DeploymentUnavailable('New commitments await a healthy sports worker.') from exc
+--- a/backend/app/services/deployment_scope.py
++++ b/backend/app/services/deployment_scope.py
+@@ -14,10 +14,19 @@
+ ADMIN_READ='admin.read'
+ SAFE_READ='safe.read'
+ AUTH_READ='auth.read'
+-KNOWN_CAPABILITIES=frozenset((POLICY,ADMIN_READ,SAFE_READ,AUTH_READ))
++AUTH_WRITE='auth.write'
++ADMIN_WRITE='admin.write'
++SPORTS_READ='sports.read'
++SPORTS_WRITE='sports.write'
++ATTENDANCE_READ='attendance.read'
++ATTENDANCE_WRITE='attendance.write'
++INBOX_WRITE='inbox.write'
++INSPECTION_CAPABILITIES=frozenset((POLICY,ADMIN_READ,SAFE_READ,AUTH_READ))
++KNOWN_CAPABILITIES=INSPECTION_CAPABILITIES|{AUTH_WRITE,ADMIN_WRITE,SPORTS_READ,SPORTS_WRITE,ATTENDANCE_READ,ATTENDANCE_WRITE,INBOX_WRITE}
+ # Proposed values are not approved; both current defaults and integrations closed.
+-PROPOSED_INSPECTION_CAPABILITIES=KNOWN_CAPABILITIES
+-SOURCE_APPROVED_CAPABILITIES=PROPOSED_INSPECTION_CAPABILITIES
++PROPOSED_INSPECTION_CAPABILITIES=INSPECTION_CAPABILITIES
++SOURCE_APPROVED_CAPABILITIES=frozenset(KNOWN_CAPABILITIES)
++READ_CAPABILITIES=INSPECTION_CAPABILITIES|{SPORTS_READ,ATTENDANCE_READ}
+ 
+ 
+ class DeploymentUnavailable(Exception):pass
+@@ -74,7 +83,7 @@
+             readiness=inspect_activation_prerequisites(conn)
+             if not readiness.ready:raise DeploymentUnavailable('Startup prerequisites are incomplete.')
+             paused=conn.execute(text('SELECT registration_enabled,lobby_creation_enabled FROM university_settings WHERE id=1')).one()
+-            if tuple(paused)!=(0,0):raise DeploymentUnavailable('Inspection rollout requires both policy switches paused.')
++            if any(v not in (0,1) for v in paused):raise DeploymentUnavailable('Invalid university policy switches.')
+             conn.rollback()
+     finally:read_engine.dispose()
+ 
+@@ -111,11 +120,11 @@
+                 if current is not None and current.owner is owner:_registry.pop(engine,None)
+ 
+ 
+-def inspection_lifespan(engine):
++def inspection_lifespan(engine,read_engine):
+     """Future reviewed integration only; current source-approved set is empty."""
+     @asynccontextmanager
+     async def lifespan(_app):
+-        with startup_evidence(engine,capabilities=SOURCE_APPROVED_CAPABILITIES):yield
++        with startup_evidence(engine,capabilities=SOURCE_APPROVED_CAPABILITIES), startup_evidence(read_engine,capabilities=READ_CAPABILITIES):yield
+     return lifespan
+ 
+ 
+@@ -143,19 +152,17 @@
+ 
+ 
+ def inspect_http_scope(bind,*,method,route_template,api_prefix):
+-    """Global API dependency after routing, before endpoint auth/DB dependencies.
+-
+-    Registration is rejected as paused before token/rate writes; only login is an
+-    allowed POST. This rollout makes no registration or live game writes possible.
+-    """
++    from app.services.sports_route_policy import rules
++    from app.services.worker_readiness import require_worker
+     require_capability(bind,POLICY)
+-    if route_template==api_prefix+'/auth/register' and method=='POST':
+-        raise DeploymentUnavailable('Student registration is currently paused.')
+-    if route_template==api_prefix+'/games' and method=='POST':
+-        raise DeploymentUnavailable('Lobby creation is currently paused.')
+     route=route_template[len(api_prefix):] if route_template.startswith(api_prefix+'/') else ''
+-    if method=='POST' and route=='/auth/login':
+-        require_capability(bind,AUTH_READ);return
+-    if method=='GET' and route in SAFE_GET_ROUTES:
+-        require_capability(bind,ADMIN_READ if route.startswith('/admin/') else SAFE_READ);return
+-    raise DeploymentUnavailable('Operation is outside the inspection-only deployment scope.')
++    rule=rules().get((method,route))
++    if rule is None:raise DeploymentUnavailable('Operation is outside the approved sports scope.')
++    require_capability(bind,rule.capability)
++    # Worker loss stops new commitments; never block exits or case responses.
++    if (method,route) in {('POST','/games'),('POST','/games/{game_id}/participants'),
++        ('POST','/games/{game_id}/participants/me/undo-leave'),('POST','/games/{game_id}/waitlist'),
++        ('POST','/games/{game_id}/waitlist/claim'),('POST','/games/{game_id}/ownership/claim')}:
++        require_worker(bind)
++    # Authoritative policy is checked with existing transactional shared locks in
++    # registration/create handlers. This guard never opens a transaction.
+--- a/backend/app/db/session.py
++++ b/backend/app/db/session.py
+@@ -6,6 +6,9 @@
+ from sqlalchemy.orm import Session, sessionmaker
+ 
+ from app.core.config import settings
++from fastapi import Request
++from app.services.sports_route_policy import rules
++from app.services.deployment_scope import normalized_route_template
+ from app.db.timezone import configure_mysql_utc_session
+ 
+ 
+@@ -26,9 +29,11 @@
+     pool_pre_ping=True,
+     echo=False,
+     hide_parameters=True,
+-    connect_args={"init_command": "SET SESSION TRANSACTION READ ONLY"},
++    connect_args={"init_command": "SET SESSION TRANSACTION READ WRITE"},
+ )
+ configure_mysql_utc_session(engine)
++read_engine=create_engine(DATABASE_URL,pool_pre_ping=True,echo=False,hide_parameters=True,connect_args={"init_command":"SET SESSION TRANSACTION READ ONLY"})
++configure_mysql_utc_session(read_engine)
+ 
+ 
+ # Create database sessions
+@@ -39,9 +44,15 @@
+ )
+ 
+ 
+-def get_db() -> Generator[Session, None, None]:
++def get_db(request: Request) -> Generator[Session, None, None]:
+     """Provide a request-scoped database session and close it reliably."""
+-    db = SessionLocal()
++    # Outside the versioned router (e.g. health/db), always read-only.
++    selected=read_engine
++    if request.url.path.startswith(settings.API_V1_PREFIX+'/'):
++        template=normalized_route_template(getattr(request.scope.get('route'),'path',''),request.url.path,settings.API_V1_PREFIX)
++        rule=rules().get((request.method,template[len(settings.API_V1_PREFIX):]))
++        if rule is not None and rule.mutates:selected=engine
++    db = Session(bind=selected,autoflush=False)
+     try:
+         yield db
+     except Exception:
+--- a/backend/app/main.py
++++ b/backend/app/main.py
+@@ -7,7 +7,7 @@
+ from app.api.health import router as health_router
+ from app.api.v1.router import api_router
+ from app.core.config import settings
+-from app.db.session import engine
++from app.db.session import engine,read_engine
+ from app.services.deployment_scope import inspection_lifespan
+ from app.core.logging import configure_logging
+ 
+@@ -21,7 +21,7 @@
+         title=settings.APP_NAME,
+         description="Intelligent University Sports Ecosystem",
+         version="1.0.0",
+-        lifespan=inspection_lifespan(engine),
++        lifespan=inspection_lifespan(engine,read_engine),
+     )
+ 
+     if settings.CORS_ORIGINS:
+--- a/backend/app/api/deployment.py
++++ b/backend/app/api/deployment.py
+@@ -1,7 +1,8 @@
+ """Inspection rollout route admission before endpoint auth/session dependencies."""
+ from fastapi import Request,HTTPException
+ from app.core.config import settings
+-from app.db.session import engine
++from app.db.session import engine,read_engine
++from app.services.sports_route_policy import rules
+ from app.services.deployment_scope import inspect_http_scope,normalized_route_template,DeploymentUnavailable
+ 
+ 
+@@ -9,6 +10,8 @@
+     route=request.scope.get('route')
+     try:
+         template=normalized_route_template(getattr(route,'path',''),request.scope.get('path',''),settings.API_V1_PREFIX)
+-        inspect_http_scope(engine,method=request.method,route_template=template,api_prefix=settings.API_V1_PREFIX)
++        rule=rules().get((request.method,template[len(settings.API_V1_PREFIX):]))
++        selected=engine if rule is not None and rule.mutates else read_engine
++        inspect_http_scope(selected,method=request.method,route_template=template,api_prefix=settings.API_V1_PREFIX)
+     except DeploymentUnavailable as exc:
+         raise HTTPException(503,str(exc)) from exc
+--- a/backend/app/services/restrictions.py
++++ b/backend/app/services/restrictions.py
+@@ -14,13 +14,51 @@
+ class WaiverConflict(Exception): pass
+ 
+ 
++
++from collections import deque
++import logging
++import re
++from sqlalchemy.exc import DBAPIError, IntegrityError
++
++_waiver_diagnostics = deque(maxlen=32)
++
++
++def waiver_diagnostics():
++    return list(_waiver_diagnostics)
++
++
++def record_waiver_database_error(operation, exc):
++    # Never format exceptions, SQL, parameters, driver messages or user values.
++    args = getattr(exc.orig, 'args', ())
++    code = args[0] if args and type(args[0]) is int and 1000 <= args[0] <= 9999 else None
++    row = dict(operation=operation if operation in ('request', 'review') else 'unknown',
++               exception_type='IntegrityError' if isinstance(exc, IntegrityError) else 'DBAPIError', mysql_code=code)
++    _waiver_diagnostics.append(row)
++    logging.getLogger(__name__).warning('waiver_database_error operation=%s type=%s mysql_code=%s',
++        row['operation'], row['exception_type'], code)
++
++
++def duplicate_waiver_constraint(exc):
++    args = getattr(exc.orig, 'args', ())
++    if not isinstance(exc, IntegrityError) or len(args) < 2 or type(args[0]) is not int or args[0] != 1062:
++        return False
++    # MySQL's existing unnamed UNIQUE(penalty_id) is named penalty_id.
++    # Inspect the key suffix only in memory; never log the driver message.
++    if not isinstance(args[1], str):
++        return False
++    match = re.search(r"for key ['`]([^'`]+)['`]\s*$", args[1], re.I)
++    return bool(match and match[1] in ('penalty_id', 'penalty_waivers.penalty_id'))
++
++
+ class RestrictionService:
+     def __init__(self,db): self.db=db
+ 
+     def require_activation(self):
+         # Remove only after approved MySQL migration/concurrency acceptance.
+         # No environment flag or public endpoint bypasses this deployment gate.
+-        raise RestrictionUnavailable("MySQL restriction integration acceptance is pending.")
++        from app.services.deployment_scope import require_capability,SPORTS_WRITE,DeploymentUnavailable
++        try:require_capability(self.db.get_bind(),SPORTS_WRITE)
++        except DeploymentUnavailable as exc:raise RestrictionUnavailable('Sports mutations are unavailable.') from exc
+ 
+     def now(self):
+         return from_db_utc(self.db.scalar(select(func.utc_timestamp(6)))) if self.db.get_bind().dialect.name=="mysql" else utc_now()
+@@ -59,14 +97,16 @@
+         self.db.flush()
+ 
+     def request_waiver(self,*,actor_id,penalty_id,reason):
++        self.require_activation()
+         try:
++            self.db.rollback()  # Discard authentication snapshot before command locks.
+             actor=UserRepository(self.db).get_by_id(actor_id,for_update=True,populate_existing=True)
+             if not actor or actor.role is not UserRole.STUDENT or not actor.is_active or not actor.is_email_verified: raise WaiverConflict("Active verified student required.")
+             reason=reason.strip()
+             if not reason or len(reason)>1000: raise WaiverConflict("A reason is required (maximum 1000 characters).")
+             penalty=self.db.get(GamePenaltyLedgerEntry,str(penalty_id))
+             if not penalty or penalty.user_id!=actor_id or penalty.points_delta<=0: raise WaiverConflict("Penalty unavailable.")
+-            previous=self.db.scalar(select(PenaltyWaiver).where(PenaltyWaiver.penalty_id==penalty.id))
++            previous=self.db.scalar(select(PenaltyWaiver).where(PenaltyWaiver.penalty_id==penalty.id).with_for_update().execution_options(populate_existing=True))
+             if previous: raise WaiverConflict("A waiver was already requested for this penalty.")
+             waiver=PenaltyWaiver(penalty_id=penalty.id,requested_by=actor_id,reason=reason,status="PENDING",requested_at=self.now())
+             self.db.add(waiver);self.db.flush()
+@@ -74,11 +114,19 @@
+             from app.services.notifications import stage_restriction_events
+             stage_restriction_events(self.db,actor_id,waiver.requested_at)
+             result=self.public(waiver);self.db.commit();return result
++        except DBAPIError as exc:
++            self.db.rollback()
++            record_waiver_database_error('request', exc)
++            if duplicate_waiver_constraint(exc):
++                raise WaiverConflict("A waiver was already requested for this penalty.") from None
++            raise
+         except Exception:
+             self.db.rollback();raise
+ 
+     def review_waiver(self,*,actor_id,waiver_id,approve,reason):
++        self.require_activation()
+         try:
++            self.db.rollback()  # Discard authentication snapshot before discovering lock targets.
+             target=self.db.scalar(select(PenaltyWaiver.requested_by).where(PenaltyWaiver.id==str(waiver_id)))
+             if target is None: raise WaiverConflict("Waiver unavailable.")
+             users=UserRepository(self.db).lock_many_by_id((actor_id,target));actor=users.get(actor_id)
+@@ -86,6 +134,7 @@
+             reason=reason.strip()
+             if not reason or len(reason)>1000: raise WaiverConflict("Decision reason required (maximum 1000 characters).")
+             waiver=self.db.scalar(select(PenaltyWaiver).where(PenaltyWaiver.id==str(waiver_id)).with_for_update().execution_options(populate_existing=True))
++            if waiver is None or waiver.requested_by!=target: raise WaiverConflict("Waiver unavailable.")
+             if waiver.status!="PENDING": raise WaiverConflict("Waiver already decided.")
+             penalty=self.db.get(GamePenaltyLedgerEntry,waiver.penalty_id)
+             now=self.now()
+@@ -104,6 +153,10 @@
+             from app.services.notifications import stage_restriction_events
+             stage_restriction_events(self.db,target,now)
+             self.db.flush();result=self.public(waiver);self.db.commit();return result
++        except DBAPIError as exc:
++            self.db.rollback()
++            record_waiver_database_error('review', exc)
++            raise
+         except Exception:
+             self.db.rollback();raise
+ 
+--- a/backend/app/services/attendance.py
++++ b/backend/app/services/attendance.py
+@@ -48,9 +48,11 @@
+     def __init__(self, db):
+         self.db = db
+ 
+-    def require_activation(self):
++    def require_activation(self,*,write=False):
+         # No public flag may bypass migration/acceptance approval.
+-        raise AttendanceUnavailable("Attendance migration and MySQL acceptance are pending activation.")
++        from app.services.deployment_scope import require_capability,ATTENDANCE_READ,ATTENDANCE_WRITE,DeploymentUnavailable
++        try:require_capability(self.db.get_bind(),ATTENDANCE_WRITE if write else ATTENDANCE_READ)
++        except DeploymentUnavailable as exc:raise AttendanceUnavailable('Attendance operation is unavailable.') from exc
+ 
+     def now(self):
+         return from_db_utc(self.db.scalar(select(func.utc_timestamp(6)))) if self.db.get_bind().dialect.name == "mysql" else utc_now()
+@@ -222,7 +224,7 @@
+ 
+     @retry_mysql_claim
+     def execute(self, *, action, actor_id, command, game_id=None, report_id=None):
+-        self.require_activation()
++        self.require_activation(write=True)
+         try:
+             self.db.rollback()  # Authentication must not pin an old REPEATABLE READ snapshot.
+             model = MODELS[action]
+--- a/backend/app/services/administration.py
++++ b/backend/app/services/administration.py
+@@ -34,7 +34,9 @@
+         except DeploymentUnavailable as exc: raise AdminUnavailable('Administrator inspection is unavailable.') from exc
+ 
+     def require_management_activation(self):
+-        raise AdminUnavailable('Administrator mutations remain disabled for inspection rollout.')
++        from app.services.deployment_scope import require_capability,ADMIN_WRITE,DeploymentUnavailable
++        try:require_capability(self.db.get_bind(),ADMIN_WRITE)
++        except DeploymentUnavailable as exc:raise AdminUnavailable('Administrator mutations are unavailable.') from exc
+ 
+     def now(self):
+         return from_db_utc(self.db.scalar(select(func.utc_timestamp(6)))) if self.db.get_bind().dialect.name == 'mysql' else utc_now()
+--- a/backend/app/api/v1/admin.py
++++ b/backend/app/api/v1/admin.py
+@@ -151,6 +151,12 @@
+     except DeploymentUnavailable:
+         pass  # Fail closed; never grants mutation authority.
+ 
++    from app.db.session import engine
++    from app.services.deployment_scope import ADMIN_WRITE
++    writable=False
++    try:
++        require_capability(engine,ADMIN_WRITE);writable=True
++    except DeploymentUnavailable:pass
+     response.headers['Cache-Control'] = 'no-store'
+-    return dict(user_directory=True, game_analytics=True, user_management=False,
+-                configuration=False, administrative_audit=False, settings_read=readable, audit_read=readable)
++    return dict(user_directory=True, game_analytics=True, user_management=writable,
++                configuration=writable, administrative_audit=readable, settings_read=readable, audit_read=readable)
+--- a/backend/ops/supervise_worker.py
++++ b/backend/ops/supervise_worker.py
+@@ -100,6 +100,19 @@
+         stop_requested = True
+     for name in (signal.SIGINT, signal.SIGTERM): signal.signal(name, request_stop)
+     heartbeat_seen = None; offset = 0; tail = b''
++    from sqlalchemy.engine import URL
++    from app.services.worker_readiness import receipt_path,endpoint_key
++    if test_database:
++        config={k:os.environ['TEST_DB_'+k] for k in ('HOST','PORT','NAME','USER')}
++    else:
++        from app.core.config import settings
++        config=dict(HOST=settings.DB_HOST,PORT=settings.DB_PORT,NAME=settings.DB_NAME,USER=settings.DB_USER)
++    target=URL.create('mysql+pymysql',host=config['HOST'],port=int(config['PORT']),database=config['NAME'],username=config['USER'])
++    readiness=receipt_path(target);readiness.parent.mkdir(exist_ok=True)
++    target_lock=readiness.with_suffix('.lock').open('a+b')
++    target_lock.seek(0);target_lock.write(b'0');target_lock.flush();target_lock.seek(0)
++    msvcrt.locking(target_lock.fileno(),msvcrt.LK_NBLCK,1)
++    last_success_at=None
+     def publish(state):
+         value = dict(state=state, supervisor_pid=os.getpid(), worker_pid=child.pid if child else None,
+             restarts=restarts, forced_shutdown=forced, transport='disabled',
+@@ -107,6 +120,9 @@
+             updated_at=datetime.now(timezone.utc).isoformat())
+         temp = STATUS.with_suffix('.pending.json')
+         temp.write_text(json.dumps(value), encoding='utf-8'); temp.replace(STATUS)
++        evidence=dict(value,endpoint_key=endpoint_key(target),last_success_at=last_success_at)
++        pending=readiness.with_suffix('.pending.json')
++        pending.write_text(json.dumps(evidence),encoding='utf-8');pending.replace(readiness)
+     try:
+         if STOP.exists() or CHILD_STOP.exists():
+             raise RuntimeError('Existing stop markers require explicit operator review; not removed automatically.')
+@@ -123,7 +139,7 @@
+                             if stop_requested or STOP.exists(): break
+                             time.sleep(1)
+                         if stop_requested or STOP.exists(): break
+-                    heartbeat_seen = None; offset = LOG.stat().st_size; tail = b''
++                    heartbeat_seen = None;last_success_at=None; offset = LOG.stat().st_size; tail = b''
+                     child = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL,
+                         stdout=output, stderr=subprocess.STDOUT,
+                         creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+@@ -131,7 +147,8 @@
+                     source.seek(offset); chunk = source.read(65536); offset = source.tell()
+                 text = tail + chunk
+                 lines = text.split(b'\n'); tail = lines.pop()[-1024:]
+-                if any(b'Worker heartbeat games=' in line for line in lines): heartbeat_seen = time.monotonic()
++                if any(b'Worker heartbeat games=' in line for line in lines):
++                    heartbeat_seen = time.monotonic();last_success_at=datetime.now(timezone.utc).isoformat()
+                 publish('RUNNING' if heartbeat_seen is not None else 'STARTING')
+                 time.sleep(1)
+         return 0
+@@ -142,6 +159,7 @@
+             except subprocess.TimeoutExpired:
+                 forced = True; child.kill(); child.wait(timeout=10)
+         publish('STOPPED')
++        target_lock.close()
+         lock.close()
+ 
+ 
