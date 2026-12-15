@@ -67,6 +67,11 @@ def test_db_engine() -> Generator[Engine, None, None]:
     engine = create_engine(test_db_url, pool_pre_ping=True)
     configure_mysql_utc_session(engine)
     try:
+        # Verify the actual current schema, not only a revision label. This is
+        # SELECT/reflection-only and never applies or repairs migrations.
+        from tests.acceptance_schema import verify_test_schema
+        with engine.connect() as connection:
+            verify_test_schema(connection)
         yield engine
     finally:
         engine.dispose()

@@ -108,6 +108,29 @@ class GameResponse(BaseModel):
     confirmed_player_count: int = Field(ge=0)
     created_at: datetime
     is_creator: bool
+    is_owner: bool = False
+    leave_event_id: str | None = None
+    undo_leave_deadline: datetime | None = None
+
+
+class UndoLeaveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    leave_event_id: UUID
+    request_id: UUID
+
+
+class UndoLeaveResponse(BaseModel):
+    attempt_id: str
+    request_id: str
+    game_id: str
+    leave_event_id: str
+    outcome: str
+    occurred_at: datetime
+
+
+class RecoveryInvestigationResponse(UndoLeaveResponse):
+    actor_user_id: str
+    participant_id: str
 
 
 class GameListResponse(BaseModel):
@@ -147,4 +170,5 @@ def game_response(
         confirmed_player_count=confirmed_player_count,
         created_at=game.created_at.astimezone(timezone.utc),
         is_creator=game.creator_id == reader_user_id,
+        is_owner=(game.current_owner_id or game.creator_id) == reader_user_id,
     )

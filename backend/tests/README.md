@@ -1,5 +1,15 @@
 # Backend Tests
 
+The current final-schema selection is documented in
+[the final regression plan](../docs/final-regression-plan.md): 561 isolated and
+147 MySQL tests, all passed with owner approval and zero skips/errors/failures.
+All 31 schema/count baselines were restored at f80801000001. It excludes four catalog schema-change tests,
+requires exact f80801000001 schema/model parity and separate owner approval for
+all fixture writes. Use tests/run_final_regression.py --collect-only or
+--preflight-only for read-only preparation. Do not use the historical broad
+commands below to bypass the approval or target guards. Production gates remain
+closed; future runs still require owner approval for fixture writes.
+
 ## Running unit and API tests
 
 From `backend/`:

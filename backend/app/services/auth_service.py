@@ -24,6 +24,7 @@ from app.repositories.email_verification_repository import EmailVerificationRepo
 from app.repositories.rate_limit_repository import AuthRateLimitRepository
 from app.repositories.user_repository import UserRepository
 from app.services.email_service import EmailDeliveryError, EmailService
+from app.services.university_policy import UniversityPolicyService, UniversityPolicyUnavailable
 from app.utils.datetime import to_utc, utc_now
 
 logger = logging.getLogger(__name__)
@@ -134,6 +135,12 @@ class AuthService:
         normalized_email = email.strip().lower()
         cls._validate_university_domain(normalized_email, configured_domains)
         validate_password_strength(password)
+
+        try:
+            UniversityPolicyService(db).require_registration()
+        except UniversityPolicyUnavailable:
+            db.rollback()
+            raise
 
         user_repo = UserRepository(db)
         if user_repo.get_by_email(normalized_email) is not None:

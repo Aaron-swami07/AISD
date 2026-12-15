@@ -25,7 +25,12 @@ from app.models.user import User
 from app.utils.datetime import utc_now
 
 FIXED_NOW = datetime(2026, 12, 12, 3, 0, tzinfo=timezone.utc)
-CREATION_DISABLED_REASON = "Game creation is disabled until Milestone 5 restriction integration."
+@pytest.fixture
+def restriction_accepted(monkeypatch):
+    """Test-process activation only; use the real restriction checks."""
+    from app.services.restrictions import RestrictionService
+    monkeypatch.setattr(RestrictionService,"require_activation",lambda self:None)
+    monkeypatch.setattr("app.services.restrictions.utc_now",lambda:FIXED_NOW)
 
 
 @pytest.fixture
@@ -265,8 +270,10 @@ def _seed_confirmed_game(
     creator: User | None = None,
     status: GameStatus = GameStatus.CONFIRMED,
     scheduled_start: datetime | None = None,
+    created_at: datetime | None = None,
 ) -> Game:
     creator = creator or env["student"]
+    created_at = created_at or FIXED_NOW
     game = Game(
         id=str(uuid4()),
         creator=creator,
@@ -276,7 +283,7 @@ def _seed_confirmed_game(
         target_player_count=4,
         minimum_player_count=2,
         status=status,
-        created_at=FIXED_NOW,
+        created_at=created_at,
         updated_at=FIXED_NOW,
     )
     participant = GameParticipant(
@@ -284,7 +291,7 @@ def _seed_confirmed_game(
         game=game,
         user=creator,
         status=ParticipantStatus.CONFIRMED,
-        created_at=FIXED_NOW,
+        created_at=created_at,
         updated_at=FIXED_NOW,
     )
     created_event = GameLifecycleEvent(
@@ -292,7 +299,7 @@ def _seed_confirmed_game(
         actor=creator,
         event_type="GAME_CREATED",
         to_status=GameStatus.CONFIRMED,
-        occurred_at=FIXED_NOW,
+        occurred_at=created_at,
     )
     participant_join_event = GameParticipationEvent(
         game_id=game.id,
@@ -302,7 +309,7 @@ def _seed_confirmed_game(
         previous_status=None,
         new_status=ParticipantStatus.CONFIRMED,
         sequence_number=1,
-        occurred_at=FIXED_NOW,
+        occurred_at=created_at,
     )
     env["session"].add_all((game, participant))
     env["session"].flush()
@@ -329,7 +336,7 @@ def _cancel_coordinator(env: dict, game: Game, *, reason: str | None = "Emergenc
     )
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_create_game_is_atomic_and_creates_creator_seat_and_event(games_env: dict) -> None:
     env = games_env
     response = _create(env)
@@ -386,7 +393,7 @@ def test_slot_window_is_five_days_four_slots_and_idempotent(games_env: dict) -> 
 
 
 @pytest.mark.parametrize(("extension", "expected_reserved"), [(0, 1), (15, 2), (30, 2), (45, 2)])
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_extension_reserves_full_following_slot_only(games_env: dict, extension: int, expected_reserved: int) -> None:
     env = games_env
     response = _create(env, extension=extension)
@@ -403,7 +410,7 @@ def test_extension_reserves_full_following_slot_only(games_env: dict, extension:
     assert next_slot is not None and next_slot.status is CollegeTimeSlotStatus.AVAILABLE
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_extension_is_rejected_when_following_slot_is_not_available(games_env: dict) -> None:
     env = games_env
     last_slot = env["session"].scalar(select(CollegeTimeSlot).where(CollegeTimeSlot.start_time == time(17)))
@@ -464,11 +471,20 @@ def test_create_stays_disabled_without_restriction_service_and_has_no_side_effec
 def test_leave_retains_participant_and_records_immutable_event(games_env: dict) -> None:
     env = games_env
     game = _seed_confirmed_game(env, scheduled_start=FIXED_NOW + timedelta(hours=6))
+    participant = GameParticipant(game_id=game.id, user_id=env["other_student"].id,
+                                  status=ParticipantStatus.CONFIRMED)
+    env["session"].add(participant)
+    env["session"].flush()
+    env["session"].add(GameParticipationEvent(game_id=game.id, participant_id=participant.id,
+        actor_user_id=env["other_student"].id, event_type=GameParticipationEventType.JOINED,
+        new_status=ParticipantStatus.CONFIRMED, sequence_number=1, occurred_at=FIXED_NOW))
+    env["session"].commit()
     response = env["client"].delete(
-        f"/api/v1/games/{game.id}/participants/me", headers=env["student_headers"]
+        f"/api/v1/games/{game.id}/participants/me", headers=env["other_student_headers"]
     )
     assert response.status_code == 200, response.text
-    participant = env["session"].scalar(select(GameParticipant).where(GameParticipant.game_id == game.id))
+    participant = env["session"].scalar(select(GameParticipant).where(
+        GameParticipant.game_id == game.id, GameParticipant.user_id == env["other_student"].id))
     assert participant is not None and participant.status is ParticipantStatus.LEFT
     events = env["session"].scalars(select(GameParticipationEvent).where(GameParticipationEvent.participant_id == participant.id).order_by(GameParticipationEvent.sequence_number)).all()
     assert [event.event_type for event in events] == [GameParticipationEventType.JOINED, GameParticipationEventType.LEFT]
@@ -506,7 +522,7 @@ def test_administrator_cannot_view_or_cancel_fixed_slots(games_env: dict) -> Non
     assert response.status_code == 403
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_coordinator_cancel_reserved_slot_cancels_game_and_releases_both_reservations(games_env: dict) -> None:
     env = games_env
     created = _create(env, extension=30)
@@ -580,7 +596,7 @@ def test_cancelled_slots_are_terminal_and_slot_rows_cannot_be_deleted(games_env:
     env["session"].rollback()
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_creator_cancellation_releases_slot_reservations(games_env: dict) -> None:
     env = games_env
     created = _create(env, extension=45)
@@ -598,7 +614,7 @@ def test_creator_cancellation_releases_slot_reservations(games_env: dict) -> Non
     assert all(env["session"].get(CollegeTimeSlot, reservation.slot_id).status is CollegeTimeSlotStatus.AVAILABLE for reservation in reservations)
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_create_rejects_missing_inactive_format_or_sport(games_env: dict) -> None:
     env = games_env
     missing = _create(env, game_format_id="00000000-0000-0000-0000-000000000001")
@@ -608,14 +624,14 @@ def test_create_rejects_missing_inactive_format_or_sport(games_env: dict) -> Non
 
 
 @pytest.mark.parametrize("target", [2, 6])
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_create_accepts_inclusive_format_target_boundaries(games_env: dict, target: int) -> None:
     response = _create(games_env, target=target)
     assert response.status_code == 201, response.text
 
 
 @pytest.mark.parametrize("target", [1, 7])
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_create_rejects_target_outside_format_range(games_env: dict, target: int) -> None:
     response = _create(games_env, target=target)
     assert response.status_code == 422
@@ -639,7 +655,7 @@ def test_create_rejects_extra_fields_and_arbitrary_student_start_times(games_env
     "lead",
     [timedelta(hours=4), timedelta(hours=4) - timedelta(microseconds=1)],
 )
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_create_requires_selected_slot_strictly_more_than_four_hours(games_env: dict, lead: timedelta, monkeypatch) -> None:
     env = games_env
     slot = env["session"].scalars(select(CollegeTimeSlot).order_by(CollegeTimeSlot.start_time)).first()
@@ -647,11 +663,12 @@ def test_create_requires_selected_slot_strictly_more_than_four_hours(games_env: 
     now = start_utc - lead
     monkeypatch.setattr("app.services.game_service.utc_now", lambda: now)
     monkeypatch.setattr("app.services.slot_service.utc_now", lambda: now)
+    monkeypatch.setattr("app.services.restrictions.utc_now", lambda: now)
     response = _create(env, slot_id=slot.id)
-    assert response.status_code == 422
+    assert response.status_code == 409
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_create_accepts_selected_slot_just_over_four_hours(games_env: dict, monkeypatch) -> None:
     env = games_env
     slot = env["session"].scalars(select(CollegeTimeSlot).order_by(CollegeTimeSlot.start_time)).first()
@@ -659,21 +676,27 @@ def test_create_accepts_selected_slot_just_over_four_hours(games_env: dict, monk
     now = start_utc - timedelta(hours=4, microseconds=1)
     monkeypatch.setattr("app.services.game_service.utc_now", lambda: now)
     monkeypatch.setattr("app.services.slot_service.utc_now", lambda: now)
+    monkeypatch.setattr("app.services.restrictions.utc_now", lambda: now)
     response = _create(env, slot_id=slot.id)
     assert response.status_code == 201, response.text
 
 
 @pytest.mark.parametrize("days", [0, 4])
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_create_accepts_today_and_fourth_campus_date(games_env: dict, days: int) -> None:
     start = FIXED_NOW + timedelta(days=days, hours=6)
     assert _create(games_env, start=start).status_code == 201
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_create_rejects_fifth_campus_date(games_env: dict) -> None:
-    response = _create(games_env, start=FIXED_NOW + timedelta(days=5, hours=6))
-    assert response.status_code == 422
+    # Insert a known out-of-window slot, not an unrelated missing UUID.
+    env=games_env
+    future=(FIXED_NOW+timedelta(days=5)).date()
+    slot=CollegeTimeSlot(slot_code=f"{future:%Y%m%d}-1400",campus_date=future,start_time=time(14),end_time=time(15))
+    env["session"].add(slot);env["session"].commit()
+    response = _create(env, slot_id=slot.id)
+    assert response.status_code == 409
 
 
 def test_create_rejects_unauthenticated_and_nonstudent(games_env: dict) -> None:
@@ -691,7 +714,7 @@ def test_create_rejects_unauthenticated_and_nonstudent(games_env: dict) -> None:
     ).status_code == 403
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_third_active_owned_game_conflicts_but_terminal_games_do_not_count(games_env: dict) -> None:
     env = games_env
     for index in range(2):
@@ -700,7 +723,7 @@ def test_third_active_owned_game_conflicts_but_terminal_games_do_not_count(games
     assert _create(env, start=FIXED_NOW + timedelta(hours=8)).status_code == 409
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_terminal_owned_games_do_not_count_toward_active_limit(games_env: dict) -> None:
     env = games_env
     terminal = Game(
@@ -776,17 +799,17 @@ def test_read_endpoints_auth_filters_pagination_and_privacy(games_env: dict) -> 
     ).status_code == 200
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_failed_commit_rolls_back_all_creation_records(games_env: dict, monkeypatch) -> None:
     env = games_env
-    original_commit = env["session"].commit
+    original_commit = Session.commit
 
-    def fail_commit() -> None:
+    def fail_commit(self) -> None:
         raise RuntimeError("simulated commit failure")
 
-    monkeypatch.setattr(env["session"], "commit", fail_commit)
+    monkeypatch.setattr(Session, "commit", fail_commit)
     response = _create(env)
-    monkeypatch.setattr(env["session"], "commit", original_commit)
+    monkeypatch.setattr(Session, "commit", original_commit)
     assert response.status_code == 500
     assert env["session"].scalars(select(Game)).all() == []
     assert env["session"].scalars(select(GameParticipant)).all() == []
@@ -1250,17 +1273,17 @@ def test_mysql_lock_timeout_and_deadlock_return_retryable_503(
     ).all() == []
 
 
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
+@pytest.mark.usefixtures("restriction_accepted")
 def test_creation_deadlock_is_rolled_back_and_returns_retryable_503(
     games_env: dict, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     env = games_env
 
-    def raise_deadlock(_self, _creator_id: str) -> list[str]:
+    def raise_deadlock(*_args, **_kwargs):
         raise OperationalError("SELECT ... FOR UPDATE", {}, Exception(1213, "driver detail"))
 
     monkeypatch.setattr(
-        "app.services.game_service.GameRepository.lock_active_owned_games",
+        "app.services.participation.RestrictionService.assert_allowed_locked",
         raise_deadlock,
     )
     response = _create(env)

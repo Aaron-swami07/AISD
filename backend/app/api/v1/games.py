@@ -37,6 +37,7 @@ from app.services.game_service import (
     RestrictionServiceUnavailableError,
 )
 from app.services.slot_service import SlotCancellationError, SlotReservationRaceError, SlotService, SlotUnavailableError
+from app.services.university_policy import UniversityPolicyUnavailable
 
 router = APIRouter(prefix="/games", tags=["games"])
 game_reader = require_roles(
@@ -67,7 +68,7 @@ def _new_slot_cancellation_session(service: GameService) -> Session:
     summary="Create a game",
     responses={
         422: {"description": "The request or schedule is invalid."},
-        503: {"description": "Creation is disabled until authoritative restriction checks are available."},
+        503: {"description": "Creation is paused or required policy/restriction checks are unavailable."},
     },
 )
 def create_game(
@@ -77,6 +78,8 @@ def create_game(
 ) -> GameResponse:
     try:
         return service.create(current_user, payload)
+    except UniversityPolicyUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except RestrictionServiceUnavailableError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -100,6 +103,8 @@ def create_game(
         ) from exc
     except GameScheduleConflictError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The selected slot conflicts with another confirmed game.") from exc
+    except ParticipationConflictError as exc:
+        raise HTTPException(409,str(exc)) from exc
     except GameSlotUnavailableError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The selected slot or required extension slot is no longer available.") from exc
     except InvalidGameRequestError as exc:
@@ -265,20 +270,25 @@ def get_game(
         ) from exc
 
 
-@router.post("/{game_id}/participants", status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+@router.post("/{game_id}/participants", response_model=GameResponse)
 def join_game(
     game_id: UUID,
     service: GameService = Depends(get_game_service),
     current_user: User = Depends(require_student),
-) -> None:
+) -> GameResponse:
     try:
-        service.join_game(game_id=game_id, authenticated_actor=current_user)
+        return service.join_game(game_id=game_id, authenticated_actor=current_user)
     except RestrictionServiceUnavailableError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=RESTRICTION_GATE_UNAVAILABLE_DETAIL,
             headers={"Retry-After": "86400"},
         ) from exc
+    except GameNotFoundError as exc: raise HTTPException(404,"Game unavailable.") from exc
+    except GameCreatorNotAuthorizedError as exc: raise HTTPException(403,"Active verified student required.") from exc
+    except (ParticipationConflictError,GameScheduleConflictError) as exc: raise HTTPException(409,str(exc) or "Participation conflict.") from exc
+    except LegacyScheduleUnavailableError as exc: raise HTTPException(503,"Legacy schedule requires review.") from exc
+    except GameLockUnavailableError as exc: raise HTTPException(503,"Temporary contention.",headers={"Retry-After":"1"}) from exc
 
 
 @router.delete("/{game_id}/participants/me", response_model=GameResponse)
@@ -294,7 +304,7 @@ def leave_game(
     except GameCreatorNotAuthorizedError as exc:
         raise HTTPException(status_code=403, detail="Only active, verified students may leave games.") from exc
     except ParticipationConflictError as exc:
-        raise HTTPException(status_code=409, detail="The game or participant cannot be left in its current state.") from exc
+        raise HTTPException(status_code=409, detail=str(exc) or "The game or participant cannot be left in its current state.") from exc
     except GameLockUnavailableError as exc:
         raise HTTPException(status_code=503, detail="Leave could not be completed due to temporary contention.", headers={"Retry-After": "1"}) from exc
 

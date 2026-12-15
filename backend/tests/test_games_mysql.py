@@ -20,8 +20,8 @@ from app.services.game_service import (
 )
 from app.utils.datetime import utc_now
 
-CREATION_DISABLED_REASON = (
-    "Successful game creation is disabled until Milestone 5 restriction integration."
+from tests.test_activation_acceptance_mysql import (
+    real_scenario, scenario, concurrent_creation_quota, creation_vs_cancellation,
 )
 
 
@@ -127,6 +127,8 @@ def mysql_cancellation_scenario(test_db_engine):
         try:
             with cleanup_lock:
                 owned_game_ids = list(set(cleanup_game_ids))
+            from tests.mysql_fixture_cleanup import cleanup_user_children
+            cleanup_user_children(cleanup,(creator_id,coordinator_id))
             cleanup.execute(
                 delete(GamePenaltyLedgerEntry).where(
                     GamePenaltyLedgerEntry.game_id.in_(owned_game_ids)
@@ -215,143 +217,9 @@ def _run_mysql_race(scenario, operations: tuple[tuple[str, int], ...]) -> list[s
 
 
 @pytest.mark.integration
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
-def test_mysql_concurrent_creations_enforce_two_active_owned_games(test_db_engine) -> None:
-    """A row lock serializes two requests even when both auth reads are stale."""
-    if test_db_engine.dialect.name != "mysql":
-        pytest.fail("The game concurrency integration test requires MySQL/InnoDB.")
-
-    factory = sessionmaker(bind=test_db_engine, autoflush=False, autocommit=False)
-    suffix = uuid4().hex
-    creator_id = str(uuid4())
-    sport_id = str(uuid4())
-    format_id = str(uuid4())
-    first_game_id = str(uuid4())
-    first_participant_id = str(uuid4())
-    first_event_id = str(uuid4())
-    barrier = Barrier(2)
-    game_ids: list[str] = [first_game_id]
-    now = utc_now()
-
-    seed = factory()
-    try:
-        creator = User(
-            id=creator_id,
-            full_name="Concurrency Test Student",
-            email=f"games-{suffix}@integration.invalid",
-            password_hash="integration-test-hash",
-            role=UserRole.STUDENT,
-            is_active=True,
-            is_email_verified=True,
-        )
-        sport = Sport(
-            id=sport_id,
-            name=f"Concurrency {suffix}",
-            category=SportCategory.OUTDOOR,
-            venue_description="College test ground",
-            is_active=True,
-        )
-        game_format = GameFormat(
-            id=format_id,
-            sport=sport,
-            name="Integration format",
-            min_players=2,
-            max_players=8,
-            is_active=True,
-        )
-        initial_game = Game(
-            id=first_game_id,
-            creator=creator,
-            game_format=game_format,
-            scheduled_start_at=now + timedelta(hours=8),
-            venue_description=sport.venue_description,
-            target_player_count=4,
-            minimum_player_count=2,
-            status=GameStatus.CONFIRMED,
-            created_at=now,
-            updated_at=now,
-        )
-        initial_participant = GameParticipant(
-            id=first_participant_id,
-            game=initial_game,
-            user=creator,
-            status=ParticipantStatus.CONFIRMED,
-            created_at=now,
-            updated_at=now,
-        )
-        initial_event = GameLifecycleEvent(
-            id=first_event_id,
-            game=initial_game,
-            actor=creator,
-            event_type="GAME_CREATED",
-            to_status=GameStatus.CONFIRMED,
-            occurred_at=now,
-        )
-        seed.add_all((creator, sport, game_format, initial_game, initial_participant, initial_event))
-        seed.commit()
-    except Exception:
-        seed.rollback()
-        raise
-    finally:
-        seed.close()
-
-    def attempt_create(offset_minutes: int) -> str:
-        session = factory()
-        try:
-            # Both ordinary authentication reads establish their RR snapshot before
-            # either request begins its SELECT ... FOR UPDATE current reads.
-            authenticated_user = session.scalar(
-                select(User).where(User.id == creator_id)
-            )
-            assert authenticated_user is not None
-            barrier.wait(timeout=20)
-            request = GameCreateRequest(
-                game_format_id=format_id,
-                scheduled_start_at=now + timedelta(hours=9, minutes=offset_minutes),
-                target_player_count=4,
-            )
-            try:
-                result = GameService(session).create(authenticated_user, request)
-            except GameOwnershipLimitError:
-                return "limit"
-            game_ids.append(result.id)
-            return "created"
-        finally:
-            session.close()
-
-    try:
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(pool.map(attempt_create, (1, 2)))
-        assert sorted(results) == ["created", "limit"]
-
-        verify = factory()
-        try:
-            active_count = len(
-                verify.scalars(
-                    select(Game.id).where(
-                        Game.creator_id == creator_id,
-                        Game.status.in_((GameStatus.CONFIRMED, GameStatus.IN_PROGRESS)),
-                    )
-                ).all()
-            )
-            assert active_count == 2
-        finally:
-            verify.close()
-    finally:
-        cleanup = factory()
-        try:
-            cleanup.execute(delete(GameLifecycleEvent).where(GameLifecycleEvent.game_id.in_(game_ids)))
-            cleanup.execute(delete(GameParticipant).where(GameParticipant.game_id.in_(game_ids)))
-            cleanup.execute(delete(Game).where(Game.id.in_(game_ids)))
-            cleanup.execute(delete(GameFormat).where(GameFormat.id == format_id))
-            cleanup.execute(delete(Sport).where(Sport.id == sport_id))
-            cleanup.execute(delete(User).where(User.id == creator_id))
-            cleanup.commit()
-        except Exception:
-            cleanup.rollback()
-            raise
-        finally:
-            cleanup.close()
+def test_mysql_concurrent_creations_enforce_two_active_owned_games(real_scenario):
+    # Fixed slots, real restriction service and the shared safe cleanup fixture.
+    concurrent_creation_quota(real_scenario)
 
 
 def _assert_cancellation_outcome(scenario, *, expected_count: int = 1) -> None:
@@ -417,27 +285,8 @@ def test_mysql_creator_and_coordinator_cancellation_race(mysql_cancellation_scen
 
 
 @pytest.mark.integration
-@pytest.mark.skip(reason=CREATION_DISABLED_REASON)
-def test_mysql_creator_cancellation_does_not_deadlock_with_creation(
-    mysql_cancellation_scenario,
-) -> None:
-    scenario = mysql_cancellation_scenario
-    results = _run_mysql_race(
-        scenario, (("creator_cancel", 0), ("create", 0))
-    )
-    assert results == ["success", "success"]
-    _assert_cancellation_outcome(scenario)
-    session = scenario["factory"]()
-    try:
-        active_games = session.scalars(
-            select(Game).where(
-                Game.creator_id == scenario["creator_id"],
-                Game.status.in_((GameStatus.CONFIRMED, GameStatus.IN_PROGRESS)),
-            )
-        ).all()
-        assert len(active_games) == 1
-    finally:
-        session.close()
+def test_mysql_creator_cancellation_does_not_deadlock_with_creation(real_scenario):
+    creation_vs_cancellation(real_scenario)
 
 
 @pytest.mark.integration

@@ -158,6 +158,7 @@ def _prepare_slot_race_context(test_db_engine, *, slot_hours=(14, 15, 16, 17)):
     game_ids = [str(uuid4()), str(uuid4())]
     setup = factory()
     try:
+        original_window_ids=set(setup.scalars(select(CollegeTimeSlot.id)))
         legacy_exists = setup.scalar(select(Game.id).where(
             (Game.starting_slot_id.is_(None) | Game.actual_end_at.is_(None)),
             Game.status.in_((GameStatus.CONFIRMED, GameStatus.IN_PROGRESS)),
@@ -200,6 +201,7 @@ def _prepare_slot_race_context(test_db_engine, *, slot_hours=(14, 15, 16, 17)):
             "sport_id": sport_id, "format_id": format_id, "game_ids": game_ids,
             "slots": slot_refs, "created_slot_ids": created_slot_ids,
             "slot_snapshots": slot_snapshots,
+            "original_window_ids": original_window_ids,
             "venue": sport.venue_description,
         }
         setup.commit()
@@ -228,6 +230,8 @@ def _cleanup_slot_race_context(context) -> None:
     slot_refs = tuple(context["slots"].values())
     slot_ids = tuple(str(slot.id) for slot in slot_refs)
     try:
+        from tests.mysql_fixture_cleanup import cleanup_user_children
+        cleanup_user_children(cleanup,[*context["student_ids"],context["coordinator_id"]])
         cleanup.execute(delete(GamePenaltyLedgerEntry).where(GamePenaltyLedgerEntry.game_id.in_(context["game_ids"])))
         cleanup.execute(delete(GameParticipationEvent).where(GameParticipationEvent.game_id.in_(context["game_ids"])))
         cleanup.execute(delete(GameLifecycleEvent).where(GameLifecycleEvent.game_id.in_(context["game_ids"])))
@@ -275,6 +279,15 @@ def _cleanup_slot_race_context(context) -> None:
                 .values(cancelled_by=None)
             )
             cleanup.execute(delete(CollegeTimeSlot).where(CollegeTimeSlot.id.in_(created_ids)))
+
+        # Whole-date cancellation may generate the other sixteen timetable rows.
+        # They are test-owned only when absent at fixture setup; never delete
+        # existing rows or rows referenced by another game/reservation.
+        generated=set(cleanup.scalars(select(CollegeTimeSlot.id)))-set(context["original_window_ids"])-set(created_ids)
+        if generated:
+            assert not cleanup.scalar(select(Game.id).where(Game.starting_slot_id.in_(generated)).limit(1))
+            assert not cleanup.scalar(select(GameSlotReservation.id).where(GameSlotReservation.slot_id.in_(generated)).limit(1))
+            cleanup.execute(delete(CollegeTimeSlot).where(CollegeTimeSlot.id.in_(generated)))
 
         cleanup.execute(delete(GameFormat).where(GameFormat.id == context["format_id"]))
         cleanup.execute(delete(Sport).where(Sport.id == context["sport_id"]))
@@ -328,19 +341,33 @@ def test_mysql_concurrent_window_generation_is_idempotent(test_db_engine):
         finally:
             session.close()
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(generate, range(4)))
-    check = factory()
+    with factory() as baseline:
+        original_ids=set(baseline.scalars(select(CollegeTimeSlot.id)))
     try:
-        today = campus_today(now)
-        slots = check.scalars(select(CollegeTimeSlot).where(
-            CollegeTimeSlot.campus_date.between(today, today + timedelta(days=4))
-        ).order_by(CollegeTimeSlot.campus_date, CollegeTimeSlot.start_time)).all()
-        assert len(slots) == 20
-        assert len({slot.id for slot in slots}) == 20
-        assert len({slot.slot_code for slot in slots}) == 20
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(generate, range(4)))
+        check = factory()
+        try:
+            today = campus_today(now)
+            slots = check.scalars(select(CollegeTimeSlot).where(
+                CollegeTimeSlot.campus_date.between(today, today + timedelta(days=4))
+            ).order_by(CollegeTimeSlot.campus_date, CollegeTimeSlot.start_time)).all()
+            assert len(slots) == 20
+            assert len({slot.id for slot in slots}) == 20
+            assert len({slot.slot_code for slot in slots}) == 20
+        finally:
+            check.close()
     finally:
-        check.close()
+        with factory() as cleanup:
+            today=campus_today(now)
+            current=set(cleanup.scalars(select(CollegeTimeSlot.id).where(
+                CollegeTimeSlot.campus_date.between(today,today+timedelta(days=4)))))
+            created=current-original_ids
+            if created:
+                assert not cleanup.scalar(select(Game.id).where(Game.starting_slot_id.in_(created)).limit(1))
+                assert not cleanup.scalar(select(GameSlotReservation.id).where(GameSlotReservation.slot_id.in_(created)).limit(1))
+                cleanup.execute(delete(CollegeTimeSlot).where(CollegeTimeSlot.id.in_(created)))
+            cleanup.commit()
 
 
 @pytest.mark.integration

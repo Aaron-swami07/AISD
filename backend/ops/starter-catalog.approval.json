@@ -1,0 +1,10 @@
+{
+  "catalog_status": "OWNER_APPROVED",
+  "approved_date": "2026-12-15",
+  "sports": 5,
+  "formats": 8,
+  "catalog_sha256": "eb45faa8d62e0170adb34ae57b0f82bc95a8720fa3682148bed6093b08bb4389",
+  "approval_scope": "Catalog values only; no database writes or activation",
+  "database_writes_approved": false,
+  "activation_approved": false
+}

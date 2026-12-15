@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UniSport AI · Discover campus games</title>
@@ -117,7 +118,7 @@ h1{font-size:min(12vw,7vh)}.controls{gap:10px}dialog{padding:22px}}
 const $=id=>document.getElementById(id), images=[...$('photos').children], N=images.length;
 const wrap=i=>(i%N+N)%N, pad=n=>String(n).padStart(2,'0'), name=i=>images[wrap(i)].alt;
 const motion=matchMedia('(prefers-reduced-motion: reduce)'), panel=$('panel');
-let openCounts=[];
+let openCounts=null;
 const canvas=$('strip'),texture=document.createElement('canvas'),ctx=texture.getContext('2d');
 let gl=canvas.getContext('webgl',{alpha:false,antialias:false}),program;
 function setup(){
@@ -209,8 +210,8 @@ function roll(el,value,animate){
  gsap.to(letters,{yPercent:-100,width:i=>widths[i],duration:.48,ease:'power3.inOut',stagger:.016,onComplete:()=>el.textContent=value});
 }
 function label(i,animate=true){
- active=wrap(i);const n=openCounts[active]||0;
- roll($('title'),name(i),animate);roll($('sub'),n+' open '+(n===1?'lobby':'lobbies'),animate);
+ active=wrap(i);const n=openCounts?.[active];
+ roll($('title'),name(i),animate);roll($('sub'),n==null?'Find campus games':n+' open '+(n===1?'lobby':'lobbies'),animate);
  $('count').textContent=pad(active+1);[...$('steps').children].forEach((b,j)=>b.setAttribute('aria-current',j===active));
 }
 function schedule(){
@@ -256,7 +257,7 @@ function playback(){
 $('play').onclick=()=>{paused=!paused;playback()};
 motion.onchange=()=>{paused=motion.matches;if(paused){gsap.killTweensOf(state);state.pos=target;state.intro=0;label(target,false)}playback()};
 document.addEventListener('visibilitychange',schedule);
-$('explore').onclick=()=>location.hash='/lobbies?sport='+active;
+$('explore').onclick=()=>location.hash='/lobbies?sportName='+encodeURIComponent(name(active));
 $('mine').onclick=()=>location.hash='/games';
 $('discover').textContent='Dashboard';
 $('discover').onclick=()=>location.hash='/dashboard';
@@ -274,7 +275,7 @@ window.unisport={
  if(panel.open)panel.close();
  main.hidden=!browse;
  if(browse){
- openCounts=counts||[];resize();hover=false;label(active,false);
+ openCounts=counts||null;resize();hover=false;label(active,false);
  gsap.killTweensOf(state);state.pos=target;state.intro=motion.matches?0:1;
  if(!motion.matches)gsap.to(state,{intro:0,duration:1.4,ease:'expo.out'});
  dirty=true;

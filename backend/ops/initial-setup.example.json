@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "reason": "",
+  "staff": [],
+  "campus": {
+    "campus_name": "",
+    "announcement": "",
+    "registration_enabled": false,
+    "lobby_creation_enabled": false
+  },
+  "sports": []
+}

@@ -1,0 +1,20 @@
+{
+  "status": "CLEANED",
+  "baseline_restored": true,
+  "browser_reads_preserved_fixtures": true,
+  "http_status_counts": {
+    "POST /api/v1/auth/login 200": 2,
+    "GET /api/v1/auth/me 200": 8,
+    "GET /api/v1/admin/capabilities 200": 2,
+    "GET /api/v1/admin/users 200": 7,
+    "GET /api/v1/admin/analytics 200": 3,
+    "GET OTHER 200": 4
+  },
+  "browser_checks_require_separate_observation": true,
+  "application_access": false,
+  "source_patch_applied": false,
+  "migrations": 0,
+  "mysql_schema_changes": 0,
+  "workers_started": false,
+  "external_emails": 0
+}

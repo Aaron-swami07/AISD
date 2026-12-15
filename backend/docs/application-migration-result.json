@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "database": "unisport_ai",
+  "starting_revision": "cf0501000001",
+  "applied_revisions": [
+    "d60601000001",
+    "e70701000001",
+    "f80801000001"
+  ],
+  "final_revision": "f80801000001",
+  "tables": 31,
+  "preserved_business_rows": 8,
+  "backup_contents_matched_before_apply": true,
+  "per_revision_record_fingerprints_match": true,
+  "model_schema_parity": true,
+  "foreign_key_orphans": 0,
+  "test_database_access": false,
+  "initialization_performed": false,
+  "api_activation": false,
+  "worker_started": false,
+  "emails_sent": 0,
+  "utc_completed": "2026-12-15T08:56:32.786448+00:00"
+}

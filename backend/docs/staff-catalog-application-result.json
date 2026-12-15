@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "database": "unisport_ai",
+  "staff_created": 2,
+  "staff_unverified": 2,
+  "sports_created": 5,
+  "formats_created": 8,
+  "preserved_original_rows": 8,
+  "original_record_fingerprints_match": true,
+  "final_revision": "f80801000001",
+  "tables": 31,
+  "foreign_key_orphans": 0,
+  "settings_initialized": false,
+  "activation": false,
+  "worker_started": false,
+  "emails_sent": 0,
+  "test_database_access": false,
+  "verification_database_writes": 0,
+  "proposal_sha256": "1ba3b2b6ee833374edf211a300a3a59b0cc94fa315f71b141aeef85b69480140",
+  "utc_verified": "2026-12-15T10:56:43.553404+00:00"
+}

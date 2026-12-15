@@ -1,0 +1,16 @@
+{
+  "tests_run": 12,
+  "errors": [],
+  "failures": [],
+  "skips": 0,
+  "baseline_restored": true,
+  "exact_patch_sha256": "3f6bb5f68486f1521f3217072425a07d705d9259a6e79e437962f6a95026c43b",
+  "application_access": false,
+  "source_patch_applied": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "workers_started": false,
+  "external_emails": 0,
+  "application_activation": false,
+  "transport": "IN_PROCESS_HTTP_ACTUAL_PROSPECTIVE_APP"
+}

@@ -1,0 +1,42 @@
+{
+  "run_id": "aa961d10007849349dbece225ec2e19d",
+  "status": "PASSED",
+  "stage": "COMPLETED",
+  "error_code": "NONE",
+  "roles": [
+    {
+      "role": "ADMINISTRATOR",
+      "passed": true,
+      "login_http_status": 200,
+      "profile_http_status": 200,
+      "jwt_signature_and_claims_valid": true,
+      "profile_matches_account": true,
+      "missing_tampered_expired_tokens_rejected": true,
+      "wrong_password_rejected": true,
+      "role_dependencies_checked": true
+    },
+    {
+      "role": "SPORTS_COORDINATOR",
+      "passed": true,
+      "login_http_status": 200,
+      "profile_http_status": 200,
+      "jwt_signature_and_claims_valid": true,
+      "profile_matches_account": true,
+      "missing_tampered_expired_tokens_rejected": true,
+      "wrong_password_rejected": true,
+      "role_dependencies_checked": true
+    }
+  ],
+  "transport": "IN_PROCESS_ACTUAL_AUTH_ROUTES",
+  "database": "unisport_ai",
+  "database_writes": 0,
+  "passwords_saved": false,
+  "jwts_saved": false,
+  "profiles_saved": false,
+  "external_emails": 0,
+  "worker_started": false,
+  "settings_actions": false,
+  "activation": false,
+  "utc": "2026-12-15T11:18:43.267078+00:00",
+  "automatic_retry_permitted": false
+}

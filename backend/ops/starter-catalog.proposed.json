@@ -1,0 +1,20 @@
+[
+  {"name":"Badminton","category":"INDOOR","formats":[
+    {"name":"Singles","min_players":2,"max_players":2},
+    {"name":"Doubles","min_players":4,"max_players":4}
+  ]},
+  {"name":"Table Tennis","category":"INDOOR","formats":[
+    {"name":"Singles","min_players":2,"max_players":2},
+    {"name":"Doubles","min_players":4,"max_players":4}
+  ]},
+  {"name":"Basketball","category":"INDOOR","formats":[
+    {"name":"3v3","min_players":6,"max_players":6},
+    {"name":"5v5","min_players":10,"max_players":10}
+  ]},
+  {"name":"Football","category":"OUTDOOR","formats":[
+    {"name":"5-a-side (campus)","min_players":10,"max_players":10}
+  ]},
+  {"name":"Volleyball","category":"INDOOR","formats":[
+    {"name":"6v6","min_players":12,"max_players":12}
+  ]}
+]

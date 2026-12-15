@@ -15,7 +15,8 @@
     "dev": "vite",
     "start": "vite",
     "preview": "vite preview",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "dev:test": "node dev-test.mjs"
   },
   "name": "unisport-ai",
   "type": "module"

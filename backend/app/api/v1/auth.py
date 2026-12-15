@@ -31,6 +31,7 @@ from app.services.auth_service import (
     VerificationRateLimitError,
 )
 from app.services.email_service import EmailDeliveryError
+from app.services.university_policy import UniversityPolicyUnavailable
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -49,7 +50,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
         400: {"description": "Email domain is not in the configured university allowlist."},
         409: {"description": "An account with this email address already exists."},
         422: {"description": "Validation error or forbidden extra fields in request payload."},
-        503: {"description": "University email domain allowlist is not configured."},
+        503: {"description": "Registration is paused or university configuration is unavailable."},
     },
 )
 def register_student(
@@ -63,7 +64,7 @@ def register_student(
             email=payload.email,
             password=payload.password,
         )
-    except RegistrationConfigurationError as exc:
+    except (RegistrationConfigurationError, UniversityPolicyUnavailable) as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),

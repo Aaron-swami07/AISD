@@ -43,3 +43,4 @@ class CollegeTimeSlotStatus(str, Enum):
 class GameParticipationEventType(str, Enum):
     JOINED = "JOINED"
     LEFT = "LEFT"
+    UNDO_LEFT = "UNDO_LEFT"

@@ -16,7 +16,7 @@ from app.repositories.game_repository import GameRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.game import GameCreateRequest, GameListResponse, GameResponse, game_response
 from app.services.slot_service import SlotService
-from app.utils.datetime import to_utc, utc_now
+from app.utils.datetime import from_db_utc, to_utc, utc_now
 
 ACTIVE_OWNED_GAME_LIMIT = 2
 DEFAULT_GAME_PAGE_SIZE = 50
@@ -144,11 +144,8 @@ class GameService:
         self.slots = SlotService(db)
 
     def create(self, authenticated_user: User, request: GameCreateRequest) -> GameResponse:
-        """Fail closed until creation can enforce the authoritative restriction."""
-        # Authentication may already have autobegun this request-scoped session.
-        # Roll it back before returning 503; do not inspect or mutate game/slot rows.
-        self.db.rollback()
-        raise RestrictionServiceUnavailableError
+        from app.services.participation import ParticipationService
+        return ParticipationService(self.db).execute(authenticated_user.id, request=request)
 
     def list_games(
         self,
@@ -195,9 +192,9 @@ class GameService:
             reader_user_id=reader.id,
         )
 
-    def join_game(self, *, game_id: UUID, authenticated_actor: User) -> None:
-        # User has no restriction state/service; never assume an account is unrestricted.
-        raise RestrictionServiceUnavailableError
+    def join_game(self, *, game_id: UUID, authenticated_actor: User) -> GameResponse:
+        from app.services.participation import ParticipationService
+        return ParticipationService(self.db).execute(authenticated_actor.id, game_id=game_id)
 
     def leave_game(self, *, game_id: UUID, authenticated_actor: User) -> GameResponse:
         try:
@@ -207,7 +204,9 @@ class GameService:
             game = self.games.get_by_id_for_update(str(game_id))
             if game is None:
                 raise GameNotFoundError
-            if game.status is not GameStatus.CONFIRMED or to_utc(game.scheduled_start_at) - utc_now() <= timedelta(hours=4):
+            if (game.current_owner_id or game.creator_id) == actor.id:
+                raise ParticipationConflictError("The owner must cancel or use the ownership workflow.")
+            if game.status is not GameStatus.CONFIRMED:
                 raise ParticipationConflictError
             participant = self.db.scalar(
                 select(GameParticipant).where(
@@ -216,20 +215,30 @@ class GameService:
             )
             if participant is None or participant.status is not ParticipantStatus.CONFIRMED:
                 raise ParticipationConflictError
-            now = utc_now()
+            now = (from_db_utc(self.db.scalar(select(func.utc_timestamp(6))))
+                   if self.db.get_bind().dialect.name == "mysql" else utc_now())
+            if to_utc(game.scheduled_start_at) - now <= timedelta(hours=4):
+                raise ParticipationConflictError
             previous = participant.status
             participant.status = ParticipantStatus.LEFT
             participant.updated_at = now
             sequence = int(self.db.scalar(select(func.coalesce(func.max(GameParticipationEvent.sequence_number), 0)).where(
                 GameParticipationEvent.participant_id == participant.id
             )) or 0) + 1
-            self.db.add(GameParticipationEvent(
+            leave_event = GameParticipationEvent(
                 game_id=game.id, participant_id=participant.id, actor_user_id=actor.id,
                 event_type=GameParticipationEventType.LEFT, previous_status=previous,
                 new_status=ParticipantStatus.LEFT, sequence_number=sequence, occurred_at=now,
-            ))
+            )
+            self.db.add(leave_event)
             self.db.flush()
             response = self._build_cancellation_response(game, actor)
+            response.leave_event_id = leave_event.id
+            response.undo_leave_deadline = now + timedelta(minutes=2)
+            from app.services.waitlist import WaitlistService
+            WaitlistService(self.db).maintain_locked(game, now)
+            from app.services.notifications import stage_game_events
+            stage_game_events(self.db, game, now, now)
             self.db.commit()
             return response
         except OperationalError as exc:
@@ -277,11 +286,11 @@ class GameService:
         game = self.games.get_by_id_for_update(game_id)
         if game is None:
             raise GameNotFoundError
-        if game.creator_id != preliminary_creator_id:
-            # Ownership transfer is not supported. Never acquire a newly
+        if (game.current_owner_id or game.creator_id) != preliminary_creator_id:
+            # Never acquire a newly
             # discovered owner row after the game lock has been taken.
             raise GameCancellationConflictError
-        if creator_only and actor.id != game.creator_id:
+        if creator_only and actor.id != (game.current_owner_id or game.creator_id):
             raise GameCancellationForbiddenError
         if game.status is not GameStatus.CONFIRMED:
             raise GameCancellationConflictError
@@ -344,9 +353,18 @@ class GameService:
 
             # source_event_id is unique; flush the event first so its generated
             # primary key is available for the ledger FK.
+            from app.services.restrictions import RestrictionService, RestrictionUnavailable
+            restrictions = RestrictionService(self.db)
+            try:
+                restrictions.apply_penalty_locked(actor.id, points_delta, now)
+            except RestrictionUnavailable:
+                # Preserve cancellation of existing commitments and ledger facts;
+                # never invent a historical restriction start for legacy penalties.
+                restrictions.event(actor.id, "RECONCILIATION_REQUIRED", now,
+                                   "Cancellation recorded; legacy restriction state requires approved reconciliation.")
             self.db.add(
                 GamePenaltyLedgerEntry(
-                    user_id=game.creator_id,
+                    user_id=game.current_owner_id or game.creator_id,
                     game_id=game.id,
                     source_event_id=cancellation_event.id,
                     points_delta=points_delta,
@@ -355,6 +373,9 @@ class GameService:
             )
             self.db.flush()
             response = self._build_cancellation_response(game, actor)
+            from app.services.notifications import stage_game_events, stage_restriction_events
+            stage_game_events(self.db, game, now, now)
+            stage_restriction_events(self.db, actor.id, now)
             self.db.commit()
             return response
         except OperationalError as exc:
@@ -402,6 +423,8 @@ class GameService:
 
             # Coordinator cancellations deliberately have no penalty-ledger row.
             response = self._build_cancellation_response(game, actor)
+            from app.services.notifications import stage_game_events
+            stage_game_events(self.db, game, now, now)
             self.db.commit()
             return response
         except OperationalError as exc:

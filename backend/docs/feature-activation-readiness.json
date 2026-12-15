@@ -1,0 +1,48 @@
+{
+  "database": "unisport_ai",
+  "review_utc": "2026-12-15T11:33:16.499361+00:00",
+  "database_prerequisites_pass": true,
+  "database_blocker_codes": [],
+  "gates": {
+    "restrictions": {
+      "state": "CLOSED_UNCONDITIONAL_RAISE",
+      "source_sha256": "29e50d2b6c80a380ebc04dc00e90edf3b9b45edf6c90ad1fda9d1d27a2bd3b48"
+    },
+    "attendance": {
+      "state": "CLOSED_UNCONDITIONAL_RAISE",
+      "source_sha256": "4a4341454be37d5a2dca78b9cc6e461e7715bf6258a6672cc743693f2f1a8a77"
+    },
+    "administration": {
+      "state": "CLOSED_UNCONDITIONAL_RAISE",
+      "source_sha256": "7e986ef404a8f37fec79ad7e4075af28fc7321103dc27f6b4b2fb1d3a63fb76b"
+    }
+  },
+  "campus_name": "KLE TECHNOLOGICAL UNIVERSITY",
+  "settings_version": 1,
+  "registration_enabled": false,
+  "lobby_creation_enabled": false,
+  "both_policy_switches_paused": true,
+  "initialization_audit_count": 1,
+  "counts": {
+    "users": 3,
+    "sports": 5,
+    "game_formats": 8,
+    "games": 0,
+    "game_participants": 0,
+    "game_participation_events": 0,
+    "game_penalty_ledger": 0,
+    "restriction_states": 0,
+    "notifications": 0,
+    "notification_deliveries": 0,
+    "college_time_slots": 0
+  },
+  "console_mode_valid_for_local_demo": true,
+  "source_startup_integrates_readiness": false,
+  "full_feature_activation_approved": false,
+  "worker_operated": false,
+  "external_emails": 0,
+  "database_writes": 0,
+  "test_database_access": false,
+  "activation_performed": false,
+  "conclusion": "DATABASE_PREREQUISITES_ONLY_PASS_SOURCE_AND_OPERATIONAL_ACCEPTANCE_PENDING"
+}

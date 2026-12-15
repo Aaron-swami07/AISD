@@ -1,0 +1,38 @@
+{
+  "status": "REVIEW_ONLY_NOT_APPLIED",
+  "changes": {
+    "app/main.py": {
+      "current_sha256": "e97155a3e6b9ce870d207f970998e059d017dc1ff3518b1d92980869ee07599a",
+      "proposed_sha256": "03e12773cad49c14f7378f76c7f329a2005345efebf6e21935954f73440927b4"
+    },
+    "app/services/deployment_scope.py": {
+      "current_sha256": "f69e6fdd9f0fce882cb7a43848fd2c98ea60245b62ae0f3e4c6b0ad2be2fe355",
+      "proposed_sha256": "2114540117a18a9f4ed731db82be9a1b201b9e0a1aa4026df729e4c1b00059bf"
+    },
+    "app/db/session.py": {
+      "current_sha256": "ace5ee25ad3b4540554a8f19b6888f95d1e545e50aaf63e9c9024508b7169386",
+      "proposed_sha256": "da6947f3a96023375cfc8e7450b804b36f29657d18c9ee0d5a1bedab9bfe1219"
+    },
+    "app/api/v1/router.py": {
+      "current_sha256": "947cee90855f2b13699e0da164abd1b487188bb54b402e37d703e6e4ef88e770",
+      "proposed_sha256": "0185bb6676d8f14ef1f15dbeada6a49a9d2e8c9f961e05f9088a103874e249e7"
+    },
+    "app/api/deployment.py": {
+      "current_sha256": null,
+      "proposed_sha256": "25e1205d0dd614fc8a86bcf57456e84732ae69b46e58c18d739ff353f711e3cb"
+    },
+    "app/services/administration.py": {
+      "current_sha256": "7e986ef404a8f37fec79ad7e4075af28fc7321103dc27f6b4b2fb1d3a63fb76b",
+      "proposed_sha256": "4ab0fc121325484e97c1b03c03248d3f3a93d63b75051a752c3b9712f369960b"
+    },
+    "app/services/university_policy.py": {
+      "current_sha256": "5459f302fd85f166db3ff532413be29b8eb3da3de96dc084c0c6ffdcfb17f1ab",
+      "proposed_sha256": "8e81e49b0f888a5ee1920badd1fd5be92a667897b0e0fdd0a88825809b51beec"
+    }
+  },
+  "patch_sha256": "49ae38aa8086b89d35795296fa561d5627c5fafc72ce3fccbc6cb6a217f24df7",
+  "database_writes": 0,
+  "activation_performed": false,
+  "worker_started": false,
+  "external_emails": 0
+}

@@ -18,7 +18,7 @@ class GameRepository:
         statement = (
             select(Game.id)
             .where(
-                Game.creator_id == creator_id,
+                func.coalesce(Game.current_owner_id, Game.creator_id) == creator_id,
                 Game.status.in_((GameStatus.CONFIRMED, GameStatus.IN_PROGRESS)),
             )
             .order_by(Game.id)
@@ -29,7 +29,7 @@ class GameRepository:
 
     def get_creator_id(self, game_id: str) -> str | None:
         """Read the owner lock key; callers must revalidate under the game lock."""
-        return self.db.scalar(select(Game.creator_id).where(Game.id == game_id))
+        return self.db.scalar(select(func.coalesce(Game.current_owner_id, Game.creator_id)).where(Game.id == game_id))
 
     def get_by_id_for_update(self, game_id: str) -> Game | None:
         """Return the current game row while acquiring its InnoDB update lock."""

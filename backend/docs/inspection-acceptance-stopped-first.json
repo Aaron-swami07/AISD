@@ -1,0 +1,21 @@
+{
+  "tests_run": 1,
+  "errors": [],
+  "failures": [
+    [
+      "ops.inspection_mysql_cases.InspectionMySQLCases.test_01_real_lifespan_login_profile_and_administrator_reads",
+      "AssertionError"
+    ]
+  ],
+  "skips": 0,
+  "baseline_restored": true,
+  "exact_patch_sha256": "c2e6536974d0716af4175d22e44b303ca45891c445b1f6e835d5d38e4c74f257",
+  "application_access": false,
+  "source_patch_applied": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "workers_started": false,
+  "external_emails": 0,
+  "application_activation": false,
+  "transport": "IN_PROCESS_HTTP_ACTUAL_PROSPECTIVE_APP"
+}

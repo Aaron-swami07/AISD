@@ -1,0 +1,11 @@
+.personalPanels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:24px}
+.personalPanel{min-width:0;background:linear-gradient(140deg,#ffffffed,#f6f7f3a8);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 #fff,0 8px 28px #18201806}
+.personalPanel .line{gap:12px;align-items:flex-start}.personalPanel h2{overflow-wrap:anywhere}
+.personalTotal{border-radius:50%;min-width:35px;height:35px;padding:0 9px;display:grid;place-items:center;background:#f0f1eb;font:13px 'Space Mono',monospace;flex:none}
+.personalRows{display:grid;gap:12px}.personalRow{display:grid;gap:9px;padding:17px;border:1px solid #e5e7df;border-radius:19px;background:#ffffff9c;min-width:0;overflow-wrap:anywhere}
+.personalRow:hover{border-color:#f3ad95;background:#fff}.personalRow strong{font-size:19px;font-weight:500}.personalRow span{font-size:14px}
+.personalRow small{display:block;font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.personalTag{color:var(--muted)}.personalOffer{border-radius:13px;background:#fff2e9;color:#983411;padding:10px 12px;line-height:1.5}.personalOpen{color:#a43a16;font-size:13px!important}
+.personalCount{font:11px/1.7 'Space Mono',monospace;color:var(--muted);overflow-wrap:anywhere}.personalError{font-size:14px;line-height:1.6;color:#9e351b}
+.personalPanel .liveControls{flex-wrap:wrap;gap:8px}.personalPanel .outline{white-space:normal;min-width:0;padding:10px 16px;text-align:center}
+@media(max-width:700px){.personalPanels{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}.personalRow{padding:14px}.personalPanel .outline{font-size:13px;flex:1}}

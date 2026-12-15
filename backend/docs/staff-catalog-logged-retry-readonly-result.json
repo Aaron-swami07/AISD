@@ -1,0 +1,31 @@
+{
+  "status": "NOT_APPLIED",
+  "failure_stage": "ADMINISTRATOR_PASSWORD_VALIDATION",
+  "error_code": "PASSWORD_POLICY_REJECTED",
+  "commit_state": "NOT_STARTED",
+  "allocated_records_present": {
+    "users": 0,
+    "sports": 0,
+    "game_formats": 0
+  },
+  "current_table_counts": {
+    "users": 1,
+    "sports": 0,
+    "game_formats": 0,
+    "university_settings": 0,
+    "administrative_audit_events": 0
+  },
+  "original_business_rows": 8,
+  "original_record_fingerprints_match": true,
+  "revision": "f80801000001",
+  "tables": 31,
+  "model_schema_parity": true,
+  "database_writes": 0,
+  "initializer_retried": false,
+  "test_database_access": false,
+  "verification_actions": false,
+  "settings_actions": false,
+  "worker_started": false,
+  "emails_sent": 0,
+  "activation": false
+}

@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "isolated_instance": true,
+  "backup_sha256": "2db72755fb6532571179d0b357f9be5c446d1ce10fc203c516bc25eee76d2ab5",
+  "restored_revision": "cf0501000001",
+  "final_revision": "f80801000001",
+  "restored_tables": 22,
+  "final_tables": 31,
+  "preserved_business_rows": 8,
+  "per_revision_record_fingerprints_match": true,
+  "restored_counts_match_audit": true,
+  "model_schema_parity": true,
+  "port": 51106,
+  "application_server_access": false,
+  "test_server_access": false,
+  "api_activation": false,
+  "worker_started": false,
+  "emails_sent": 0,
+  "original_backup_preserved": true,
+  "clean_shutdown": true,
+  "temporary_credentials_removed": true,
+  "utc_completed": "2026-12-15T08:48:59.765327+00:00"
+}

@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-15",
+  "profile": "broader_regression_no_workers",
+  "status": "PASSED",
+  "database": "unisport_ai_test",
+  "revision": "f80801000001",
+  "isolated": { "passed": 561, "failed": 0, "errors": 0, "skipped": 0 },
+  "mysql": { "passed": 130, "failed": 0, "errors": 0, "skipped": 0 },
+  "table_definitions_and_counts_restored_after_each_phase": 31,
+  "independent_readonly_postcheck": "PASSED_MODEL_PARITY_ZERO_BUSINESS_ROWS",
+  "source_and_private_configuration_unchanged": true,
+  "application_database_access": false,
+  "source_patch_applied": false,
+  "live_activation": false,
+  "migrations": 0,
+  "mysql_schema_changes": 0,
+  "workers_started": false,
+  "external_emails": 0,
+  "browser_validation_completed": false,
+  "excluded_modules": [
+    "tests/test_sports_catalog_mysql.py",
+    "tests/test_worker_mysql.py",
+    "tests/test_worker_api_mysql.py",
+    "tests/test_supervised_worker_mysql.py"
+  ]
+}

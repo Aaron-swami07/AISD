@@ -4,7 +4,7 @@ import tailwind from 'tailwindcss';
 import autoprefixer from 'autoprefixer';
 const result=await build({
  define:{'process.env.NODE_ENV':'"production"'},
- css:{postcss:{plugins:[tailwind({content:['./src/account.jsx'],corePlugins:{preflight:false}}),autoprefixer()]}},
+ css:{postcss:{plugins:[tailwind({content:['./src/**/*.{jsx,js}'],corePlugins:{preflight:false}}),autoprefixer()]}},
  build:{write:false,lib:{entry:'src/account.jsx',name:'AccountPages',formats:['iife']},minify:'esbuild'}
 });
 const files=[result].flat().flatMap(r=>r.output);

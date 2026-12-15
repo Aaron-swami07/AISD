@@ -1,3 +1,4 @@
+import {canAccess} from './auth-api.mjs';
 import Admin from './Admin.jsx';
 import {allowed,demoAdmin} from './admin.mjs';
 import {setupReview,unread as isNew} from './review.mjs';
@@ -87,7 +88,7 @@ export default function Campus({page,user,Brand}){
  const perform=()=>{
  const next=load(),t=Date.now();
  try{
- if(user&&!allowed(next,uid,page))throw Error('Your access has changed.');
+ if(user&&!(user.authSource==='api'?canAccess(user,page):allowed(next,uid,page)))throw Error('Your access has changed.');
  const created=fn(next,t);persist(next);showDB(next);time(t);fail('');tell(msg);
  if(created?.id)nav('/lobby/'+created.id,{replace:true,state:{back}});
  return true;
@@ -116,13 +117,13 @@ export default function Campus({page,user,Brand}){
  const history=ownGames.filter(g=>!live(g,now)).reverse();
  const groups={'Upcoming':confirmed,'Waitlists':waited,'Hosting':confirmed.filter(g=>owner(g,uid)),'History':history};
  const toggle=<div className="viewSwitch">{['grid','list'].map((n,i)=><button key={n} aria-label={i?'List view':'Grid view'} aria-pressed={list===!!i} onClick={()=>layout(!!i)}><I n={n}/></button>)}</div>;
- if(user&&!allowed(db,uid,page))return <Navigate to="/dashboard" replace/>;
+ if(user&&!(user.authSource==='api'?canAccess(user,page):allowed(db,uid,page)))return <Navigate to="/dashboard" replace/>;
  return <div className="campus">
  <div className="campusBar"><Brand/>
  <div className="tabs">{Object.entries(pages).map(([id,text])=><Link key={id} aria-current={(page===id||inner&&id==='lobbies')?'page':undefined} to={'/'+id}>{text}</Link>)}</div>
  <div className="accountTools"><button aria-label="Notifications" className="orb" onClick={()=>nav('/notifications')}><I n="bell" s={20}/>{unread&&<i/>}</button>
  {user?<Link to="/profile" className="initials" aria-label="Your profile">{user.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase()}</Link>:<Link className="loginAction" to="/login">Log in</Link>}</div></div>
- <div className="campusContent">
+ <div className="campusContent"><div className="authStatus" role="note">Demo sports data · Game actions here are saved only in this browser.</div>
  {db.settings?.notice&&<div className="campusNotice"><strong>{db.settings.campus}</strong> {db.settings.notice}</div>}
  {page==='admin'?<Admin {...{db,now,commit,error,fail,Modal,I,Picture,detail}} actor={user?uid:demoAdmin}/>:page==='notifications'?<Inbox {...{db,uid,now,commit,error,fail,I,Modal,detail}}/>:page==='coordinator'?<Coordinator {...{db,now,commit,error,fail,I,Modal,Picture,detail}}/>:page==='create'?<CreatePage {...{db,who,now,commit,error,fail,back,Picture,I}} initial={sports[+sport]?+sport:0} dateParam={+date}/>:page==='lobby'?<LobbyPage key={id} {...{db,who,now,commit,error,fail,back,Picture,I,Modal}} g={game}/>:<>
  <div className="pageHead"><div><h1>{home?user?'Hi, '+user.name.split(' ')[0]:'Find your game':browse?'Discover lobbies':'My games'}<em>.</em></h1>
@@ -160,7 +161,7 @@ export default function Campus({page,user,Brand}){
  {groups[tab].length?cards(groups[tab]):<div className="blank"><I n="calendar" s={34}/><h2>{({Upcoming:'No upcoming games',Waitlists:'No active waitlists',Hosting:'You’re not hosting any games',History:'No past games yet'})[tab]}</h2><Link className="outline" to="/lobbies">Discover lobbies</Link></div>}
  </>}
  </>}
- <div className="campusFoot"><Link to="/discover"><I n="layers"/> Browse sports</Link>{(!user||allowed(db,uid,'coordinator'))&&<Link to="/coordinator">Coordinator{!user?' demo':''} <I n="diag" s={15}/></Link>}{(!user||allowed(db,uid,'admin'))&&<Link to="/admin">Administrator{!user?' demo':''} <I n="diag" s={15}/></Link>}</div>
+ <div className="campusFoot"><Link to="/discover"><I n="layers"/> Browse sports</Link>{(!user||(user.authSource==='api'?canAccess(user,'coordinator'):allowed(db,uid,'coordinator')))&&<Link to="/coordinator">Coordinator{!user?' demo':''} <I n="diag" s={15}/></Link>}{(!user||(user.authSource==='api'?canAccess(user,'admin'):allowed(db,uid,'admin')))&&<Link to="/admin">Administrator{!user?' demo':''} <I n="diag" s={15}/></Link>}</div>
  </div>
 
  {message&&<div className="toast" role="status"><I n="check"/>{message}</div>}

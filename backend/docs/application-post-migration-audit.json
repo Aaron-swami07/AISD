@@ -1,0 +1,4241 @@
+{
+  "aggregate_legacy_checks": {
+    "active_games": 0,
+    "active_games_without_authoritative_end": 0,
+    "active_verified_administrators": 0,
+    "active_verified_coordinators": 0,
+    "games_with_partial_slot_metadata": 0,
+    "legacy_games_without_slot_metadata": 0,
+    "legacy_null_current_owner": 0,
+    "owners_above_two_active_games": 0,
+    "participants_without_participation_facts": 0,
+    "penalty_users_missing_restriction_state": 0,
+    "pending_or_inflight_email_jobs": 0,
+    "settings_singleton_rows": 0,
+    "unreviewed_restriction_states": 0
+  },
+  "applied_revisions": [
+    "f80801000001"
+  ],
+  "boundaries": {
+    "activation": false,
+    "data_writes": 0,
+    "emails": 0,
+    "migrations": 0,
+    "test_database_access": false,
+    "workers_started": 0
+  },
+  "database": "unisport_ai",
+  "foreign_key_orphan_counts": {
+    "administrative_audit_events:fk_admin_audit_actor": 0,
+    "administrative_audit_events:fk_admin_audit_settings": 0,
+    "administrative_audit_events:fk_admin_audit_target": 0,
+    "attendance_checkins:attendance_checkins_ibfk_1": 0,
+    "attendance_checkins:attendance_checkins_ibfk_2": 0,
+    "attendance_checkins:attendance_checkins_ibfk_3": 0,
+    "attendance_checkins:fk_attendance_participant": 0,
+    "college_time_slots:fk_college_time_slots_cancelled_by_users": 0,
+    "email_verification_tokens:email_verification_tokens_ibfk_1": 0,
+    "game_formats:fk_game_formats_sport_id_sports": 0,
+    "game_lifecycle_events:fk_game_lifecycle_events_actor_users": 0,
+    "game_lifecycle_events:fk_game_lifecycle_events_game_id_games": 0,
+    "game_lifecycle_events:fk_game_lifecycle_events_game_participant": 0,
+    "game_participants:fk_game_participants_game_id_games": 0,
+    "game_participants:fk_game_participants_user_id_users": 0,
+    "game_participation_events:fk_game_participation_events_actor": 0,
+    "game_participation_events:fk_game_participation_events_game": 0,
+    "game_participation_events:fk_game_participation_events_game_participant": 0,
+    "game_penalty_ledger:fk_game_penalty_game_games": 0,
+    "game_penalty_ledger:fk_game_penalty_source_event": 0,
+    "game_penalty_ledger:fk_game_penalty_user_users": 0,
+    "game_slot_reservations:fk_game_slot_reservations_active_slot": 0,
+    "game_slot_reservations:fk_game_slot_reservations_game": 0,
+    "game_slot_reservations:fk_game_slot_reservations_slot": 0,
+    "games:fk_games_creator_id_users": 0,
+    "games:fk_games_current_owner": 0,
+    "games:fk_games_game_format_id_game_formats": 0,
+    "games:fk_games_starting_slot": 0,
+    "leave_recovery_attempts:fk_recovery_actor": 0,
+    "leave_recovery_attempts:fk_recovery_leave_scope": 0,
+    "no_show_decisions:fk_no_show_decision_report": 0,
+    "no_show_decisions:no_show_decisions_ibfk_1": 0,
+    "no_show_decisions:no_show_decisions_ibfk_2": 0,
+    "no_show_decisions:no_show_decisions_ibfk_3": 0,
+    "no_show_reports:fk_no_show_target": 0,
+    "no_show_reports:no_show_reports_ibfk_1": 0,
+    "no_show_reports:no_show_reports_ibfk_2": 0,
+    "no_show_reports:no_show_reports_ibfk_3": 0,
+    "no_show_responses:fk_no_show_response_report": 0,
+    "no_show_responses:no_show_responses_ibfk_1": 0,
+    "no_show_responses:no_show_responses_ibfk_2": 0,
+    "no_show_responses:no_show_responses_ibfk_3": 0,
+    "no_show_statements:fk_no_show_statement_report": 0,
+    "no_show_statements:fk_no_show_witness": 0,
+    "no_show_statements:no_show_statements_ibfk_1": 0,
+    "no_show_statements:no_show_statements_ibfk_2": 0,
+    "no_show_statements:no_show_statements_ibfk_3": 0,
+    "notification_deliveries:notification_deliveries_ibfk_1": 0,
+    "notifications:notifications_ibfk_1": 0,
+    "notifications:notifications_ibfk_2": 0,
+    "ownership_notices:ownership_notices_ibfk_1": 0,
+    "ownership_notices:ownership_notices_ibfk_2": 0,
+    "ownership_offers:ownership_offers_ibfk_1": 0,
+    "ownership_offers:ownership_offers_ibfk_2": 0,
+    "ownership_offers:ownership_offers_ibfk_3": 0,
+    "ownership_offers:ownership_offers_ibfk_4": 0,
+    "ownership_offers:ownership_offers_ibfk_5": 0,
+    "penalty_waivers:penalty_waivers_ibfk_1": 0,
+    "penalty_waivers:penalty_waivers_ibfk_2": 0,
+    "penalty_waivers:penalty_waivers_ibfk_3": 0,
+    "restriction_events:restriction_events_ibfk_1": 0,
+    "restriction_states:restriction_states_ibfk_1": 0,
+    "university_settings:fk_university_settings_actor": 0,
+    "waitlist_entries:waitlist_entries_ibfk_1": 0,
+    "waitlist_entries:waitlist_entries_ibfk_2": 0,
+    "waitlist_entries:waitlist_entries_ibfk_3": 0,
+    "waitlist_notices:waitlist_notices_ibfk_1": 0,
+    "waitlist_notices:waitlist_notices_ibfk_2": 0,
+    "waitlist_offers:waitlist_offers_ibfk_1": 0
+  },
+  "limitations": [
+    "No historical values inferred or repaired.",
+    "Model diff does not prove all CHECK expressions equivalent; inventory requires review.",
+    "No writer quiescence or restore drill established by this audit."
+  ],
+  "missing_model_tables": [],
+  "model_difference_counts": {},
+  "non_innodb_tables": [],
+  "pending_revisions": [],
+  "read_only_enforced": true,
+  "row_counts": {
+    "administrative_audit_events": 0,
+    "alembic_version": 1,
+    "attendance_checkins": 0,
+    "auth_rate_limits": 3,
+    "college_time_slots": 0,
+    "email_verification_tokens": 4,
+    "game_formats": 0,
+    "game_lifecycle_events": 0,
+    "game_participants": 0,
+    "game_participation_events": 0,
+    "game_penalty_ledger": 0,
+    "game_slot_reservations": 0,
+    "games": 0,
+    "leave_recovery_attempts": 0,
+    "no_show_decisions": 0,
+    "no_show_reports": 0,
+    "no_show_responses": 0,
+    "no_show_statements": 0,
+    "notification_deliveries": 0,
+    "notifications": 0,
+    "ownership_notices": 0,
+    "ownership_offers": 0,
+    "penalty_waivers": 0,
+    "restriction_events": 0,
+    "restriction_states": 0,
+    "sports": 0,
+    "university_settings": 0,
+    "users": 1,
+    "waitlist_entries": 0,
+    "waitlist_notices": 0,
+    "waitlist_offers": 0
+  },
+  "schema_fingerprint": "05b6e0ca98f30fab3ebb39d055fdaf7ec41d1c25b050f28fb8662fe645b56a44",
+  "schema_inventory": {
+    "administrative_audit_events": {
+      "check_constraints": [
+        {
+          "name": "ck_admin_audit_action",
+          "sqltext": "(`action` in (_utf8mb4'USER_ACCESS_CHANGED',_utf8mb4'SETTINGS_INITIALIZED',_utf8mb4'SETTINGS_CHANGED'))"
+        },
+        {
+          "name": "ck_admin_audit_reason",
+          "sqltext": "(length(trim(`reason`)) > 0)"
+        },
+        {
+          "name": "ck_admin_audit_target",
+          "sqltext": "(((`action` = _utf8mb4'USER_ACCESS_CHANGED') and (`target_user_id` is not null) and (`settings_id` is null)) or ((`action` in (_utf8mb4'SETTINGS_INITIALIZED',_utf8mb4'SETTINGS_CHANGED')) and (`target_user_id` is null) and (`settings_id` is not null) and (`settings_id` = 1)))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "target_user_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "settings_id",
+          "nullable": true,
+          "type": "INTEGER"
+        },
+        {
+          "name": "action",
+          "nullable": false,
+          "type": "VARCHAR(32) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "reason",
+          "nullable": false,
+          "type": "VARCHAR(1000) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "before_state",
+          "nullable": false,
+          "type": "JSON"
+        },
+        {
+          "name": "after_state",
+          "nullable": false,
+          "type": "JSON"
+        },
+        {
+          "name": "request_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "payload_hash",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "fk_admin_audit_actor",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "settings_id"
+          ],
+          "name": "fk_admin_audit_settings",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "university_settings"
+        },
+        {
+          "constrained_columns": [
+            "target_user_id"
+          ],
+          "name": "fk_admin_audit_target",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "settings_id"
+          ],
+          "name": "fk_admin_audit_settings",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "target_user_id",
+            "occurred_at",
+            "id"
+          ],
+          "name": "ix_admin_audit_target_time",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "occurred_at",
+            "id"
+          ],
+          "name": "ix_admin_audit_time",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "name": "uq_admin_audit_request",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "duplicates_index": "uq_admin_audit_request",
+          "name": "uq_admin_audit_request"
+        }
+      ]
+    },
+    "alembic_version": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "version_num",
+          "nullable": false,
+          "type": "VARCHAR(32) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [],
+      "primary_key": {
+        "constrained_columns": [
+          "version_num"
+        ],
+        "name": null
+      },
+      "unique_constraints": []
+    },
+    "attendance_checkins": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "request_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "payload_hash",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "lifecycle_event_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "participant_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "attendance_checkins_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "attendance_checkins_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "lifecycle_event_id"
+          ],
+          "name": "attendance_checkins_ibfk_3",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_lifecycle_events"
+        },
+        {
+          "constrained_columns": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "fk_attendance_participant",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "game_id",
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_participants"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "name": "lifecycle_event_id",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "uq_attendance_participant",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "name": "uq_attendance_request",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "duplicates_index": "lifecycle_event_id",
+          "name": "lifecycle_event_id"
+        },
+        {
+          "column_names": [
+            "game_id",
+            "participant_id"
+          ],
+          "duplicates_index": "uq_attendance_participant",
+          "name": "uq_attendance_participant"
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "duplicates_index": "uq_attendance_request",
+          "name": "uq_attendance_request"
+        }
+      ]
+    },
+    "auth_rate_limits": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "identifier_hash",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "window_started_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "attempt_count",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "last_attempt_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "expires_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "column_names": [
+            "expires_at"
+          ],
+          "name": "ix_auth_rate_limits_expires_at",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "identifier_hash"
+        ],
+        "name": null
+      },
+      "unique_constraints": []
+    },
+    "college_time_slots": {
+      "check_constraints": [
+        {
+          "name": "ck_college_time_slots_positive_interval",
+          "sqltext": "(`end_time` > `start_time`)"
+        },
+        {
+          "name": "college_time_slot_status_enum",
+          "sqltext": "(`status` in (_utf8mb4'AVAILABLE',_utf8mb4'RESERVED',_utf8mb4'CANCELLED'))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "slot_code",
+          "nullable": false,
+          "type": "VARCHAR(13) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "campus_date",
+          "nullable": false,
+          "type": "DATE"
+        },
+        {
+          "name": "start_time",
+          "nullable": false,
+          "type": "TIME"
+        },
+        {
+          "name": "end_time",
+          "nullable": false,
+          "type": "TIME"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "cancellation_reason",
+          "nullable": true,
+          "type": "VARCHAR(1000) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "cancelled_by",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "cancelled_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "updated_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "cancelled_by"
+          ],
+          "name": "fk_college_time_slots_cancelled_by_users",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "cancelled_by"
+          ],
+          "name": "fk_college_time_slots_cancelled_by_users",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "campus_date",
+            "status"
+          ],
+          "name": "ix_college_time_slots_date_status",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "slot_code"
+          ],
+          "name": "uq_college_time_slots_code",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "campus_date",
+            "start_time"
+          ],
+          "name": "uq_college_time_slots_date_start",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "slot_code"
+          ],
+          "duplicates_index": "uq_college_time_slots_code",
+          "name": "uq_college_time_slots_code"
+        },
+        {
+          "column_names": [
+            "campus_date",
+            "start_time"
+          ],
+          "duplicates_index": "uq_college_time_slots_date_start",
+          "name": "uq_college_time_slots_date_start"
+        }
+      ]
+    },
+    "email_verification_tokens": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "token_hash",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "expires_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "used_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "revoked_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "delivery_status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "email_verification_tokens_ibfk_1",
+          "options": {
+            "ondelete": "CASCADE"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "user_id",
+            "created_at"
+          ],
+          "name": "ix_evt_user_created",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "token_hash"
+          ],
+          "name": "uq_email_verification_tokens_token_hash",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "token_hash"
+          ],
+          "duplicates_index": "uq_email_verification_tokens_token_hash",
+          "name": "uq_email_verification_tokens_token_hash"
+        }
+      ]
+    },
+    "game_formats": {
+      "check_constraints": [
+        {
+          "name": "ck_game_formats_max_players_gte_min",
+          "sqltext": "(`max_players` >= `min_players`)"
+        },
+        {
+          "name": "ck_game_formats_min_players_positive",
+          "sqltext": "(`min_players` > 0)"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "sport_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "name",
+          "nullable": false,
+          "type": "VARCHAR(100) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "min_players",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "max_players",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "is_active",
+          "nullable": false,
+          "type": "TINYINT"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "updated_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "sport_id"
+          ],
+          "name": "fk_game_formats_sport_id_sports",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "sports"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "sport_id",
+            "is_active",
+            "name"
+          ],
+          "name": "ix_game_formats_sport_active_name",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "sport_id",
+            "name"
+          ],
+          "name": "uq_game_formats_sport_name",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "sport_id",
+            "name"
+          ],
+          "duplicates_index": "uq_game_formats_sport_name",
+          "name": "uq_game_formats_sport_name"
+        }
+      ]
+    },
+    "game_lifecycle_events": {
+      "check_constraints": [
+        {
+          "name": "game_event_from_status_enum",
+          "sqltext": "(`from_status` in (_utf8mb4'CONFIRMED',_utf8mb4'IN_PROGRESS',_utf8mb4'COMPLETED',_utf8mb4'CANCELLED',_utf8mb4'CLOSED',_utf8mb4'ENDED_EARLY'))"
+        },
+        {
+          "name": "game_event_to_status_enum",
+          "sqltext": "(`to_status` in (_utf8mb4'CONFIRMED',_utf8mb4'IN_PROGRESS',_utf8mb4'COMPLETED',_utf8mb4'CANCELLED',_utf8mb4'CLOSED',_utf8mb4'ENDED_EARLY'))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "participant_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "event_type",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "from_status",
+          "nullable": true,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "to_status",
+          "nullable": true,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "reason",
+          "nullable": true,
+          "type": "TEXT COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "fk_game_lifecycle_events_actor_users",
+          "options": {
+            "ondelete": "SET NULL"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "fk_game_lifecycle_events_game_id_games",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "fk_game_lifecycle_events_game_participant",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "game_id",
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_participants"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "actor_user_id"
+          ],
+          "name": "fk_game_lifecycle_events_actor_users",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "ix_game_lifecycle_events_game_participant",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id",
+            "occurred_at"
+          ],
+          "name": "ix_game_lifecycle_events_game_time",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "participant_id",
+            "occurred_at"
+          ],
+          "name": "ix_game_lifecycle_events_participant_time",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": []
+    },
+    "game_participants": {
+      "check_constraints": [
+        {
+          "name": "participant_status_enum",
+          "sqltext": "(`status` in (_utf8mb4'CONFIRMED',_utf8mb4'LEFT'))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "updated_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "fk_game_participants_game_id_games",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "fk_game_participants_user_id_users",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "game_id",
+            "status"
+          ],
+          "name": "ix_game_participants_game_status",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "user_id",
+            "status"
+          ],
+          "name": "ix_game_participants_user_status",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id",
+            "id"
+          ],
+          "name": "uq_game_participants_game_id_id",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "game_id",
+            "user_id"
+          ],
+          "name": "uq_game_participants_game_user",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "game_id",
+            "id"
+          ],
+          "duplicates_index": "uq_game_participants_game_id_id",
+          "name": "uq_game_participants_game_id_id"
+        },
+        {
+          "column_names": [
+            "game_id",
+            "user_id"
+          ],
+          "duplicates_index": "uq_game_participants_game_user",
+          "name": "uq_game_participants_game_user"
+        }
+      ]
+    },
+    "game_participation_events": {
+      "check_constraints": [
+        {
+          "name": "ck_game_participation_sequence_positive",
+          "sqltext": "(`sequence_number` > 0)"
+        },
+        {
+          "name": "game_participation_event_type_enum",
+          "sqltext": "(`event_type` in (_utf8mb4'JOINED',_utf8mb4'LEFT',_utf8mb4'UNDO_LEFT'))"
+        },
+        {
+          "name": "game_participation_new_status_enum",
+          "sqltext": "(`new_status` in (_utf8mb4'CONFIRMED',_utf8mb4'LEFT'))"
+        },
+        {
+          "name": "game_participation_previous_status_enum",
+          "sqltext": "((`previous_status` is null) or (`previous_status` in (_utf8mb4'CONFIRMED',_utf8mb4'LEFT')))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "participant_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "event_type",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "previous_status",
+          "nullable": true,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "new_status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "sequence_number",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "fk_game_participation_events_actor",
+          "options": {
+            "ondelete": "SET NULL"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "fk_game_participation_events_game",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "fk_game_participation_events_game_participant",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "game_id",
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_participants"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "actor_user_id"
+          ],
+          "name": "fk_game_participation_events_actor",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id",
+            "occurred_at"
+          ],
+          "name": "ix_game_participation_events_game_time",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "participant_id",
+            "sequence_number"
+          ],
+          "name": "uq_game_participation_event_sequence",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "game_id",
+            "participant_id",
+            "id"
+          ],
+          "name": "uq_participation_event_scope",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "participant_id",
+            "sequence_number"
+          ],
+          "duplicates_index": "uq_game_participation_event_sequence",
+          "name": "uq_game_participation_event_sequence"
+        },
+        {
+          "column_names": [
+            "game_id",
+            "participant_id",
+            "id"
+          ],
+          "duplicates_index": "uq_participation_event_scope",
+          "name": "uq_participation_event_scope"
+        }
+      ]
+    },
+    "game_penalty_ledger": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "source_event_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "points_delta",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "fk_game_penalty_game_games",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "source_event_id"
+          ],
+          "name": "fk_game_penalty_source_event",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_lifecycle_events"
+        },
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "fk_game_penalty_user_users",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "game_id"
+          ],
+          "name": "fk_game_penalty_game_games",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "user_id",
+            "created_at"
+          ],
+          "name": "ix_game_penalty_user_created_at",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "source_event_id"
+          ],
+          "name": "uq_game_penalty_source_event",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "source_event_id"
+          ],
+          "duplicates_index": "uq_game_penalty_source_event",
+          "name": "uq_game_penalty_source_event"
+        }
+      ]
+    },
+    "game_slot_reservations": {
+      "check_constraints": [
+        {
+          "name": "ck_game_slot_reservations_active_state",
+          "sqltext": "(((`released_at` is null) and (`active_slot_id` = `slot_id`)) or ((`released_at` is not null) and (`active_slot_id` is null)))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "slot_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "reserved_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "released_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "release_reason",
+          "nullable": true,
+          "type": "VARCHAR(1000) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "active_slot_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "active_slot_id"
+          ],
+          "name": "fk_game_slot_reservations_active_slot",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "college_time_slots"
+        },
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "fk_game_slot_reservations_game",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "slot_id"
+          ],
+          "name": "fk_game_slot_reservations_slot",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "college_time_slots"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "slot_id"
+          ],
+          "name": "fk_game_slot_reservations_slot",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id",
+            "released_at"
+          ],
+          "name": "ix_game_slot_reservations_game",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "active_slot_id"
+          ],
+          "name": "uq_game_slot_reservations_active_slot",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "game_id",
+            "slot_id",
+            "reserved_at"
+          ],
+          "name": "uq_game_slot_reservations_history",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "active_slot_id"
+          ],
+          "duplicates_index": "uq_game_slot_reservations_active_slot",
+          "name": "uq_game_slot_reservations_active_slot"
+        },
+        {
+          "column_names": [
+            "game_id",
+            "slot_id",
+            "reserved_at"
+          ],
+          "duplicates_index": "uq_game_slot_reservations_history",
+          "name": "uq_game_slot_reservations_history"
+        }
+      ]
+    },
+    "games": {
+      "check_constraints": [
+        {
+          "name": "ck_games_booked_slot_count",
+          "sqltext": "(((`extension_minutes` is null) and (`booked_slot_count` is null)) or ((`extension_minutes` = 0) and (`booked_slot_count` = 1)) or ((`extension_minutes` in (15,30,45)) and (`booked_slot_count` = 2)))"
+        },
+        {
+          "name": "ck_games_extension_minutes",
+          "sqltext": "((`extension_minutes` is null) or (`extension_minutes` in (0,15,30,45)))"
+        },
+        {
+          "name": "ck_games_minimum_player_lte_target",
+          "sqltext": "(`minimum_player_count` <= `target_player_count`)"
+        },
+        {
+          "name": "ck_games_minimum_player_positive",
+          "sqltext": "(`minimum_player_count` > 0)"
+        },
+        {
+          "name": "ck_games_readiness_pair",
+          "sqltext": "(((`readiness_checked_at` is null) and (`readiness_player_count` is null)) or ((`readiness_checked_at` is not null) and (`readiness_player_count` is not null) and (`readiness_player_count` >= 0)))"
+        },
+        {
+          "name": "ck_games_slot_schedule_consistent",
+          "sqltext": "(((`starting_slot_id` is null) and (`actual_end_at` is null) and (`extension_minutes` is null) and (`booked_slot_count` is null)) or ((`starting_slot_id` is not null) and (`actual_end_at` > `scheduled_start_at`) and (`extension_minutes` is not null) and (`booked_slot_count` is not null)))"
+        },
+        {
+          "name": "ck_games_target_player_positive",
+          "sqltext": "(`target_player_count` > 0)"
+        },
+        {
+          "name": "game_status_enum",
+          "sqltext": "(`status` in (_utf8mb4'CONFIRMED',_utf8mb4'IN_PROGRESS',_utf8mb4'COMPLETED',_utf8mb4'CANCELLED',_utf8mb4'CLOSED',_utf8mb4'ENDED_EARLY'))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "creator_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_format_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "scheduled_start_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "venue_description",
+          "nullable": true,
+          "type": "VARCHAR(500) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "target_player_count",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "updated_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "minimum_player_count",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "starting_slot_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "booked_slot_count",
+          "nullable": true,
+          "type": "INTEGER"
+        },
+        {
+          "name": "extension_minutes",
+          "nullable": true,
+          "type": "INTEGER"
+        },
+        {
+          "name": "actual_end_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "current_owner_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "readiness_checked_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "readiness_player_count",
+          "nullable": true,
+          "type": "INTEGER"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "creator_id"
+          ],
+          "name": "fk_games_creator_id_users",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "current_owner_id"
+          ],
+          "name": "fk_games_current_owner",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "game_format_id"
+          ],
+          "name": "fk_games_game_format_id_game_formats",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_formats"
+        },
+        {
+          "constrained_columns": [
+            "starting_slot_id"
+          ],
+          "name": "fk_games_starting_slot",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "college_time_slots"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "game_format_id"
+          ],
+          "name": "fk_games_game_format_id_game_formats",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "starting_slot_id"
+          ],
+          "name": "fk_games_starting_slot",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "creator_id",
+            "status"
+          ],
+          "name": "ix_games_creator_status",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "current_owner_id"
+          ],
+          "name": "ix_games_current_owner_id",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "status",
+            "readiness_checked_at",
+            "scheduled_start_at"
+          ],
+          "name": "ix_games_lifecycle_due",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "status",
+            "scheduled_start_at"
+          ],
+          "name": "ix_games_status_scheduled_start",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": []
+    },
+    "leave_recovery_attempts": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "participant_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "leave_event_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "request_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "outcome",
+          "nullable": false,
+          "type": "VARCHAR(40) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "fk_recovery_actor",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "game_id",
+            "participant_id",
+            "leave_event_id"
+          ],
+          "name": "fk_recovery_leave_scope",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "game_id",
+            "participant_id",
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_participation_events"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "game_id",
+            "participant_id",
+            "leave_event_id"
+          ],
+          "name": "fk_recovery_leave_scope",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id",
+            "occurred_at"
+          ],
+          "name": "ix_recovery_game_time",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "name": "uq_recovery_actor_request",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "duplicates_index": "uq_recovery_actor_request",
+          "name": "uq_recovery_actor_request"
+        }
+      ]
+    },
+    "no_show_decisions": {
+      "check_constraints": [
+        {
+          "name": "ck_no_show_outcome",
+          "sqltext": "(`outcome` in (_utf8mb4'CONFIRMED',_utf8mb4'OVERTURNED'))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "request_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "payload_hash",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "lifecycle_event_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "report_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "outcome",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "reason",
+          "nullable": false,
+          "type": "VARCHAR(2000) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "report_id",
+            "game_id"
+          ],
+          "name": "fk_no_show_decision_report",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id",
+            "game_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "no_show_reports"
+        },
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "no_show_decisions_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "no_show_decisions_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "lifecycle_event_id"
+          ],
+          "name": "no_show_decisions_ibfk_3",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_lifecycle_events"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "report_id",
+            "game_id"
+          ],
+          "name": "fk_no_show_decision_report",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id"
+          ],
+          "name": "game_id",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "name": "lifecycle_event_id",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "report_id"
+          ],
+          "name": "uq_no_show_decision",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "name": "uq_no_show_decision_request",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "duplicates_index": "lifecycle_event_id",
+          "name": "lifecycle_event_id"
+        },
+        {
+          "column_names": [
+            "report_id"
+          ],
+          "duplicates_index": "uq_no_show_decision",
+          "name": "uq_no_show_decision"
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "duplicates_index": "uq_no_show_decision_request",
+          "name": "uq_no_show_decision_request"
+        }
+      ]
+    },
+    "no_show_reports": {
+      "check_constraints": [
+        {
+          "name": "ck_no_show_deadline",
+          "sqltext": "(`dispute_deadline` > `occurred_at`)"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "request_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "payload_hash",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "lifecycle_event_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "participant_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "statement",
+          "nullable": false,
+          "type": "VARCHAR(2000) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "evidence",
+          "nullable": false,
+          "type": "VARCHAR(4000) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "dispute_deadline",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "fk_no_show_target",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "game_id",
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_participants"
+        },
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "no_show_reports_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "no_show_reports_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "lifecycle_event_id"
+          ],
+          "name": "no_show_reports_ibfk_3",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_lifecycle_events"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "dispute_deadline",
+            "id"
+          ],
+          "name": "ix_no_show_deadline",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "occurred_at",
+            "id"
+          ],
+          "name": "ix_no_show_reporter_time",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "name": "lifecycle_event_id",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "name": "uq_no_show_report_request",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "id",
+            "game_id"
+          ],
+          "name": "uq_no_show_report_scope",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "uq_no_show_target",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "duplicates_index": "lifecycle_event_id",
+          "name": "lifecycle_event_id"
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "duplicates_index": "uq_no_show_report_request",
+          "name": "uq_no_show_report_request"
+        },
+        {
+          "column_names": [
+            "id",
+            "game_id"
+          ],
+          "duplicates_index": "uq_no_show_report_scope",
+          "name": "uq_no_show_report_scope"
+        },
+        {
+          "column_names": [
+            "game_id",
+            "participant_id"
+          ],
+          "duplicates_index": "uq_no_show_target",
+          "name": "uq_no_show_target"
+        }
+      ]
+    },
+    "no_show_responses": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "request_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "payload_hash",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "lifecycle_event_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "report_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "statement",
+          "nullable": false,
+          "type": "VARCHAR(2000) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "evidence",
+          "nullable": false,
+          "type": "VARCHAR(4000) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "report_id",
+            "game_id"
+          ],
+          "name": "fk_no_show_response_report",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id",
+            "game_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "no_show_reports"
+        },
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "no_show_responses_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "no_show_responses_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "lifecycle_event_id"
+          ],
+          "name": "no_show_responses_ibfk_3",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_lifecycle_events"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "report_id",
+            "game_id"
+          ],
+          "name": "fk_no_show_response_report",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id"
+          ],
+          "name": "game_id",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "name": "lifecycle_event_id",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "report_id"
+          ],
+          "name": "uq_no_show_response",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "name": "uq_no_show_response_request",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "duplicates_index": "lifecycle_event_id",
+          "name": "lifecycle_event_id"
+        },
+        {
+          "column_names": [
+            "report_id"
+          ],
+          "duplicates_index": "uq_no_show_response",
+          "name": "uq_no_show_response"
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "duplicates_index": "uq_no_show_response_request",
+          "name": "uq_no_show_response_request"
+        }
+      ]
+    },
+    "no_show_statements": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "actor_user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "request_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "payload_hash",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "lifecycle_event_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "report_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "participant_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "statement",
+          "nullable": false,
+          "type": "VARCHAR(2000) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "evidence",
+          "nullable": false,
+          "type": "VARCHAR(4000) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "report_id",
+            "game_id"
+          ],
+          "name": "fk_no_show_statement_report",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id",
+            "game_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "no_show_reports"
+        },
+        {
+          "constrained_columns": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "fk_no_show_witness",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "game_id",
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_participants"
+        },
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "no_show_statements_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "name": "no_show_statements_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "lifecycle_event_id"
+          ],
+          "name": "no_show_statements_ibfk_3",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_lifecycle_events"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "report_id",
+            "game_id"
+          ],
+          "name": "fk_no_show_statement_report",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id",
+            "participant_id"
+          ],
+          "name": "fk_no_show_witness",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "name": "lifecycle_event_id",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "name": "uq_no_show_statement_request",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "report_id",
+            "participant_id"
+          ],
+          "name": "uq_no_show_witness",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "lifecycle_event_id"
+          ],
+          "duplicates_index": "lifecycle_event_id",
+          "name": "lifecycle_event_id"
+        },
+        {
+          "column_names": [
+            "actor_user_id",
+            "request_id"
+          ],
+          "duplicates_index": "uq_no_show_statement_request",
+          "name": "uq_no_show_statement_request"
+        },
+        {
+          "column_names": [
+            "report_id",
+            "participant_id"
+          ],
+          "duplicates_index": "uq_no_show_witness",
+          "name": "uq_no_show_witness"
+        }
+      ]
+    },
+    "notification_deliveries": {
+      "check_constraints": [
+        {
+          "name": "ck_delivery_attempts",
+          "sqltext": "((`attempt_count` >= 0) and (`attempt_count` <= 8))"
+        },
+        {
+          "name": "ck_delivery_channel",
+          "sqltext": "(`channel` = _utf8mb4'EMAIL')"
+        },
+        {
+          "name": "ck_delivery_lease",
+          "sqltext": "(((`status` = _utf8mb4'IN_FLIGHT') and (`lease_token` is not null) and (`lease_until` is not null)) or ((`status` <> _utf8mb4'IN_FLIGHT') and (`lease_token` is null) and (`lease_until` is null)))"
+        },
+        {
+          "name": "ck_delivery_status",
+          "sqltext": "(`status` in (_utf8mb4'PENDING',_utf8mb4'IN_FLIGHT',_utf8mb4'SENT',_utf8mb4'DEAD'))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "notification_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "channel",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "attempt_count",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "next_attempt_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "lease_token",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "lease_until",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "sent_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "failure_category",
+          "nullable": true,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "notification_id"
+          ],
+          "name": "notification_deliveries_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "notifications"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "status",
+            "next_attempt_at",
+            "id"
+          ],
+          "name": "ix_delivery_due",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "notification_id",
+            "channel"
+          ],
+          "name": "uq_delivery_notification_channel",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "notification_id",
+            "channel"
+          ],
+          "duplicates_index": "uq_delivery_notification_channel",
+          "name": "uq_delivery_notification_channel"
+        }
+      ]
+    },
+    "notifications": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "source_key",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": "VARCHAR(64) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "title",
+          "nullable": false,
+          "type": "VARCHAR(200) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "body",
+          "nullable": false,
+          "type": "TEXT COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "read_at",
+          "nullable": true,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "notifications_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "notifications_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "game_id"
+          ],
+          "name": "game_id",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "user_id",
+            "created_at",
+            "id"
+          ],
+          "name": "ix_notification_user_time",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "source_key",
+            "user_id"
+          ],
+          "name": "uq_notification_source_user",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "source_key",
+            "user_id"
+          ],
+          "duplicates_index": "uq_notification_source_user",
+          "name": "uq_notification_source_user"
+        }
+      ]
+    },
+    "ownership_notices": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "offer_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": "VARCHAR(24) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "offer_id"
+          ],
+          "name": "ownership_notices_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "ownership_offers"
+        },
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "ownership_notices_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "offer_id",
+            "user_id",
+            "kind"
+          ],
+          "name": "uq_ownership_notice",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "user_id"
+          ],
+          "name": "user_id",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "offer_id",
+            "user_id",
+            "kind"
+          ],
+          "duplicates_index": "uq_ownership_notice",
+          "name": "uq_ownership_notice"
+        }
+      ]
+    },
+    "ownership_offers": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "active_game_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "previous_owner_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "initiated_by",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "claimed_by",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "opened_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "expires_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "resolved_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "reason",
+          "nullable": false,
+          "type": "VARCHAR(1000) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "ownership_offers_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "active_game_id"
+          ],
+          "name": "ownership_offers_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "previous_owner_id"
+          ],
+          "name": "ownership_offers_ibfk_3",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "initiated_by"
+          ],
+          "name": "ownership_offers_ibfk_4",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "claimed_by"
+          ],
+          "name": "ownership_offers_ibfk_5",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "claimed_by"
+          ],
+          "name": "claimed_by",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "initiated_by"
+          ],
+          "name": "initiated_by",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id"
+          ],
+          "name": "ix_ownership_offers_game_id",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "previous_owner_id"
+          ],
+          "name": "previous_owner_id",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "active_game_id"
+          ],
+          "name": "uq_ownership_active_game",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "active_game_id"
+          ],
+          "duplicates_index": "uq_ownership_active_game",
+          "name": "uq_ownership_active_game"
+        }
+      ]
+    },
+    "penalty_waivers": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "penalty_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "requested_by",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "reason",
+          "nullable": false,
+          "type": "VARCHAR(1000) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "requested_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "reviewed_by",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "reviewed_at",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "decision_reason",
+          "nullable": true,
+          "type": "VARCHAR(1000) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "penalty_id"
+          ],
+          "name": "penalty_waivers_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "game_penalty_ledger"
+        },
+        {
+          "constrained_columns": [
+            "requested_by"
+          ],
+          "name": "penalty_waivers_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "reviewed_by"
+          ],
+          "name": "penalty_waivers_ibfk_3",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "penalty_id"
+          ],
+          "name": "penalty_id",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "requested_by"
+          ],
+          "name": "requested_by",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "reviewed_by"
+          ],
+          "name": "reviewed_by",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "penalty_id"
+          ],
+          "duplicates_index": "penalty_id",
+          "name": "penalty_id"
+        }
+      ]
+    },
+    "restriction_events": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": "VARCHAR(32) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "detail",
+          "nullable": false,
+          "type": "VARCHAR(1000) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "restriction_events_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "user_id"
+          ],
+          "name": "ix_restriction_events_user_id",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": []
+    },
+    "restriction_states": {
+      "check_constraints": [
+        {
+          "name": "ck_restriction_points_nonnegative",
+          "sqltext": "(`points` >= 0)"
+        }
+      ],
+      "columns": [
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "points",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "restricted_until",
+          "nullable": true,
+          "type": "DATETIME"
+        },
+        {
+          "name": "cycle_started_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "reviewed",
+          "nullable": false,
+          "type": "TINYINT"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "restriction_states_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [],
+      "primary_key": {
+        "constrained_columns": [
+          "user_id"
+        ],
+        "name": null
+      },
+      "unique_constraints": []
+    },
+    "sports": {
+      "check_constraints": [
+        {
+          "name": "sport_category_enum",
+          "sqltext": "(`category` in (_utf8mb4'INDOOR',_utf8mb4'OUTDOOR'))"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "name",
+          "nullable": false,
+          "type": "VARCHAR(100) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "category",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "venue_description",
+          "nullable": false,
+          "type": "VARCHAR(500) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "is_active",
+          "nullable": false,
+          "type": "TINYINT"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "updated_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "column_names": [
+            "is_active",
+            "name"
+          ],
+          "name": "ix_sports_active_name",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "name"
+          ],
+          "name": "uq_sports_name",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "name"
+          ],
+          "duplicates_index": "uq_sports_name",
+          "name": "uq_sports_name"
+        }
+      ]
+    },
+    "university_settings": {
+      "check_constraints": [
+        {
+          "name": "ck_university_settings_name",
+          "sqltext": "(length(trim(`campus_name`)) > 0)"
+        },
+        {
+          "name": "ck_university_settings_singleton",
+          "sqltext": "(`id` = 1)"
+        },
+        {
+          "name": "ck_university_settings_version",
+          "sqltext": "(`version` >= 1)"
+        }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "version",
+          "nullable": false,
+          "type": "INTEGER"
+        },
+        {
+          "name": "campus_name",
+          "nullable": false,
+          "type": "VARCHAR(80) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "announcement",
+          "nullable": false,
+          "type": "VARCHAR(240) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "registration_enabled",
+          "nullable": false,
+          "type": "TINYINT"
+        },
+        {
+          "name": "lobby_creation_enabled",
+          "nullable": false,
+          "type": "TINYINT"
+        },
+        {
+          "name": "updated_by_user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "updated_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "updated_by_user_id"
+          ],
+          "name": "fk_university_settings_actor",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "updated_by_user_id"
+          ],
+          "name": "fk_university_settings_actor",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": []
+    },
+    "users": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "full_name",
+          "nullable": false,
+          "type": "VARCHAR(150) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "email",
+          "nullable": false,
+          "type": "VARCHAR(255) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "password_hash",
+          "nullable": false,
+          "type": "VARCHAR(255) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "role",
+          "nullable": false,
+          "type": "VARCHAR(32) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "is_email_verified",
+          "nullable": false,
+          "type": "TINYINT"
+        },
+        {
+          "name": "is_active",
+          "nullable": false,
+          "type": "TINYINT"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "updated_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "column_names": [
+            "role",
+            "is_active"
+          ],
+          "name": "ix_users_role_active",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "email"
+          ],
+          "name": "uq_users_email",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "email"
+          ],
+          "duplicates_index": "uq_users_email",
+          "name": "uq_users_email"
+        }
+      ]
+    },
+    "waitlist_entries": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "joined_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "offer_id",
+          "nullable": true,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "waitlist_entries_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        },
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "waitlist_entries_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        },
+        {
+          "constrained_columns": [
+            "offer_id"
+          ],
+          "name": "waitlist_entries_ibfk_3",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "waitlist_offers"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "user_id",
+            "status"
+          ],
+          "name": "ix_waitlist_user_status",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "offer_id"
+          ],
+          "name": "offer_id",
+          "unique": false
+        },
+        {
+          "column_names": [
+            "game_id",
+            "user_id"
+          ],
+          "name": "uq_waitlist_game_user",
+          "unique": true
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "game_id",
+            "user_id"
+          ],
+          "duplicates_index": "uq_waitlist_game_user",
+          "name": "uq_waitlist_game_user"
+        }
+      ]
+    },
+    "waitlist_notices": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "offer_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "user_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": "VARCHAR(24) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "type": "DATETIME"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "offer_id"
+          ],
+          "name": "waitlist_notices_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "waitlist_offers"
+        },
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "name": "waitlist_notices_ibfk_2",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "offer_id",
+            "user_id",
+            "kind"
+          ],
+          "name": "uq_waitlist_notice",
+          "unique": true
+        },
+        {
+          "column_names": [
+            "user_id"
+          ],
+          "name": "user_id",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "column_names": [
+            "offer_id",
+            "user_id",
+            "kind"
+          ],
+          "duplicates_index": "uq_waitlist_notice",
+          "name": "uq_waitlist_notice"
+        }
+      ]
+    },
+    "waitlist_offers": {
+      "check_constraints": [],
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "game_id",
+          "nullable": false,
+          "type": "VARCHAR(36) COLLATE utf8mb4_unicode_ci"
+        },
+        {
+          "name": "opened_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "expires_at",
+          "nullable": false,
+          "type": "DATETIME"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "VARCHAR(16) COLLATE utf8mb4_unicode_ci"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "game_id"
+          ],
+          "name": "waitlist_offers_ibfk_1",
+          "options": {
+            "ondelete": "RESTRICT"
+          },
+          "referred_columns": [
+            "id"
+          ],
+          "referred_schema": null,
+          "referred_table": "games"
+        }
+      ],
+      "indexes": [
+        {
+          "column_names": [
+            "game_id"
+          ],
+          "name": "ix_waitlist_offers_game_id",
+          "unique": false
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": []
+    }
+  },
+  "server_utc": "2026-12-15 08:56:32.592311",
+  "server_version": "8.0.46",
+  "source_heads": [
+    "f80801000001"
+  ],
+  "structural_comparison": {
+    "administrative_audit_events": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "attendance_checkins": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "auth_rate_limits": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "college_time_slots": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "email_verification_tokens": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "game_formats": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "game_lifecycle_events": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "game_participants": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "game_participation_events": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "game_penalty_ledger": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "game_slot_reservations": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "games": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "leave_recovery_attempts": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "no_show_decisions": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "no_show_reports": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "no_show_responses": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "no_show_statements": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "notification_deliveries": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "notifications": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "ownership_notices": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "ownership_offers": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "penalty_waivers": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "restriction_events": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "restriction_states": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "sports": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "university_settings": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "users": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "waitlist_entries": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "waitlist_notices": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    },
+    "waitlist_offers": {
+      "missing_columns": [],
+      "missing_named_check_constraints": [],
+      "primary_key_matches": true,
+      "unexpected_columns": []
+    }
+  },
+  "table_count": 31,
+  "unenforced_check_constraints": [],
+  "unexpected_tables": [],
+  "visible_database_object_counts": {
+    "routines": 0,
+    "scheduled_events": 0,
+    "triggers": 0,
+    "views": 0
+  }
+}

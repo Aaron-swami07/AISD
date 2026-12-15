@@ -316,6 +316,8 @@ def test_game_schema_has_expected_constraints_indexes_and_mysql_precision() -> N
         constraint.name for constraint in game_table.constraints
     }
     assert {index.name for index in game_table.indexes} == {
+        "ix_games_current_owner_id",
+        "ix_games_lifecycle_due",
         "ix_games_status_scheduled_start",
         "ix_games_creator_status",
     }

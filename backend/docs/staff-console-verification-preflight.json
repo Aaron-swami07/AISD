@@ -1,0 +1,27 @@
+{
+  "read_only_preflight": "passed",
+  "database": "unisport_ai",
+  "revision": "f80801000001",
+  "console_mode_valid": true,
+  "staff": [
+    {
+      "role": "ADMINISTRATOR",
+      "active": true,
+      "verified": false,
+      "existing_tokens": 0,
+      "email_rate_bucket_present": false
+    },
+    {
+      "role": "SPORTS_COORDINATOR",
+      "active": true,
+      "verified": false,
+      "existing_tokens": 0,
+      "email_rate_bucket_present": false
+    }
+  ],
+  "existing_rate_limit_rows": 3,
+  "expired_rate_limit_rows": 3,
+  "database_writes": 0,
+  "tokens_generated": 0,
+  "external_emails": 0
+}

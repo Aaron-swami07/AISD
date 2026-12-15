@@ -13,6 +13,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     event as sa_event,
+    inspect as sa_inspect,
 )
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 
@@ -44,6 +45,12 @@ class Game(Base):
         ),
         Index("ix_games_status_scheduled_start", "status", "scheduled_start_at"),
         Index("ix_games_creator_status", "creator_id", "status"),
+        Index("ix_games_lifecycle_due", "status", "readiness_checked_at", "scheduled_start_at"),
+        CheckConstraint(
+            "(readiness_checked_at IS NULL AND readiness_player_count IS NULL) OR "
+            "(readiness_checked_at IS NOT NULL AND readiness_player_count IS NOT NULL AND readiness_player_count >= 0)",
+            name="ck_games_readiness_pair",
+        ),
         CheckConstraint("extension_minutes IS NULL OR extension_minutes IN (0, 15, 30, 45)", name="ck_games_extension_minutes"),
         CheckConstraint(
             "(extension_minutes IS NULL AND booked_slot_count IS NULL) OR "
@@ -91,6 +98,8 @@ class Game(Base):
     booked_slot_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     extension_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     actual_end_at: Mapped[datetime | None] = mapped_column(UTCDateTime(fsp=6), nullable=True)
+    readiness_checked_at: Mapped[datetime | None] = mapped_column(UTCDateTime(fsp=6), nullable=True)
+    readiness_player_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     venue_description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     target_player_count: Mapped[int] = mapped_column(Integer, nullable=False)
     minimum_player_count: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -114,6 +123,11 @@ class Game(Base):
     )
 
     creator: Mapped["User"] = relationship(foreign_keys=[creator_id])
+    # NULL preserves legacy identity; effective owner is the original creator.
+    current_owner_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", name="fk_games_current_owner", ondelete="RESTRICT"), nullable=True, index=True
+    )
+    current_owner: Mapped["User | None"] = relationship(foreign_keys=[current_owner_id])
     game_format: Mapped["GameFormat"] = relationship()
     starting_slot: Mapped["CollegeTimeSlot | None"] = relationship(foreign_keys=[starting_slot_id])
     slot_reservations: Mapped[list["GameSlotReservation"]] = relationship(
@@ -285,6 +299,7 @@ class GameParticipationEvent(Base):
 
     __tablename__ = "game_participation_events"
     __table_args__ = (
+        UniqueConstraint("game_id", "participant_id", "id", name="uq_participation_event_scope"),
         UniqueConstraint("participant_id", "sequence_number", name="uq_game_participation_event_sequence"),
         CheckConstraint("sequence_number > 0", name="ck_game_participation_sequence_positive"),
         Index("ix_game_participation_events_game_time", "game_id", "occurred_at"),
@@ -328,6 +343,12 @@ class GameParticipationEvent(Base):
 @sa_event.listens_for(GameLifecycleEvent, "before_update")
 def _reject_lifecycle_event_update(_mapper, _connection, _event_record) -> None:
     raise ValueError("Game lifecycle events are immutable.")
+
+
+@sa_event.listens_for(Game, "before_update")
+def _preserve_original_creator(_mapper, _connection, game):
+    if sa_inspect(game).attrs.creator_id.history.has_changes():
+        raise ValueError("Original creator identity is immutable.")
 
 
 @sa_event.listens_for(GameLifecycleEvent, "before_delete")

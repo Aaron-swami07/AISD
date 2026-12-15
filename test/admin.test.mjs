@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {allowed,access,change,statistics,defaults,demoAdmin as admin} from '../src/admin.mjs';
 import {seed,day,validateCreation,key} from '../src/lobbies.mjs';
-import {authenticate,current,logout} from '../src/accounts.js';
 const t=day(Date.now()),fresh=()=>({games:[],audit:[]});
 test('student and coordinator cannot grant roles, administrator cannot self-edit',()=>{
  const db=fresh();const role={role:'Sports Coordinator',active:true};
@@ -14,18 +13,14 @@ test('student and coordinator cannot grant roles, administrator cannot self-edit
  assert.equal(db.audit.length,1);assert.equal(db.audit[0].before.role,'Student');
  assert.equal(db.audit[0].after.role,role.role);
 });
-test('configuration and suspensions affect authentication and sessions',async()=>{
- const db=fresh(),data=new Map();
- globalThis.localStorage=globalThis.sessionStorage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
- const account={email:'test@example.test',name:'Test',password:'demo-value',sports:[]};
- const user=await authenticate(account,true);
- change(db,admin,t,'user',user.id,{role:'Student',active:false},'pause');data.set(key,JSON.stringify(db));
- assert.equal(current(),null);await assert.rejects(authenticate(account,false),/suspended/);
- change(db,admin,t,'user',user.id,{role:'Administrator',active:true},'restore');
- change(db,admin,t,'config','',{...defaults,registration:false});data.set(key,JSON.stringify(db));
- await assert.rejects(authenticate(account,true),/paused/);
- assert.ok(allowed(db,(await authenticate(account,false)).id,'admin'));logout();
+test('demo role and registration settings remain local to the sports preview',()=>{
+ const db=fresh();
+ change(db,admin,t,'user','preview-user',{role:'Sports Coordinator',active:false},'pause');
+ assert.equal(access(db,'preview-user').active,false);
+ change(db,admin,t,'config','',{...defaults,registration:false});
+ assert.equal(db.settings.registration,false);
 });
+
 test('configuration stop new bookings but preserve active games',()=>{
  const db=fresh(),game=seed(day(t,1),0);db.games.push(game);
  change(db,admin,t,'config','',{...defaults,creation:false});

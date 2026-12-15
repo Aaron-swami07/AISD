@@ -1,0 +1,17 @@
+{
+  "preflight": "passed",
+  "revision": "f80801000001",
+  "verified_active_administrator": true,
+  "current_counts": {
+    "university_settings": 0,
+    "administrative_audit_events": 0
+  },
+  "proposed_settings": {
+    "campus_name": "KLE TECHNOLOGICAL UNIVERSITY",
+    "announcement": "",
+    "registration_enabled": false,
+    "lobby_creation_enabled": false
+  },
+  "database_writes": 0,
+  "activation": false
+}

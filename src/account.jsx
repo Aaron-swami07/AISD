@@ -1,10 +1,15 @@
-import {access,localDB} from './admin.mjs';
-import Campus,{openCounts} from './campus.jsx';
+import {homeFor} from './auth-api.mjs';
+import {Account,Verification,Frame} from './AuthPages.jsx';
+import AdminLive from './AdminLive.jsx';
+import StudentPages from './StudentPages.jsx';
+import {LobbyCreate,LobbyDetails} from './LobbyLive.jsx';
+import {NotificationsLive,CoordinatorLive} from './OperationsLive.jsx';
+import {AttendancePages} from './AttendanceLive.jsx';
 import React,{useState,useEffect,useLayoutEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createPortal} from 'react-dom';
 import {HashRouter,Routes,Route,Link,useNavigate,Navigate} from 'react-router-dom';
-import {authenticate,current,logout,updateProfile} from './accounts.js';
+import {current,logout} from './accounts.js';
 import './account.css';
 
 const api=window.unisport,photos=api.photos;
@@ -35,87 +40,35 @@ function Gallery(){
  <div className="flex gap-2">{[-1,1].map(d=><button className="glassArrow" key={d} onClick={()=>set((i+d+scenes.length)%scenes.length)} aria-label={d<0?'Previous photo':'Next photo'}><Icon type="arrow"/></button>)}</div>
  </div></div></aside>
 }
-function Field({label,id,value,change,error,pass,auto,placeholder,icon}){
- const [shown,toggle]=useState(false);
- return <div className="field"><label htmlFor={id}>{label}</label>
- <div className={'fieldBox flex items-center '+(error?'bad':'')}>
- <Icon type={icon}/><input id={id} type={pass&&!shown?'password':id==='email'?'email':'text'} required autoComplete={auto} value={value} onChange={e=>change(id,e.target.value)} placeholder={placeholder} aria-invalid={!!error} aria-describedby={error?id+'-error':undefined} maxLength={pass?256:120}/>
- {pass&&<button type="button" className="eye" onClick={()=>toggle(!shown)} aria-label={(shown?'Hide ':'Show ')+label.toLowerCase()}><Icon type={shown?'hidden':'eye'}/></button>}
- </div>{error&&<div className="error" id={id+'-error'}>{error}</div>}</div>
-}
-function Preferences({sports,set}){
- return <div className="flex flex-wrap gap-2 choices">{photos.map(({name})=>{
- const on=sports.includes(name);
- return <button key={name} type="button" aria-pressed={on} onClick={()=>set(on?sports.filter(s=>s!==name):[...sports,name])}><Icon type={on?'check':'plus'} size={16}/>{name}</button>
- })}</div>
-}
-function Account({mode,user,onUser}){
- const nav=useNavigate(),profile=mode==='profile',reg=mode==='register';
- const [details,set]=useState({name:user?.name||'',email:user?.email||'',password:'',confirm:'',sports:user?.sports||[]});
- const [step,next]=useState(profile),[errors,show]=useState({}),[busy,wait]=useState(false);
- const form=useRef(null),focusError=useRef(false);
- const change=(k,v)=>{set(s=>({...s,[k]:v}));show(e=>({...e,[k]:null,form:null}))};
- const field=(id,label,placeholder,icon,auto,pass=false)=><Field {...{id,label,placeholder,icon,auto,pass,change}} value={details[id]} error={errors[id]}/>;
- const title=profile?'Your profile':step?'Pick your sports':reg?'Create account':'Welcome back';
- useLayoutEffect(()=>{api.setPage(false);document.title=title+' · UniSport AI';window.scrollTo(0,0)},[title]);
- useEffect(()=>{if(focusError.current){focusError.current=false;form.current?.querySelector('[aria-invalid=true]')?.focus()}},[errors]);
- async function submit(e){
- e.preventDefault();if(busy)return;
- const {name,email,password,confirm,sports}=details,err={};
- if((reg||profile)&&!name.trim())err.name='Enter your full name.';
- if(!step){
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))err.email='Enter a valid email address.';
- if(!password)err.password='Enter your password.';
- else if(reg&&password.length<8)err.password='Use at least 8 characters.';
- if(reg&&confirm!==password)err.confirm='Passwords must match.';
- }
- focusError.current=Object.keys(err).length>0;show(err);if(focusError.current)return;
- if(reg&&!step){next(true);return}
- wait(true);
- try{
- const account=profile?updateProfile(user,{name:name.trim(),sports}):await authenticate(details,reg);
- onUser(account);const role=access(localDB(),account.id).role;nav(role==='Administrator'?'/admin':role==='Sports Coordinator'?'/coordinator':'/dashboard',{replace:true});
- }catch(ex){show({form:ex.name==='Error'?ex.message:'Browser storage is unavailable. Enable it to use demo accounts.'});if(reg)next(false)}
- finally{wait(false)}
- }
- return <div className="accountPage"><Gallery/>
- <section className="accountSide">
- <div className="topLine flex items-center justify-between"><Link className="dashboardLink" to="/dashboard">Dashboard</Link><Link to="/discover" className="browse inline-flex items-center gap-2">Browse sports <Icon type="diagonal" size={16}/></Link></div>
- <div className="formZone">
- <div key={title} className="accountIntro">
- {reg&&<div className="phase flex items-center gap-2"><span/><span className={step?'filled':''}/>{step?'02':'01'} / 02</div>}
- <h1>{title}<em>.</em></h1>
- <p>{profile?user.email:step?'Choose the sports you play. You can change these later.':reg?'Join your university’s sports community.':'Log in to find games and teammates on campus.'}</p></div>
- {!profile&&!step&&<div className="smallNotice">Local demo · Use a test email and password.</div>}
- <form noValidate onSubmit={submit} ref={form}>
- {(profile||reg&&!step)&&field('name','Full name','Your full name','person','name')}
- {!step&&<>
- {field('email','University email','you@university.edu','mail','username')}
- {field('password','Password',reg?'At least 8 characters':'Enter your password','lock',reg?'new-password':'current-password',true)}
- {reg&&field('confirm','Confirm password','Re-enter your password','lock','new-password',true)}
- </>}
- {step&&<>{profile&&<div className="prefLabel">Preferred sports</div>}<Preferences sports={details.sports} set={v=>change('sports',v)}/></>}
- {errors.form&&<div role="alert" className="error">{errors.form}</div>}
- <button disabled={busy} className="authSubmit flex items-center justify-center gap-3">{busy?'Please wait…':profile?'Save changes':step?'Create account':reg?'Continue':'Log in'}<Icon type="arrow"/></button>
- </form>
- <div className="switch">{profile?<button onClick={()=>{logout();onUser(null);nav('/login',{replace:true})}}>Log out</button>:step?<button onClick={()=>next(false)}>Back to account details</button>:reg?<>Already have an account? <Link to="/login">Log in</Link></>:<>New to UniSport AI? <Link to="/register">Create account</Link></>}</div>
- </div>
- <div className="notice flex items-center justify-center gap-2"><Icon type="lock" size={15}/>{profile?'Student profile saved in this browser.':'Local demo · Use a test email and password.'}</div>
- </section></div>
-}
 function Discover({user}){
- useLayoutEffect(()=>{document.title='UniSport AI · Discover campus games';api.setPage(true,openCounts());window.scrollTo(0,0)},[user]);
+ useLayoutEffect(()=>{document.title='UniSport AI · Discover campus games';api.setPage(true);window.scrollTo(0,0)},[user]);
  return createPortal(user?<Link to="/profile" className="avatar" aria-label="Your profile" title={user.name}>{user.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase()}</Link>:<Link to="/login" className="loginLink">Log in</Link>,document.getElementById('identity'))
 }
+
+const entry=new URL(window.location.href);
+let verificationSecret=new URLSearchParams(entry.hash.split('?')[1]||entry.search).get('token')||'';
+if(entry.pathname==='/verify-email'||entry.hash.startsWith('#/verify-email'))window.history.replaceState(null,'','/#/verify-email');
 function App(){
- const [user,onUser]=useState(current);
- useEffect(()=>{const sync=()=>{if(user&&!current())onUser(null)};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync)},[user]);
- return <HashRouter><Routes>
- {['dashboard','lobbies','games','create','lobby/:id','notifications','coordinator','admin'].map(page=><Route key={page} path={'/'+page} element={<Campus key={page} page={page.split('/')[0]} user={user} Brand={Brand}/>}/>)}
+ const [user,onUser]=useState(null),[loading,load]=useState(true),[error,fail]=useState('');
+ const [initialToken]=useState(()=>{const value=verificationSecret;verificationSecret='';return value;});
+ async function restore(){load(true);fail('');try{onUser(await current());}catch(e){if(![401,403].includes(e.status))fail(e.message);else onUser(null);}finally{load(false);}}
+ useEffect(()=>{restore();},[]);
+ useEffect(()=>{const expired=()=>onUser(null);window.addEventListener('unisport-auth-expired',expired);return()=>window.removeEventListener('unisport-auth-expired',expired);},[]);
+ useEffect(()=>{if(!user)return;const timer=setInterval(()=>{current().then(onUser).catch(e=>{if([401,403].includes(e.status))onUser(null);});},60000);return()=>clearInterval(timer);},[user?.id]);
+ return <HashRouter>{loading?<Frame Gallery={Gallery} title="Welcome" description="Checking your session…"><div role="status">Please wait…</div></Frame>:error?<Frame Gallery={Gallery} title="Let’s reconnect" description={error}><button className="authSubmit" onClick={restore}>Try again</button><div className="switch"><button onClick={()=>{logout();fail('');onUser(null);}}>Continue logged out</button></div></Frame>:<Routes>
+ {['dashboard','lobbies','games'].map(page=><Route key={page} path={'/'+page} element={<StudentPages key={page} page={page} user={user} Brand={Brand}/>}/>)}
+ <Route path="/create" element={<LobbyCreate user={user} Brand={Brand}/>}/>
+ <Route path="/lobby/:id" element={<LobbyDetails key="lobby" user={user} Brand={Brand}/>}/>
+ <Route path="/notifications" element={<NotificationsLive key={user?.id||'guest'} user={user} Brand={Brand}/>}/>
+ <Route path="/cases" element={<AttendancePages key={user?.id||'guest'} user={user} Brand={Brand}/>}/>
+ <Route path="/cases/:id" element={<AttendancePages key={user?.id||'guest'} user={user} Brand={Brand}/>}/>
+ <Route path="/coordinator" element={<CoordinatorLive user={user} Brand={Brand}/>}/>
+ <Route path="/admin" element={<AdminLive key={user?.id||'guest'} user={user} Brand={Brand}/>}/>
  <Route path="/discover" element={<Discover user={user}/>}/>
- <Route path="/profile" element={user?<Account key="profile" mode="profile" {...{user,onUser}}/>:<Navigate to="/login" replace/>}/>
- {['login','register'].map(mode=><Route key={mode} path={'/'+mode} element={user?<Navigate to="/discover" replace/>:<Account key={mode} mode={mode} onUser={onUser}/>}/>)}
- <Route path="*" element={<Navigate to={user?'/dashboard':'/login'} replace/>}/>
- </Routes></HashRouter>
+ <Route path="/verify-email" element={<Verification initialToken={initialToken} Gallery={Gallery}/>}/>
+ <Route path="/profile" element={user?<Account key="profile" mode="profile" {...{user,onUser}} Gallery={Gallery}/>:<Navigate to="/login" replace/>}/>
+ {['login','register'].map(mode=><Route key={mode} path={'/'+mode} element={user?<Navigate to={homeFor(user)} replace/>:<Account key={mode} mode={mode} onUser={onUser} Gallery={Gallery}/>}/>)}
+ <Route path="*" element={<Navigate to={user?homeFor(user):'/login'} replace/>}/>
+ </Routes>}</HashRouter>
 }
 createRoot(document.getElementById('account-root')).render(<App/>);

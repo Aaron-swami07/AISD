@@ -1,0 +1,39 @@
+{
+  "status": "VERIFIED_BY_INDEPENDENT_READ_ONLY_CHECK",
+  "staff": [
+    {
+      "role": "ADMINISTRATOR",
+      "active": true,
+      "verified": true,
+      "consumed_console_tokens": 1
+    },
+    {
+      "role": "SPORTS_COORDINATOR",
+      "active": true,
+      "verified": true,
+      "consumed_console_tokens": 1
+    }
+  ],
+  "tokens_created_and_consumed": 2,
+  "original_account_and_four_tokens_preserved": true,
+  "original_non_rate_records_preserved": true,
+  "approved_expired_rate_rows_removed": 3,
+  "staff_rate_buckets": 2,
+  "catalog_unchanged": true,
+  "revision": "f80801000001",
+  "tables": 31,
+  "schema_parity": true,
+  "runner_exit_code": 1,
+  "runner_stopped_stage": "FINAL_READBACK",
+  "runner_failure_cause": "NOT_CAPTURED",
+  "verification_retry_performed": false,
+  "readback_database_writes": 0,
+  "raw_tokens_saved": false,
+  "raw_tokens_exposed": false,
+  "settings_initialized": false,
+  "worker_started": false,
+  "external_emails": 0,
+  "activation": false,
+  "test_database_access": false,
+  "utc_verified": "2026-12-15T11:13:55.745056+00:00"
+}

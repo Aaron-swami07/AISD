@@ -19,6 +19,7 @@ venv/
 env/
 
 # Environment variables and secrets
+.local-ops/
 .env
 .env.*
 !.env.example

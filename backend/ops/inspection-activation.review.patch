@@ -1,0 +1,138 @@
+--- a/backend/app/main.py
++++ b/backend/app/main.py
+@@ -7,6 +7,8 @@
+ from app.api.health import router as health_router
+ from app.api.v1.router import api_router
+ from app.core.config import settings
++from app.db.session import engine
++from app.services.deployment_scope import inspection_lifespan
+ from app.core.logging import configure_logging
+ 
+ configure_logging(log_level=settings.LOG_LEVEL, debug=settings.DEBUG)
+@@ -19,6 +21,7 @@
+         title=settings.APP_NAME,
+         description="Intelligent University Sports Ecosystem",
+         version="1.0.0",
++        lifespan=inspection_lifespan(engine),
+     )
+ 
+     if settings.CORS_ORIGINS:
+--- a/backend/app/services/deployment_scope.py
++++ b/backend/app/services/deployment_scope.py
+@@ -17,7 +17,7 @@
+ KNOWN_CAPABILITIES=frozenset((POLICY,ADMIN_READ,SAFE_READ,AUTH_READ))
+ # Proposed values are not approved; both current defaults and integrations closed.
+ PROPOSED_INSPECTION_CAPABILITIES=KNOWN_CAPABILITIES
+-SOURCE_APPROVED_CAPABILITIES=frozenset()
++SOURCE_APPROVED_CAPABILITIES=PROPOSED_INSPECTION_CAPABILITIES
+ 
+ 
+ class DeploymentUnavailable(Exception):pass
+--- a/backend/app/db/session.py
++++ b/backend/app/db/session.py
+@@ -24,7 +24,9 @@
+ engine = create_engine(
+     DATABASE_URL,
+     pool_pre_ping=True,
+-    echo=settings.DEBUG,
++    echo=False,
++    hide_parameters=True,
++    connect_args={"init_command": "SET SESSION TRANSACTION READ ONLY"},
+ )
+ configure_mysql_utc_session(engine)
+ 
+--- a/backend/app/api/v1/router.py
++++ b/backend/app/api/v1/router.py
+@@ -1,4 +1,5 @@
+-from fastapi import APIRouter
++from fastapi import APIRouter, Depends
++from app.api.deployment import require_inspection_scope
+ from app.api.v1.admin import router as admin_router
+ from app.api.v1.student_commitments import router as student_commitments_router
+ 
+@@ -12,7 +13,7 @@
+ from app.api.v1.notifications import router as notifications_router
+ from app.api.v1.attendance import router as attendance_router
+ 
+-api_router = APIRouter()
++api_router = APIRouter(dependencies=[Depends(require_inspection_scope)])
+ api_router.include_router(student_commitments_router)
+ api_router.include_router(admin_router)
+ api_router.include_router(auth_router)
+--- /dev/null
++++ b/backend/app/api/deployment.py
+@@ -0,0 +1,14 @@
++"""Inspection rollout route admission before endpoint auth/session dependencies."""
++from fastapi import Request,HTTPException
++from app.core.config import settings
++from app.db.session import engine
++from app.services.deployment_scope import inspect_http_scope,normalized_route_template,DeploymentUnavailable
++
++
++def require_inspection_scope(request:Request):
++    route=request.scope.get('route')
++    try:
++        template=normalized_route_template(getattr(route,'path',''),request.scope.get('path',''),settings.API_V1_PREFIX)
++        inspect_http_scope(engine,method=request.method,route_template=template,api_prefix=settings.API_V1_PREFIX)
++    except DeploymentUnavailable as exc:
++        raise HTTPException(503,str(exc)) from exc
+--- a/backend/app/services/administration.py
++++ b/backend/app/services/administration.py
+@@ -29,7 +29,12 @@
+         self.db = db
+ 
+     def require_activation(self):
+-        raise AdminActivationPending('Administrator management awaits migration and MySQL acceptance approval.')
++        from app.services.deployment_scope import require_capability,ADMIN_READ,DeploymentUnavailable
++        try: require_capability(self.db.get_bind(),ADMIN_READ)
++        except DeploymentUnavailable as exc: raise AdminUnavailable('Administrator inspection is unavailable.') from exc
++
++    def require_management_activation(self):
++        raise AdminUnavailable('Administrator mutations remain disabled for inspection rollout.')
+ 
+     def now(self):
+         return from_db_utc(self.db.scalar(select(func.utc_timestamp(6)))) if self.db.get_bind().dialect.name == 'mysql' else utc_now()
+@@ -77,7 +82,7 @@
+                     next_cursor={'before_at': last.occurred_at, 'before_id': last.id} if last else None)
+ 
+     def execute(self, *, actor_id, command, target_id=None):
+-        self.require_activation()  # Must precede SQL or session changes.
++        self.require_management_activation()  # Must precede SQL or session changes.
+         action = 'USER_ACCESS_CHANGED' if target_id is not None else ('SETTINGS_INITIALIZED' if command.expected_version == 0 else 'SETTINGS_CHANGED')
+         fingerprint = hashlib.sha256(json.dumps(dict(action=action, target_id=str(target_id) if target_id else None,
+             payload=command.model_dump(mode='json')), sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+--- a/backend/app/services/university_policy.py
++++ b/backend/app/services/university_policy.py
+@@ -1,14 +1,14 @@
+ """Operational switches, staged behind the existing administrator activation gate.
+ 
+-Before activation, preserve existing behavior without querying unapplied tables.
+-After activation, missing settings/storage fail closed. This service never enables
++Inspection rollout requires engine-bound startup evidence.
++Missing evidence or settings/storage fail closed; no pre-rollout fallback. This service never enables
+ booking, restriction checks or administrator management, and never seeds defaults.
+ """
+ from sqlalchemy import select
+ from sqlalchemy.exc import SQLAlchemyError
+ 
+ from app.models.administration import UniversitySettings
+-from app.services.administration import AdministrationService, AdminActivationPending, AdminUnavailable
++from app.services.deployment_scope import require_capability,POLICY,DeploymentUnavailable
+ 
+ 
+ class UniversityPolicyUnavailable(Exception):
+@@ -27,12 +27,8 @@
+ 
+     def _require(self, field, paused_message):
+         try:
+-            AdministrationService(self.db).require_activation()
+-        except AdminActivationPending:
+-            # Explicit pre-rollout state only. Never treat a storage outage or a
+-            # general AdminUnavailable as permission to bypass active policy.
+-            return
+-        except AdminUnavailable as exc:
++            require_capability(self.db.get_bind(),POLICY)
++        except DeploymentUnavailable as exc:
+             raise UniversityPolicyUnavailable('University policy is currently unavailable.') from exc
+         try:
+             # Administrator updates take an exclusive singleton lock. Hold a

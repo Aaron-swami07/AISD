@@ -42,6 +42,7 @@
 .fieldBox input:last-child{margin-right:16px}.eye{flex:none;width:46px;height:46px;margin-right:3px;border-radius:50%}.eye:hover{color:black}
 .bad{border-color:#b63516}.error{color:#ac2b0e;font-size:14px;line-height:1.4}.field .error{margin-top:6px}
 .authSubmit{color:white;background:var(--ink);border-radius:50px;height:55px;margin-top:6px;font-size:17px}
+.accountPage a.authSubmit{color:white}
 .authSubmit svg{color:#ff6a3d}.authSubmit:hover{background:#30302e}.authSubmit:disabled{opacity:.6}
 .switch{text-align:center;margin-top:24px;font-size:15px}
 .switch a,.switch button{color:var(--ink);border-bottom:1.5px solid var(--accent);padding-bottom:2px;margin-left:3px}
@@ -93,3 +94,9 @@ main nav{left:50%}.actions .avatar{width:39px;height:39px}.actions .loginLink{pa
  .smallNotice+form{margin-top:17px}
 }
 
+
+.authStatus{margin:20px 0;padding:16px 20px;border:1px solid #e4e6e4;border-radius:18px;background:linear-gradient(130deg,#ffffffc9,#f3f5f4aa);backdrop-filter:blur(18px);color:#515954;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.authSecondary{padding:14px 20px;border:1px solid #ddd;border-radius:28px;background:#ffffffad;cursor:pointer;color:#252c27}.authSecondary:disabled{opacity:.5;cursor:wait}
+.profileDetails{margin:28px 0}.profileDetails dt{font:12px 'Space Mono',monospace;color:#777;margin-top:20px}.profileDetails dd{margin:6px 0 0;overflow-wrap:anywhere}.accountPage form[aria-busy=true]{opacity:.75}.textToggle{font:11px 'Space Mono',monospace!important;width:48px!important;flex-shrink:0}.accountIntro h1{white-space:normal}
+
+.accountPage .fieldBox input{padding-left:16px}

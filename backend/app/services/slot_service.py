@@ -2,7 +2,7 @@ from datetime import date, datetime, time, timedelta
 from uuid import NAMESPACE_URL, uuid5
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.dialects.mysql import insert as mysql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -242,7 +242,7 @@ class SlotService:
             )
         ).all()))
         creator_ids = set(self.db.scalars(
-            select(Game.creator_id).where(Game.id.in_(affected_game_ids))
+            select(func.coalesce(Game.current_owner_id, Game.creator_id)).where(Game.id.in_(affected_game_ids))
         ).all()) if affected_game_ids else set()
         locked_users = UserRepository(self.db).lock_many_by_id((*creator_ids, actor.id))
         current_actor = locked_users.get(actor.id)
@@ -261,7 +261,7 @@ class SlotService:
             raise SlotReservationRaceError("An affected game disappeared while cancellation locks were acquired.")
         if any(game.status is not GameStatus.CONFIRMED for game in games):
             raise SlotCancellationError
-        if any(game.creator_id not in locked_users for game in games):
+        if any((game.current_owner_id or game.creator_id) not in locked_users for game in games):
             raise SlotReservationRaceError("An affected game's owner changed while cancellation locks were acquired.")
 
         all_reservations = list(self.db.scalars(
@@ -319,6 +319,9 @@ class SlotService:
                 slot.cancelled_at = now
                 slot.cancellation_reason = reason
             slot.updated_at = now
+        from app.services.notifications import stage_game_events
+        for game in games:
+            stage_game_events(self.db,game,now,now)
         return [locked_by_id[item] for item in target_ids]
 
     def reserve_for_game(self, game: Game, *, starting_slot_id: str, extension_minutes: int, now: datetime) -> None:

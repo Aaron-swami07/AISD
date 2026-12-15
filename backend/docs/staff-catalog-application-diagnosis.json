@@ -1,0 +1,13 @@
+{
+  "status": "READ_ONLY_DIAGNOSIS",
+  "allocated_records_present": {
+    "users": 0,
+    "sports": 0,
+    "game_formats": 0
+  },
+  "original_records_unchanged": true,
+  "original_business_rows": 8,
+  "database_writes": 0,
+  "test_database_access": false,
+  "activation": false
+}

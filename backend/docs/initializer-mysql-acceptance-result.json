@@ -1,0 +1,12 @@
+{
+  "tests_run": 8,
+  "errors": [],
+  "failures": [],
+  "skips": 0,
+  "baseline_restored": true,
+  "application_database_access": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "emails": 0,
+  "activation": false
+}
