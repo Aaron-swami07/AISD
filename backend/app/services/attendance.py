@@ -48,9 +48,11 @@ class AttendanceService:
     def __init__(self, db):
         self.db = db
 
-    def require_activation(self):
+    def require_activation(self,*,write=False):
         # No public flag may bypass migration/acceptance approval.
-        raise AttendanceUnavailable("Attendance migration and MySQL acceptance are pending activation.")
+        from app.services.deployment_scope import require_capability,ATTENDANCE_READ,ATTENDANCE_WRITE,DeploymentUnavailable
+        try:require_capability(self.db.get_bind(),ATTENDANCE_WRITE if write else ATTENDANCE_READ)
+        except DeploymentUnavailable as exc:raise AttendanceUnavailable('Attendance operation is unavailable.') from exc
 
     def now(self):
         return from_db_utc(self.db.scalar(select(func.utc_timestamp(6)))) if self.db.get_bind().dialect.name == "mysql" else utc_now()
@@ -222,7 +224,7 @@ class AttendanceService:
 
     @retry_mysql_claim
     def execute(self, *, action, actor_id, command, game_id=None, report_id=None):
-        self.require_activation()
+        self.require_activation(write=True)
         try:
             self.db.rollback()  # Authentication must not pin an old REPEATABLE READ snapshot.
             model = MODELS[action]

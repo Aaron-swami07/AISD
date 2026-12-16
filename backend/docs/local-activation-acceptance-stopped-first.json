@@ -1,0 +1,51 @@
+{
+  "tests_run": 33,
+  "errors": [],
+  "failures": [
+    [
+      "ops.local_activation_cases.LocalActivationCases.test_06_resend_revokes_old_token_and_enforces_quota",
+      "AssertionError",
+      [
+        {
+          "file": "local_activation_cases.py",
+          "line": 97,
+          "function": "test_06_resend_revokes_old_token_and_enforces_quota"
+        }
+      ],
+      null
+    ],
+    [
+      "ops.local_activation_cases.LocalActivationCases.test_06_resend_revokes_old_token_and_enforces_quota",
+      "AssertionError",
+      [
+        {
+          "file": "local_activation_cases.py",
+          "line": 36,
+          "function": "cleanup"
+        },
+        {
+          "file": "inspection_mysql_cases.py",
+          "line": 55,
+          "function": "cleanup"
+        }
+      ],
+      null
+    ]
+  ],
+  "skips": 0,
+  "baseline_restored": false,
+  "waiver_database_diagnostics": [],
+  "prospective_source_sha256": "7ab298bb442c1f8200813b5ef595c47af45e0eb47e318e357cd7737cd8ed9287",
+  "exact_patch_sha256": "473d00182fe88179c5ebc3462c77cad81a3e8e5a404e86798c97d54695629aa4",
+  "normalized_patch_sha256": "4d2b3cbca1f26bfcd4fe4a5a54e327c62702a2ced0f0c2a39b38ec0597f1c34d",
+  "application_access": false,
+  "source_patch_applied": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "workers_started": true,
+  "external_emails": 0,
+  "application_activation": false,
+  "transport": "IN_PROCESS_HTTP_ACTUAL_PROSPECTIVE_APP",
+  "test_owned_cleanup_recovered": true,
+  "fixture_correction": "Initial registration token counts toward resend quota; use two-token limit for one resend."
+}

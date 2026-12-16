@@ -44,14 +44,12 @@ class EmailService:
                     "Console email delivery mode is only allowed in local development or test environments."
                 )
 
-            verification_url = cls.build_verification_url(verification_token)
-            logger.info(
-                "[DEV CONSOLE EMAIL] Verification email for %s | token=%s | url=%s | expires_in=%dm",
-                recipient_email,
-                verification_token,
-                verification_url,
-                expires_in_minutes,
-            )
+            try:
+                from ops.local_console import store_verification
+                store_verification(recipient_email=recipient_email,verification_token=verification_token,
+                    expires_in_minutes=expires_in_minutes)
+            except Exception:
+                raise EmailDeliveryError("Protected local verification delivery failed.") from None
             return
 
         if mode != "smtp":

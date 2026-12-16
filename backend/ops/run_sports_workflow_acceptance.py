@@ -24,17 +24,19 @@ class SafeResult(unittest.TestResult):
         # Only allowlisted source locations; no exception text, locals or source lines.
         return [{'file':Path(frame.filename).name,'line':frame.lineno,'function':frame.name}
             for frame in traceback.extract_tb(err[2]) if Path(frame.filename).name in
-            {'sports_workflow_cases.py','sports_regression_cases.py','sports_mysql_cases.py','inspection_mysql_cases.py','deployment_scope.py','prospective_sports.py','worker_readiness.py'}]
+            {'local_activation_cases.py','auth_service.py','local_console.py','sports_workflow_cases.py','sports_regression_cases.py','sports_mysql_cases.py','inspection_mysql_cases.py','deployment_scope.py','prospective_sports.py','worker_readiness.py'}]
     def addError(self,test,err):self.errors.append((test.id(),type(err[1]).__name__,self.location(err)));self.stop()
     def addFailure(self,test,err):self.failures.append((test.id(),type(err[1]).__name__,self.location(err),getattr(test,'safe_http_failure',None)));self.stop()
 
 
-def main(*,suite_factory=None,report_name='sports-workflow-result.json',expected_count=9,approval_prefix='SPORTS_WORKFLOW'):
+def main(*,suite_factory=None,report_name='sports-workflow-result.json',expected_count=9,approval_prefix='SPORTS_WORKFLOW',source_provider=None,overlay_provider=None):
     parser=argparse.ArgumentParser(description=__doc__)
     mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--collect-only',action='store_true');mode.add_argument('--preflight-only',action='store_true');mode.add_argument('--run',action='store_true')
     args=parser.parse_args()
     from ops.prospective_sports import verified_sources,load_overlay
+    if source_provider is not None:verified_sources=source_provider
+    if overlay_provider is not None:load_overlay=overlay_provider
     sources=verified_sources()
     from ops import sports_workflow_cases as cases
     from ops import inspection_mysql_cases as fixtures
@@ -93,6 +95,7 @@ def main(*,suite_factory=None,report_name='sports-workflow-result.json',expected
             from app.services.restrictions import waiver_diagnostics
             restored=snapshot()==baseline
             report=dict(tests_run=result.testsRun,errors=result.errors,failures=result.failures,skips=len(result.skipped),baseline_restored=restored,waiver_database_diagnostics=waiver_diagnostics(),
+                prospective_source_sha256=hashlib.sha256(json.dumps(sources,sort_keys=True).encode()).hexdigest(),
                 exact_patch_sha256=hashlib.sha256((ROOT/'ops/sports-activation.review.patch').read_bytes()).hexdigest(),
                 normalized_patch_sha256=hashlib.sha256((ROOT/'ops/sports-activation.review.patch').read_text(encoding='utf-8').encode()).hexdigest(),
                 application_access=False,source_patch_applied=False,migrations=0,schema_changes=0,workers_started=True,external_emails=0,

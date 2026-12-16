@@ -1,0 +1,184 @@
+/* Sunday 13 December reference: photo-led layouts and warm white glass.
+   Applied to the connected components only; API behavior stays in their clients. */
+.liquidCampus{--line:#e6e6e2;--muted:#686963;--soft:#f6f6f3;--round:26px}
+.liquidCampus .campusBar{display:flex;gap:24px;height:94px;padding-block:0;min-height:0;left:auto;right:auto;top:auto;z-index:auto}
+.liquidCampus .campusBar .brand{flex-shrink:0}
+.liquidCampus .campusBar .tabs{position:static;transform:none;margin-inline:auto;flex-wrap:nowrap;width:auto;order:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.liquidCampus .campusBar .tabs::-webkit-scrollbar{display:none}
+.liquidCampus .accountTools{flex-shrink:0}
+.liquidCampus .campusBar .tabs a{padding:10px 17px;font-size:14px}
+.liquidCampus .campusContent{padding-bottom:18px}
+.liquidCampus .pageHead{margin-top:32px;align-items:center}
+.liquidCampus .pageHead h1{font-size:clamp(37px,4vw,64px);font-weight:500;line-height:1.07;letter-spacing:-.065em;overflow-wrap:normal}
+.liquidCampus .pageHead .subhead{margin:10px 0 0}
+.liquidCampus .pageHead>.liveControls{flex-shrink:0;gap:10px}
+.liquidCampus .liveControls{gap:10px}
+.liquidCampus .authStatus{background:linear-gradient(130deg,#fff,#fafaf8);border:1px solid var(--line);color:var(--muted);font-size:13px;padding:13px 17px;border-radius:15px;margin:18px 0}
+.liquidCampus .bookingNote{display:flex;gap:10px;align-items:center;background:none;border:0;padding:0;margin:0 0 24px;font-size:12px}
+.liquidCampus .bookingNote svg{color:#97988e;flex-shrink:0}
+.liquidCampus .schedule,.liquidCampus .opBox,.liquidCampus .glassPanel,.liquidCampus .personalPanel{background:linear-gradient(140deg,#fff 44%,#fafaf8);border:1px solid #e4e5e0;box-shadow:inset 0 1px 3px #fffa,0 8px 28px #24200e05;backdrop-filter:none}
+.liquidCampus .solid,.liquidCampus .outline{display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;min-height:46px;font-size:14px;padding-inline:20px;line-height:1.35}
+.liquidCampus .solid{background:#191a18;color:#fff}.liquidCampus .solid svg{color:var(--accent)}
+.liquidCampus .outline{border:1px solid #deded9;background:#fff}
+.liquidCampus .solid:focus-visible,.liquidCampus .outline:focus-visible,.liquidCampus a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.liquidCampus button:disabled{cursor:not-allowed;opacity:.45}
+.liquidCampus .overview{gap:24px}.liquidCampus .feature{min-height:400px}
+.liquidCampus .featureTitle{font-size:clamp(48px,5.3vw,80px)}
+.liquidCampus .featureMeta{margin-bottom:0;gap:18px}
+.liquidCampus .featureMeta span{gap:7px}
+.liquidCampus .feature .viewGame{margin-top:26px}
+.liquidCampus .schedule .week{gap:6px}
+.liquidCampus .dayList{min-height:96px;max-height:152px}
+.liquidCampus .scheduleRow{min-height:60px}
+.liquidCampus .scheduleRow>span{flex:1}
+.liquidCampus .scheduleRow .sportPhoto{height:100%;width:100%}
+.liquidCampus .scheduleRow>div{flex:none}
+.liquidCampus .schedule .totals{font-size:12px}
+.liquidCampus .dayList .emptyDay{justify-content:flex-start;align-items:center;font-size:14px}
+.liquidCampus .dayList .emptyDay a{font-size:13px}
+.liquidCampus .gameCard{border-radius:23px}
+.liquidCampus .gameInfo{padding:19px 21px 14px}
+.liquidCampus .gameArt{height:clamp(155px,13vw,205px)}
+.liquidCampus .filterBar{padding:0;background:none;border:0;margin-bottom:22px}
+.liquidCampus .filterBar .searchBox{gap:10px;min-width:220px}
+.liquidCampus .filterBar .choice{min-width:0}
+.liquidCampus .filterBar :is(select,input){max-width:100%}
+.liquidCampus .filterBar input[type=date]{font-size:14px}
+.liquidCampus .sectionHead{gap:16px}
+.liquidCampus .viewSwitch{gap:3px}
+.liquidCampus .viewSwitch button{width:37px;height:37px;border-radius:50%;display:grid;place-items:center}
+.liquidCampus .sectionHead .liveControls{gap:15px}
+.liquidCampus .sectionHead select{font-size:13px;max-width:175px}
+.liquidCampus .personalPanels{margin-block:26px}
+.liquidCampus .personalPanel{border-radius:26px}
+.liquidCampus .personalRow{background:#fff;border-color:#e9e9e4;border-radius:17px}
+.liquidCampus .lobbyPage{margin-top:5px}
+.liquidCampus .lobbyPage>.pageHead{margin-top:12px}
+.liquidCampus .lobbyPage .pageHead h1{font-size:clamp(37px,4vw,58px)}
+.liquidCampus .lobbyPage .detailHeading{margin:0}
+.liquidCampus .lobbyPage .crumbs{margin-bottom:20px}
+.liquidCampus .lobbyPage p.error,.liquidCampus [role=alert]{color:#ac2b0e}
+.liquidCampus .buildGrid,.liquidCampus .detailGrid{gap:26px}
+.liquidCampus .formBlock h2{font-size:27px}
+.liquidCampus .setupForm{margin:0;display:block}
+.liquidCampus .setupForm .fieldSet{gap:20px 16px;margin:24px 0}
+.liquidCampus .setupForm .fieldSet label{font-size:14px;gap:7px}
+.liquidCampus .setupForm :is(select,input){height:50px;padding:0 14px;border-radius:15px;background:#fff;font-size:14px}
+.liquidCampus .setupForm select{cursor:pointer}
+.liquidCampus .setupForm .slotField{margin-top:18px;gap:9px}
+.liquidCampus .setupForm #slotBookingHelp{font-size:12px;margin:12px 0;color:var(--muted)}
+.liquidCampus .sidePanel .lobbyPhoto{min-height:245px}
+.liquidCampus .sidePanel .panelPad{padding:25px}
+.liquidCampus .sidePanel .capacity{margin-block:22px}
+.liquidCampus .sidePanel .draftSummary{margin:0;display:grid;gap:13px;font-size:14px;color:#60615a}
+.liquidCampus .sidePanel .draftSummary span{display:flex;gap:9px;align-items:center}
+.liquidCampus .sidePanel .solid{width:100%;margin-top:18px}
+.liquidCampus .sidePanel .limit{font-size:11px;line-height:1.6;white-space:normal}
+.liquidCampus .sidePanel .subhead{font-size:13px;margin-top:17px}
+.liquidCampus .formBlock .error,.liquidCampus .sidePanel .error{color:#ac2b0e}
+.liquidCampus .detailMain .lobbyPhoto{min-height:350px}
+.liquidCampus .detailSummary{margin-top:22px;padding:24px;border-radius:24px}
+.liquidCampus .detailSummary .profileDetails{margin:20px 0 24px}
+.liquidCampus .detailSummary .profileDetails dt{margin-top:8px}
+.liquidCampus .detailSummary .profileDetails dd{margin:0 0 12px;grid-column:auto;font-size:14px}
+.liquidCampus .detailSummary .profileDetails{display:block}
+.liquidCampus .detailSummary .profileDetails dt{font-size:11px}
+.liquidCampus .detailSummary .profileDetails dd{font-size:15px;margin:5px 0 16px}
+.liquidCampus .detailsSide{gap:20px}
+.liquidCampus .detailsSide>.schedule{padding:24px;gap:14px}
+.liquidCampus .detailsSide .ownershipPanel{margin-top:0}
+.liquidCampus .detailsSide h2{font-size:25px}
+.liquidCampus .detailsSide .subhead{font-size:13px}
+.liquidCampus .detailsSide .liveControls{flex-direction:column;align-items:stretch}
+.liquidCampus .opLayout{gap:22px;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr)}
+.liquidCampus .opHero{min-height:285px;border:0;border-radius:26px}
+.liquidCampus .opHero>.sportFallback{z-index:-2}
+.liquidCampus .opHero h2{font-size:clamp(34px,3.7vw,53px);max-width:600px;line-height:1.06;letter-spacing:-.06em;white-space:pre-line;color:#fff;margin:26px 0 13px}
+.liquidCampus .opHero p{color:#ffffffdb;max-width:460px;margin:0;line-height:1.55}
+.liquidCampus .opHero .frost{font-size:12px}
+.liquidCampus .opStats{gap:14px}
+.liquidCampus .opStats>.opBox{padding:22px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:15px;font-size:13px;text-align:left;color:var(--muted)}
+.liquidCampus .opStats b{font-size:38px;line-height:1.05;font-weight:500;letter-spacing:-.055em;color:#191a17;overflow-wrap:anywhere}
+.liquidCampus .opStats .statLabel{display:flex;gap:8px;align-items:center;color:#5d5e57;font-size:13px}
+.liquidCampus .opStats .statLabel svg{position:static;right:auto;top:auto;color:var(--accent)}
+.liquidCampus .opStats small{font-size:11px;color:var(--muted);line-height:1.45}
+.liquidCampus .opStats button.opBox:hover{border-color:#ff8760;background:#fffdfb}
+.liquidCampus .opTabs{gap:7px;margin-top:24px;margin-bottom:24px}
+.liquidCampus .opTabs button{padding:10px 17px;border-radius:40px;font-size:14px;background:#f5f5f2}
+.liquidCampus .opTabs button[aria-pressed=true]{background:#191a17;color:#fff}
+.liquidCampus .inboxList .opRow{align-items:flex-start;gap:18px;padding:24px}
+.liquidCampus .inboxList .opIcon{margin-top:2px;color:#8f9386}
+.liquidCampus .inboxList .fresh .opIcon{background:#ffede5;color:#cd4516}
+.liquidCampus .inboxList h2{font-size:20px}
+.liquidCampus .inboxList .notificationBody{max-width:880px}
+.liquidCampus .notificationCopy .liveControls .outline{font-size:12px;min-height:36px;padding-inline:15px}
+.liquidCampus .adminFilters{padding:20px;background:linear-gradient(140deg,#fff,#fafaf8);border:1px solid var(--line);border-radius:22px;gap:14px}
+.liquidCampus .adminFilters label{font-size:12px;display:grid;gap:7px}
+.liquidCampus .adminFilters :is(input,select){height:45px;padding:0 13px;border:1px solid #deded9;border-radius:13px;background:#fff;color:#191a17;font:14px 'Space Grotesk',sans-serif;width:100%}
+.liquidCampus .adminMetrics>div{background:#f7f7f3;border-color:#e9e9e1}
+.liquidCampus .adminMetrics strong{font-size:45px}
+.liquidCampus .adminAudit{padding-block:24px}
+.liquidCampus .adminAudit h3{text-transform:capitalize}
+.liquidCampus .adminSnapshot>div{padding-block:15px}
+.liquidCampus .opRow.adUser h3{margin:0 0 6px;font-weight:500;font-size:18px}
+.liquidCampus .opRow.adUser .opIcon{color:#8c4a2f;background:#fff0e6}
+.liquidCampus .campusModal{border:1px solid #e4e5df;border-radius:26px;box-shadow:0 22px 100px #181b1830;background:#fff;max-width:min(580px,92vw)}
+.liquidCampus .campusModal .liveForm{gap:16px}
+.liquidCampus .campusModal :is(input,select,textarea){background:#fff;border-radius:14px;font-size:14px}
+.liquidCampus .campusFoot{gap:16px;flex-wrap:wrap;margin-top:35px;font-size:13px}
+.liquidCampus .attendancePanel{border-radius:24px}
+.liquidCampus .attendancePanel .liveControls{gap:10px}
+.accountPage .fieldBox{min-height:54px}.accountPage .textToggle{color:#77776f}
+.accountPage .authStatus{font-size:13px;border-radius:15px;background:linear-gradient(130deg,#fff,#fafaf8)}
+@media(min-width:1500px){.liquidCampus .campusBar .tabs a{padding-inline:20px}}
+@media(max-width:1100px){
+ .liquidCampus .campusBar{gap:15px}.liquidCampus .campusBar .tabs a{padding:10px 12px;font-size:13px}
+ .liquidCampus .campusBar .brand{font-size:21px}.liquidCampus .overview{grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:18px}
+ .liquidCampus .opLayout{grid-template-columns:minmax(0,1.4fr) minmax(265px,1fr)}.liquidCampus .opStats>.opBox{padding:18px}
+ .liquidCampus .feature{min-height:360px}.liquidCampus .featureTitle{font-size:56px}
+}
+@media(max-width:850px){
+ .liquidCampus .campusBar{height:auto;min-height:128px;flex-wrap:wrap;padding-block:18px;justify-content:space-between;gap:14px}
+ .liquidCampus .campusBar .tabs{order:3;width:100%;margin:0;justify-content:center;flex:none;gap:0}
+ .liquidCampus .campusBar .tabs a{flex:1;text-align:center;padding-inline:8px;font-size:13px}
+ .liquidCampus .overview{grid-template-columns:minmax(0,1fr) minmax(245px,.8fr);gap:16px}
+ .liquidCampus .buildGrid,.liquidCampus .detailGrid{grid-template-columns:1fr;gap:22px}
+ .liquidCampus .sidePanel{max-width:none}.liquidCampus .sidePanel .lobbyPhoto{min-height:250px}
+ .liquidCampus .opLayout{grid-template-columns:1fr}.liquidCampus .opStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .liquidCampus .opStats>.opBox{min-height:135px}.liquidCampus .opHero{min-height:275px}
+ .liquidCampus .detailsSide .liveControls{flex-direction:row}
+}
+@media(max-width:600px){
+ .liquidCampus{--pad:19px}.liquidCampus .campusBar{gap:14px;padding-block:16px}
+ .liquidCampus .campusBar .tabs a{font-size:12px;padding:10px 7px}.liquidCampus .tabs a[aria-current]:before{width:5px;height:5px;margin-right:5px}
+ .liquidCampus .campusBar .brand{font-size:22px}.liquidCampus .accountTools{gap:8px}
+ .liquidCampus .pageHead{margin:24px 0;gap:14px;flex-wrap:wrap;align-items:flex-start}
+ .liquidCampus .pageHead h1{font-size:39px}.liquidCampus .pageHead .subhead{font-size:13px;line-height:1.6}
+ .liquidCampus .pageHead>.liveControls{width:100%;justify-content:flex-start}
+ .liquidCampus .pageHead .solid{font-size:13px;min-height:43px}
+ .liquidCampus .overview{grid-template-columns:1fr}.liquidCampus .feature{min-height:315px;padding:24px;border-radius:24px}
+ .liquidCampus .featureTitle{font-size:49px}.liquidCampus .featureMeta{gap:12px;flex-direction:row;font-size:12px}
+ .liquidCampus .feature .viewGame{min-height:42px;font-size:13px;margin-top:22px}
+ .liquidCampus .schedule{padding:22px}.liquidCampus .personalPanels{margin-block:20px}
+ .liquidCampus .gameGrid{grid-template-columns:1fr;gap:18px}.liquidCampus .gameArt{height:190px}
+ .liquidCampus .sectionHead{flex-wrap:wrap;margin-top:28px}.liquidCampus .sectionHead h2{font-size:27px}
+ .liquidCampus .sectionHead .liveControls{width:100%;justify-content:space-between;gap:10px}
+ .liquidCampus .sectionHead select{max-width:145px;padding:10px;font-size:12px}
+ .liquidCampus .filterBar{display:flex;gap:10px}.liquidCampus .filterBar .searchBox{min-width:0;flex-basis:100%}
+ .liquidCampus .filterBar .choice{flex:1 1 42%}.liquidCampus .filterBar select{width:100%;font-size:13px}
+ .liquidCampus .filterBar .choice input{width:100%;max-width:100%;font-size:12px}
+ .liquidCampus .livePagination{gap:12px}.liquidCampus .livePagination .subhead{font-size:12px;line-height:1.6}
+ .liquidCampus .formBlock{padding:22px}.liquidCampus .setupForm .fieldSet{grid-template-columns:1fr;gap:17px}
+ .liquidCampus .sidePanel .panelPad{padding:23px}.liquidCampus .lobbyPage>.pageHead h1{font-size:37px}
+ .liquidCampus .detailMain .lobbyPhoto{min-height:290px}.liquidCampus .lobbyPhoto .sportTitle{font-size:49px}
+ .liquidCampus .detailSummary{padding:22px}.liquidCampus .detailSummary .liveControls{align-items:stretch;flex-direction:column}
+ .liquidCampus .opStats>.opBox{padding:17px;min-height:135px}.liquidCampus .opStats b{font-size:31px}
+ .liquidCampus .opStats .statLabel{font-size:12px}.liquidCampus .opHero{min-height:275px;padding:24px}
+ .liquidCampus .opHero h2{font-size:38px}.liquidCampus .opHero p{font-size:13px}
+ .liquidCampus .opTabs{gap:6px}.liquidCampus .opTabs button{padding:9px 13px;font-size:12px}
+ .liquidCampus .inboxList .opRow{padding:20px;gap:12px}.liquidCampus .inboxList h2{font-size:18px}
+ .liquidCampus .inboxList .opIcon{width:35px;height:35px}.liquidCampus .opRow .notificationBody{font-size:13px}
+ .liquidCampus .adminFilters{padding:17px}.liquidCampus .adminMetrics strong{font-size:35px}
+ .liquidCampus .campusFoot{align-items:flex-start;gap:14px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.liquidCampus *{scroll-behavior:auto!important}.liquidCampus .sportPhoto{animation:none!important;transition:none!important}}

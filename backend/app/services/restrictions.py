@@ -14,13 +14,51 @@ class StudentRestricted(Exception): pass
 class WaiverConflict(Exception): pass
 
 
+
+from collections import deque
+import logging
+import re
+from sqlalchemy.exc import DBAPIError, IntegrityError
+
+_waiver_diagnostics = deque(maxlen=32)
+
+
+def waiver_diagnostics():
+    return list(_waiver_diagnostics)
+
+
+def record_waiver_database_error(operation, exc):
+    # Never format exceptions, SQL, parameters, driver messages or user values.
+    args = getattr(exc.orig, 'args', ())
+    code = args[0] if args and type(args[0]) is int and 1000 <= args[0] <= 9999 else None
+    row = dict(operation=operation if operation in ('request', 'review') else 'unknown',
+               exception_type='IntegrityError' if isinstance(exc, IntegrityError) else 'DBAPIError', mysql_code=code)
+    _waiver_diagnostics.append(row)
+    logging.getLogger(__name__).warning('waiver_database_error operation=%s type=%s mysql_code=%s',
+        row['operation'], row['exception_type'], code)
+
+
+def duplicate_waiver_constraint(exc):
+    args = getattr(exc.orig, 'args', ())
+    if not isinstance(exc, IntegrityError) or len(args) < 2 or type(args[0]) is not int or args[0] != 1062:
+        return False
+    # MySQL's existing unnamed UNIQUE(penalty_id) is named penalty_id.
+    # Inspect the key suffix only in memory; never log the driver message.
+    if not isinstance(args[1], str):
+        return False
+    match = re.search(r"for key ['`]([^'`]+)['`]\s*$", args[1], re.I)
+    return bool(match and match[1] in ('penalty_id', 'penalty_waivers.penalty_id'))
+
+
 class RestrictionService:
     def __init__(self,db): self.db=db
 
     def require_activation(self):
         # Remove only after approved MySQL migration/concurrency acceptance.
         # No environment flag or public endpoint bypasses this deployment gate.
-        raise RestrictionUnavailable("MySQL restriction integration acceptance is pending.")
+        from app.services.deployment_scope import require_capability,SPORTS_WRITE,DeploymentUnavailable
+        try:require_capability(self.db.get_bind(),SPORTS_WRITE)
+        except DeploymentUnavailable as exc:raise RestrictionUnavailable('Sports mutations are unavailable.') from exc
 
     def now(self):
         return from_db_utc(self.db.scalar(select(func.utc_timestamp(6)))) if self.db.get_bind().dialect.name=="mysql" else utc_now()
@@ -59,14 +97,16 @@ class RestrictionService:
         self.db.flush()
 
     def request_waiver(self,*,actor_id,penalty_id,reason):
+        self.require_activation()
         try:
+            self.db.rollback()  # Discard authentication snapshot before command locks.
             actor=UserRepository(self.db).get_by_id(actor_id,for_update=True,populate_existing=True)
             if not actor or actor.role is not UserRole.STUDENT or not actor.is_active or not actor.is_email_verified: raise WaiverConflict("Active verified student required.")
             reason=reason.strip()
             if not reason or len(reason)>1000: raise WaiverConflict("A reason is required (maximum 1000 characters).")
             penalty=self.db.get(GamePenaltyLedgerEntry,str(penalty_id))
             if not penalty or penalty.user_id!=actor_id or penalty.points_delta<=0: raise WaiverConflict("Penalty unavailable.")
-            previous=self.db.scalar(select(PenaltyWaiver).where(PenaltyWaiver.penalty_id==penalty.id))
+            previous=self.db.scalar(select(PenaltyWaiver).where(PenaltyWaiver.penalty_id==penalty.id).with_for_update().execution_options(populate_existing=True))
             if previous: raise WaiverConflict("A waiver was already requested for this penalty.")
             waiver=PenaltyWaiver(penalty_id=penalty.id,requested_by=actor_id,reason=reason,status="PENDING",requested_at=self.now())
             self.db.add(waiver);self.db.flush()
@@ -74,11 +114,19 @@ class RestrictionService:
             from app.services.notifications import stage_restriction_events
             stage_restriction_events(self.db,actor_id,waiver.requested_at)
             result=self.public(waiver);self.db.commit();return result
+        except DBAPIError as exc:
+            self.db.rollback()
+            record_waiver_database_error('request', exc)
+            if duplicate_waiver_constraint(exc):
+                raise WaiverConflict("A waiver was already requested for this penalty.") from None
+            raise
         except Exception:
             self.db.rollback();raise
 
     def review_waiver(self,*,actor_id,waiver_id,approve,reason):
+        self.require_activation()
         try:
+            self.db.rollback()  # Discard authentication snapshot before discovering lock targets.
             target=self.db.scalar(select(PenaltyWaiver.requested_by).where(PenaltyWaiver.id==str(waiver_id)))
             if target is None: raise WaiverConflict("Waiver unavailable.")
             users=UserRepository(self.db).lock_many_by_id((actor_id,target));actor=users.get(actor_id)
@@ -86,6 +134,7 @@ class RestrictionService:
             reason=reason.strip()
             if not reason or len(reason)>1000: raise WaiverConflict("Decision reason required (maximum 1000 characters).")
             waiver=self.db.scalar(select(PenaltyWaiver).where(PenaltyWaiver.id==str(waiver_id)).with_for_update().execution_options(populate_existing=True))
+            if waiver is None or waiver.requested_by!=target: raise WaiverConflict("Waiver unavailable.")
             if waiver.status!="PENDING": raise WaiverConflict("Waiver already decided.")
             penalty=self.db.get(GamePenaltyLedgerEntry,waiver.penalty_id)
             now=self.now()
@@ -104,6 +153,10 @@ class RestrictionService:
             from app.services.notifications import stage_restriction_events
             stage_restriction_events(self.db,target,now)
             self.db.flush();result=self.public(waiver);self.db.commit();return result
+        except DBAPIError as exc:
+            self.db.rollback()
+            record_waiver_database_error('review', exc)
+            raise
         except Exception:
             self.db.rollback();raise
 

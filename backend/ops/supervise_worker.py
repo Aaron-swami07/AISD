@@ -100,13 +100,38 @@ def run(since, *, test_database=False):
         stop_requested = True
     for name in (signal.SIGINT, signal.SIGTERM): signal.signal(name, request_stop)
     heartbeat_seen = None; offset = 0; tail = b''
+    from sqlalchemy.engine import URL
+    from app.services.worker_readiness import receipt_path,endpoint_key
+    if test_database:
+        config={k:os.environ['TEST_DB_'+k] for k in ('HOST','PORT','NAME','USER')}
+    else:
+        from app.core.config import settings
+        config=dict(HOST=settings.DB_HOST,PORT=settings.DB_PORT,NAME=settings.DB_NAME,USER=settings.DB_USER)
+    target=URL.create('mysql+pymysql',host=config['HOST'],port=int(config['PORT']),database=config['NAME'],username=config['USER'])
+    readiness=receipt_path(target);readiness.parent.mkdir(exist_ok=True)
+    target_lock=readiness.with_suffix('.lock').open('a+b')
+    target_lock.seek(0);target_lock.write(b'0');target_lock.flush();target_lock.seek(0)
+    msvcrt.locking(target_lock.fileno(),msvcrt.LK_NBLCK,1)
+    last_success_at=None
+    def replace_status(pending,target):
+        # Windows readers can briefly hold a file without delete-sharing.
+        # Retry only transient access denial; permanent publication failure
+        # still stops supervision and the API's age/PID checks fail closed.
+        for attempt in range(12):
+            try:pending.replace(target);return
+            except PermissionError:
+                if attempt==11:raise
+                time.sleep(.025)
     def publish(state):
         value = dict(state=state, supervisor_pid=os.getpid(), worker_pid=child.pid if child else None,
             restarts=restarts, forced_shutdown=forced, transport='disabled',
             heartbeat_age_seconds=None if heartbeat_seen is None else round(time.monotonic()-heartbeat_seen, 1),
             updated_at=datetime.now(timezone.utc).isoformat())
         temp = STATUS.with_suffix('.pending.json')
-        temp.write_text(json.dumps(value), encoding='utf-8'); temp.replace(STATUS)
+        temp.write_text(json.dumps(value), encoding='utf-8'); replace_status(temp,STATUS)
+        evidence=dict(value,endpoint_key=endpoint_key(target),last_success_at=last_success_at)
+        pending=readiness.with_suffix('.pending.json')
+        pending.write_text(json.dumps(evidence),encoding='utf-8');replace_status(pending,readiness)
     try:
         if STOP.exists() or CHILD_STOP.exists():
             raise RuntimeError('Existing stop markers require explicit operator review; not removed automatically.')
@@ -123,7 +148,7 @@ def run(since, *, test_database=False):
                             if stop_requested or STOP.exists(): break
                             time.sleep(1)
                         if stop_requested or STOP.exists(): break
-                    heartbeat_seen = None; offset = LOG.stat().st_size; tail = b''
+                    heartbeat_seen = None;last_success_at=None; offset = LOG.stat().st_size; tail = b''
                     child = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL,
                         stdout=output, stderr=subprocess.STDOUT,
                         creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
@@ -131,7 +156,8 @@ def run(since, *, test_database=False):
                     source.seek(offset); chunk = source.read(65536); offset = source.tell()
                 text = tail + chunk
                 lines = text.split(b'\n'); tail = lines.pop()[-1024:]
-                if any(b'Worker heartbeat games=' in line for line in lines): heartbeat_seen = time.monotonic()
+                if any(b'Worker heartbeat games=' in line for line in lines):
+                    heartbeat_seen = time.monotonic();last_success_at=datetime.now(timezone.utc).isoformat()
                 publish('RUNNING' if heartbeat_seen is not None else 'STARTING')
                 time.sleep(1)
         return 0
@@ -142,6 +168,7 @@ def run(since, *, test_database=False):
             except subprocess.TimeoutExpired:
                 forced = True; child.kill(); child.wait(timeout=10)
         publish('STOPPED')
+        target_lock.close()
         lock.close()
 
 

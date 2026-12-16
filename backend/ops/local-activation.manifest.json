@@ -1,0 +1,79 @@
+{
+  "status": "PREPARED",
+  "changes": {
+    "app/services/sports_route_policy.py": {
+      "before": null,
+      "after": "0bc6ac259d7f452a0d0defc749275d2c564e8ad89b8536d60e4c4b9688063a6d"
+    },
+    "app/services/worker_readiness.py": {
+      "before": null,
+      "after": "896c6b17a3875e71e5fba1109f38ea410145dc73af14ea9cb9283a75792f9bec"
+    },
+    "app/services/deployment_scope.py": {
+      "before": "2114540117a18a9f4ed731db82be9a1b201b9e0a1aa4026df729e4c1b00059bf",
+      "after": "13fcdea6c4ffa358e3ff0f9372c9ea3b1e219517c4ebb3076790da90467d1269"
+    },
+    "app/db/session.py": {
+      "before": "da6947f3a96023375cfc8e7450b804b36f29657d18c9ee0d5a1bedab9bfe1219",
+      "after": "8570209ed47086009e7df71f19ae5954c014103e2e84346180dda263fb96bde9"
+    },
+    "app/main.py": {
+      "before": "03e12773cad49c14f7378f76c7f329a2005345efebf6e21935954f73440927b4",
+      "after": "638cc1ebe22bec10d994cd040cfdeedef95dc3e34fe86892eb14fe46e4b43765"
+    },
+    "app/api/deployment.py": {
+      "before": "25e1205d0dd614fc8a86bcf57456e84732ae69b46e58c18d739ff353f711e3cb",
+      "after": "8517d097d3c937ef85dcc30c0b5ad0d673b7b934908acbb04a9a70a6be86577d"
+    },
+    "app/services/restrictions.py": {
+      "before": "29e50d2b6c80a380ebc04dc00e90edf3b9b45edf6c90ad1fda9d1d27a2bd3b48",
+      "after": "8c9a8f851c33a8fca876d31993d0b3294c8d34e4ca81d24501040fab4bdc2ea7"
+    },
+    "app/services/attendance.py": {
+      "before": "4a4341454be37d5a2dca78b9cc6e461e7715bf6258a6672cc743693f2f1a8a77",
+      "after": "5e0a5e4b24f334b15de0ef346866d9b5827194816f796d9de54850d53f57bdce"
+    },
+    "app/services/administration.py": {
+      "before": "4ab0fc121325484e97c1b03c03248d3f3a93d63b75051a752c3b9712f369960b",
+      "after": "0fad0ab8510fd276bd724601e907276fcacd55549fbb94fcd5146abfdb06b913"
+    },
+    "app/api/v1/admin.py": {
+      "before": "f78c586d3aed31f4c23fa5c7bc0d4f5e300de074dc1a70d362c01d4a914fa92e",
+      "after": "9a8ddf3b890a30a3731abc5ede774a8121a1dce5ef5fc106e55336b0c295d9ec"
+    },
+    "ops/supervise_worker.py": {
+      "before": "874ba3bc8f8ff4dd8dd4bea38b953f0dbb9588f73bec239551454611a9e85811",
+      "after": "ea1a17ece74cb7a3d6577f012500ac1a6f77ec8a63718cdc67148c1b9e9c322d"
+    },
+    "app/services/auth_service.py": {
+      "before": "1f924615d100c2ecb8b87d23d4de7d8f3f6e31fcd6703f51d3b1ad777047e523",
+      "after": "045c98074ed96b474f86718e1d97a8cf1701b8967ebb851cdea7bd6a69eed3b8"
+    },
+    "app/services/email_service.py": {
+      "before": "38d1bbcb6db90a189aaab92771b28c1480c109a16c27b5250a3a834fa1052906",
+      "after": "563cf2405265c90c070ed4009f21860aa811c4da2a6e10fbbc5dd31e4bdc6f5e"
+    },
+    "app/schemas/auth.py": {
+      "before": "06a549122e22acfe3b9e392bab15856d430ffed052c38774a2480f87e200e255",
+      "after": "f3909def9acfcc6c3a9eb64e862bbed1cba6fc533f7857dc57f129dc159cd782"
+    },
+    "app/api/v1/auth.py": {
+      "before": "96f816b51f927dc00f2199aef78711210c54878139cfd61bb0b55a351f2c7ba0",
+      "after": "1722d0929f52ed592386fe008224cb0faebbae9a6a39882d8040cc639c3ca144"
+    },
+    "../src/AuthPages.jsx": {
+      "before": "e82384b0085f24109f1bfa06194a221bec480b387cdefcc12308eb5587b5f269",
+      "after": "76f03493169438d981f60ed40dbe08ac9c4e3d52a798c3a117f8143cf93dfe2a"
+    }
+  },
+  "runtime_files": {
+    "ops/local_console.py": "ff97fb6f3f381c833424e0b9a6c4f2a0ba9d66b984d94c96ded1f110c1daeafc",
+    "ops/activate_local_policy.py": "90b7220710a4adf115e3ff35a292f60b9a96e017a02a2b2e40350a9165d9bdcc",
+    "ops/serve_local_api.py": "cbe7819690ce3dd0a945dc615105158f85ed783896fa2cca8593b763eb0cb804",
+    "ops/run_local_stack.py": "00250a420695d233e4157b223bd2f0051274d77467e9a6c68b71753ad2f7df2e",
+    "../start-local.mjs": "72b7ce485a25069a8e53e54716b622463010cb35c07b0bcf30a557b3ff3ec251",
+    "../stop-local.mjs": "b1c156df73205e23d2f9dd285fd8222798b46aad44db8dfb8be51da371edaff8",
+    "../open-local-verification.mjs": "aee442d69a4015f90b4971ceedbc030b696f9d9a12211f391b5f4a96c8bfb02b",
+    "../package.json": "8e7bb64c68f18d6877e8955bd7d1034fc318824f7a997e5b7f1c9cfa0d185a94"
+  }
+}

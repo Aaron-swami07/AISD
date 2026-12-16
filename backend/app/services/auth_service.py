@@ -142,47 +142,51 @@ class AuthService:
             db.rollback()
             raise
 
-        user_repo = UserRepository(db)
-        if user_repo.get_by_email(normalized_email) is not None:
-            raise DuplicateEmailError("An account with this email address already exists.")
-
-        now = _utc_now_seconds()
-        password_hash = hash_password(password)
-        user = user_repo.create(
-            full_name=full_name,
-            email=normalized_email,
-            password_hash=password_hash,
-            role=UserRole.STUDENT,
-            is_email_verified=False,
-            is_active=True,
-        )
-        db.flush()
-
-        raw_token = generate_verification_token()
-        token_repo = EmailVerificationRepository(db)
-        expires_minutes = settings.EMAIL_VERIFICATION_TOKEN_EXPIRE_MINUTES
-        token_record = token_repo.create(
-            user_id=user.id,
-            token_hash=hash_verification_token(raw_token),
-            delivery_status="PENDING",
-            expires_at=now + timedelta(minutes=expires_minutes),
-            created_at=now,
-        )
-        db.flush()
-
-        # Capture attributes before commit to avoid post-commit lazy SELECT refreshes.
-        user_id = user.id
-        user_email = user.email
-        user_full_name = user.full_name
-        token_id = token_record.id
-
         try:
+            user_repo = UserRepository(db)
+            if user_repo.get_by_email(normalized_email) is not None:
+                raise DuplicateEmailError("An account with this email address already exists.")
+
+            now = _utc_now_seconds()
+            password_hash = hash_password(password)
+            user = user_repo.create(
+                full_name=full_name,
+                email=normalized_email,
+                password_hash=password_hash,
+                role=UserRole.STUDENT,
+                is_email_verified=False,
+                is_active=True,
+            )
+            db.flush()
+
+            raw_token = generate_verification_token()
+            token_repo = EmailVerificationRepository(db)
+            expires_minutes = settings.EMAIL_VERIFICATION_TOKEN_EXPIRE_MINUTES
+            token_record = token_repo.create(
+                user_id=user.id,
+                token_hash=hash_verification_token(raw_token),
+                delivery_status="PENDING",
+                expires_at=now + timedelta(minutes=expires_minutes),
+                created_at=now,
+            )
+            db.flush()
+
+            # Capture attributes before commit to avoid post-commit lazy SELECT refreshes.
+            user_id = user.id
+            user_email = user.email
+            user_full_name = user.full_name
+            token_id = token_record.id
+
             db.commit()
-        except IntegrityError:
+
+        except IntegrityError as exc:
             db.rollback()
-            raise DuplicateEmailError(
-                "An account with this email address already exists."
-            ) from None
+            args=getattr(exc.orig,'args',())
+            import re
+            duplicate=(len(args)>1 and args[0]==1062 and isinstance(args[1],str)
+                and re.search(r"for key ['`](?:users\.)?uq_users_email['`]\s*$",args[1],re.I))
+            if not duplicate:raise
+            raise DuplicateEmailError("An account with this email address already exists.") from None
 
         verification_email_sent = True
         try:

@@ -11,6 +11,7 @@ import {createPortal} from 'react-dom';
 import {HashRouter,Routes,Route,Link,useNavigate,Navigate} from 'react-router-dom';
 import {current,logout} from './accounts.js';
 import './account.css';
+import './liquid-restore.css';
 
 const api=window.unisport,photos=api.photos;
 const icons={

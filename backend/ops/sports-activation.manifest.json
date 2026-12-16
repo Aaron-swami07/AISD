@@ -43,10 +43,10 @@
     },
     "ops/supervise_worker.py": {
       "current_sha256": "874ba3bc8f8ff4dd8dd4bea38b953f0dbb9588f73bec239551454611a9e85811",
-      "proposed_sha256": "dbb7778519024225d313268820e8e8fe0339484405bacb3fc8b3cac0bfa4b8d9"
+      "proposed_sha256": "ea1a17ece74cb7a3d6577f012500ac1a6f77ec8a63718cdc67148c1b9e9c322d"
     }
   },
-  "patch_sha256": "4d2b3cbca1f26bfcd4fe4a5a54e327c62702a2ced0f0c2a39b38ec0597f1c34d",
+  "patch_sha256": "2596a7f0b6ed2200d9a5fdcdb6fe00aa9d4f5a4443cf41099b83a1651c02575a",
   "database_connections": 0,
   "activation": false
 }

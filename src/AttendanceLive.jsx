@@ -6,6 +6,7 @@ import {mergeRows,isCoordinator} from './operations-api.mjs';
 import {createAttendanceClient,attendanceCommand,remainingDisputeSeconds,visibleCaseActions,caseStage,witnessCanSubmit} from './attendance-api.mjs';
 import './campus.css';
 import './operations.css';
+import {CampusHeader} from './LiquidUI.jsx';
 const api=createAttendanceClient(auth),games=createGamesClient(auth);
 export function AttendanceFailure({error,retry}){
  return <div className="authStatus" role="alert"><strong>{error.status===503?'Attendance and case services are currently unavailable. ':''}</strong>{error.message}<p>No change was saved by opening this view.</p><button className="outline" onClick={retry}>Refresh availability</button></div>;
@@ -132,5 +133,5 @@ export function AttendancePages({user,Brand}){
  const {id}=useParams();
  useLayoutEffect(()=>{window.unisport.setPage(false);document.title='Attendance cases · UniSport AI';window.scrollTo(0,0);},[id]);
  if(!user)return <Navigate to="/login" replace/>;
- return <div className="campus liveCampus liveOperations"><div className="campusBar"><Brand/><nav className="tabs"><Link to="/dashboard">Dashboard</Link><Link to="/notifications">Inbox</Link><Link to="/cases">My cases</Link></nav><Link to="/profile" className="initials" aria-label="Your profile">{user.name[0]}</Link></div><div className="campusContent ops"><div className="pageHead"><div><h1>{id?'Case details':'My attendance cases'}<em>.</em></h1><p className="subhead">Private reports, responses and coordinator decisions · IST</p></div>{isCoordinator(user)&&<Link className="outline" to="/coordinator">Coordinator queues</Link>}</div>{id?<CaseDetail key={id+user.id} id={id} user={user}/>:<CasesPanel/>}<div className="campusFoot"><Link to="/lobbies">Discover lobbies ↗</Link></div></div></div>;
+ return <div className="campus liveCampus liveOperations liquidCampus"><CampusHeader {...{user,Brand}} active="cases"/><div className="campusContent ops"><div className="pageHead"><div><h1>{id?'Case details':'My attendance cases'}<em>.</em></h1><p className="subhead">Private reports, responses and coordinator decisions · IST</p></div>{isCoordinator(user)&&<Link className="outline" to="/coordinator">Coordinator queues</Link>}</div>{id?<CaseDetail key={id+user.id} id={id} user={user}/>:<CasesPanel/>}<div className="campusFoot"><Link to="/lobbies">Discover lobbies ↗</Link></div></div></div>;
 }

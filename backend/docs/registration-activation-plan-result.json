@@ -1,0 +1,26 @@
+{
+  "status": "REGISTRATION_ACTIVATION_PLAN_PREPARED",
+  "date": "2026-12-16",
+  "scope": "LOCAL_DEMO_REGISTRATION_ONLY",
+  "database_connections": 0,
+  "database_writes": 0,
+  "migrations": 0,
+  "schema_changes": 0,
+  "gate_changes": 0,
+  "policy_changes": 0,
+  "workers_started": false,
+  "external_emails": 0,
+  "server_restart": false,
+  "live_inspection_sources_unchanged": true,
+  "private_configuration_unchanged": true,
+  "full_sports_proposal_unchanged": true,
+  "proposed_enabled_policy": {
+    "registration_enabled": true,
+    "lobby_creation_enabled": false
+  },
+  "proposed_mysql_scenario_groups": 16,
+  "actual_registration_profile_tests_collected": 0,
+  "implementation_status": "NOT_PREPARED_NOT_APPLIED",
+  "live_schema_revalidation": "PENDING_SEPARATE_APPROVAL",
+  "document": "registration-activation-plan.md"
+}

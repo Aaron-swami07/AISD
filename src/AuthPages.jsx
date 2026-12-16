@@ -27,7 +27,7 @@ export function Account({mode,user,onUser,Gallery}){
   show(err);if(Object.keys(err).length){document.getElementById(Object.keys(err)[0])?.focus();return;}
   wait(true);
   try{
-   if(reg){const result=await auth.register(details);nav('/verify-email',{replace:true,state:{email:details.email,sent:result.verification_email_sent}});}
+   if(reg){const result=await auth.register(details);nav('/verify-email',{replace:true,state:{email:details.email,sent:result.verification_email_sent,deliveryMode:result.delivery_mode}});}
    else{const account=await auth.login(details);onUser(account);nav(homeFor(account),{replace:true});}
   }catch(error){show({...error.fields,form:error.message});}
   finally{wait(false);set(s=>({...s,password:'',confirm:''}));}
@@ -41,7 +41,7 @@ export function Account({mode,user,onUser,Gallery}){
 export function Verification({initialToken,Gallery}){
  const location=useLocation();
  const [details,set]=useState({token:initialToken,email:location.state?.email||''}),[busy,wait]=useState(false),[errors,show]=useState({}),[done,finish]=useState(false);
- const [message,tell]=useState(location.state?.sent===false?'Your account was created, but the email could not be delivered. Request a new link below.':location.state?.sent?'Your account was created. Check your university inbox and open the latest verification link.':'Open your latest email link, or paste its verification token below.');
+ const [message,tell]=useState(location.state?.sent===false?'Your account was created, but the email could not be delivered. Request a new link below.':location.state?.sent?(location.state?.deliveryMode==='console'?'Your account was created. Ask the local demo operator for your verification link. External email is disabled.':'Your account was created. Check your university inbox and open the latest verification link.'):'Open your latest email link, or paste its verification token below.');
  const change=(k,v)=>{set(s=>({...s,[k]:v}));show({})};
  async function submit(e,resend=false){
   e.preventDefault();if(busy)return;

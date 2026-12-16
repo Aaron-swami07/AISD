@@ -1,0 +1,68 @@
+{
+  "status": "READY",
+  "game_id": "ffa93c25-9c8b-4907-84e0-e73cd1586e0a",
+  "created_http_status": 201,
+  "scheduled_start_at": "2026-12-19T08:30:00Z",
+  "confirmed": 1,
+  "target": 2,
+  "discovery": true,
+  "detail_panels": true,
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sports",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/games/slots",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/games",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/games/ffa93c25-9c8b-4907-84e0-e73cd1586e0a/waitlist/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/games/ffa93c25-9c8b-4907-84e0-e73cd1586e0a/ownership",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/games/ffa93c25-9c8b-4907-84e0-e73cd1586e0a",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/games",
+      "status": 200
+    }
+  ],
+  "date": "2026-12-16",
+  "target_database": "unisport_ai",
+  "actor": "existing synthetic Demo Sports Host 1",
+  "real_student_account_changed_by_acceptance": false,
+  "frontend_tests_passed": 107,
+  "frontend_build": "PASSED",
+  "migrations": 0,
+  "schema_changes": 0,
+  "external_emails": 0,
+  "automatic_timetable_loading": true,
+  "booking_lead_time_rule_preserved": true
+}

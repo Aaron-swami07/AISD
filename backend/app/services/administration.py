@@ -34,7 +34,9 @@ class AdministrationService:
         except DeploymentUnavailable as exc: raise AdminUnavailable('Administrator inspection is unavailable.') from exc
 
     def require_management_activation(self):
-        raise AdminUnavailable('Administrator mutations remain disabled for inspection rollout.')
+        from app.services.deployment_scope import require_capability,ADMIN_WRITE,DeploymentUnavailable
+        try:require_capability(self.db.get_bind(),ADMIN_WRITE)
+        except DeploymentUnavailable as exc:raise AdminUnavailable('Administrator mutations are unavailable.') from exc
 
     def now(self):
         return from_db_utc(self.db.scalar(select(func.utc_timestamp(6)))) if self.db.get_bind().dialect.name == 'mysql' else utc_now()

@@ -454,7 +454,7 @@
 +                configuration=writable, administrative_audit=readable, settings_read=readable, audit_read=readable)
 --- a/backend/ops/supervise_worker.py
 +++ b/backend/ops/supervise_worker.py
-@@ -100,6 +100,19 @@
+@@ -100,13 +100,38 @@
          stop_requested = True
      for name in (signal.SIGINT, signal.SIGTERM): signal.signal(name, request_stop)
      heartbeat_seen = None; offset = 0; tail = b''
@@ -471,20 +471,30 @@
 +    target_lock.seek(0);target_lock.write(b'0');target_lock.flush();target_lock.seek(0)
 +    msvcrt.locking(target_lock.fileno(),msvcrt.LK_NBLCK,1)
 +    last_success_at=None
++    def replace_status(pending,target):
++        # Windows readers can briefly hold a file without delete-sharing.
++        # Retry only transient access denial; permanent publication failure
++        # still stops supervision and the API's age/PID checks fail closed.
++        for attempt in range(12):
++            try:pending.replace(target);return
++            except PermissionError:
++                if attempt==11:raise
++                time.sleep(.025)
      def publish(state):
          value = dict(state=state, supervisor_pid=os.getpid(), worker_pid=child.pid if child else None,
              restarts=restarts, forced_shutdown=forced, transport='disabled',
-@@ -107,6 +120,9 @@
+             heartbeat_age_seconds=None if heartbeat_seen is None else round(time.monotonic()-heartbeat_seen, 1),
              updated_at=datetime.now(timezone.utc).isoformat())
          temp = STATUS.with_suffix('.pending.json')
-         temp.write_text(json.dumps(value), encoding='utf-8'); temp.replace(STATUS)
+-        temp.write_text(json.dumps(value), encoding='utf-8'); temp.replace(STATUS)
++        temp.write_text(json.dumps(value), encoding='utf-8'); replace_status(temp,STATUS)
 +        evidence=dict(value,endpoint_key=endpoint_key(target),last_success_at=last_success_at)
 +        pending=readiness.with_suffix('.pending.json')
-+        pending.write_text(json.dumps(evidence),encoding='utf-8');pending.replace(readiness)
++        pending.write_text(json.dumps(evidence),encoding='utf-8');replace_status(pending,readiness)
      try:
          if STOP.exists() or CHILD_STOP.exists():
              raise RuntimeError('Existing stop markers require explicit operator review; not removed automatically.')
-@@ -123,7 +139,7 @@
+@@ -123,7 +148,7 @@
                              if stop_requested or STOP.exists(): break
                              time.sleep(1)
                          if stop_requested or STOP.exists(): break
@@ -493,7 +503,7 @@
                      child = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL,
                          stdout=output, stderr=subprocess.STDOUT,
                          creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
-@@ -131,7 +147,8 @@
+@@ -131,7 +156,8 @@
                      source.seek(offset); chunk = source.read(65536); offset = source.tell()
                  text = tail + chunk
                  lines = text.split(b'\n'); tail = lines.pop()[-1024:]
@@ -503,7 +513,7 @@
                  publish('RUNNING' if heartbeat_seen is not None else 'STARTING')
                  time.sleep(1)
          return 0
-@@ -142,6 +159,7 @@
+@@ -142,6 +168,7 @@
              except subprocess.TimeoutExpired:
                  forced = True; child.kill(); child.wait(timeout=10)
          publish('STOPPED')

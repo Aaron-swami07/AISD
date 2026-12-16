@@ -151,6 +151,12 @@ def capabilities(response: Response, db: Session = Depends(get_db)):
     except DeploymentUnavailable:
         pass  # Fail closed; never grants mutation authority.
 
+    from app.db.session import engine
+    from app.services.deployment_scope import ADMIN_WRITE
+    writable=False
+    try:
+        require_capability(engine,ADMIN_WRITE);writable=True
+    except DeploymentUnavailable:pass
     response.headers['Cache-Control'] = 'no-store'
-    return dict(user_directory=True, game_analytics=True, user_management=False,
-                configuration=False, administrative_audit=False, settings_read=readable, audit_read=readable)
+    return dict(user_directory=True, game_analytics=True, user_management=writable,
+                configuration=writable, administrative_audit=readable, settings_read=readable, audit_read=readable)

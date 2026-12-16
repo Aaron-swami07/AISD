@@ -1,0 +1,23 @@
+{
+  "tests_run": 35,
+  "errors": [],
+  "failures": [],
+  "skips": 0,
+  "baseline_restored": true,
+  "waiver_database_diagnostics": [],
+  "prospective_source_sha256": "eae6249896150d66a1bf98acc1732f639225efc60ce8791a95dc13b696411c1a",
+  "exact_patch_sha256": "adf08e0a88077ddb63eb7e9a8823b765ab0f142d90384c426e43c29186a58a7a",
+  "normalized_patch_sha256": "2596a7f0b6ed2200d9a5fdcdb6fe00aa9d4f5a4443cf41099b83a1651c02575a",
+  "application_access": false,
+  "source_patch_applied": false,
+  "migrations": 0,
+  "schema_changes": 0,
+  "workers_started": true,
+  "external_emails": 0,
+  "application_activation": false,
+  "transport": "IN_PROCESS_HTTP_ACTUAL_PROSPECTIVE_APP",
+  "independent_read_only_postcheck": "passed",
+  "test_supervisors_cleanly_stopped": 16,
+  "controlled_restarts": 1,
+  "offline_checks_passed": 71
+}

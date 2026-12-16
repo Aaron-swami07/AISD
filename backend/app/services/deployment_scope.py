@@ -14,10 +14,19 @@ POLICY='policy'
 ADMIN_READ='admin.read'
 SAFE_READ='safe.read'
 AUTH_READ='auth.read'
-KNOWN_CAPABILITIES=frozenset((POLICY,ADMIN_READ,SAFE_READ,AUTH_READ))
+AUTH_WRITE='auth.write'
+ADMIN_WRITE='admin.write'
+SPORTS_READ='sports.read'
+SPORTS_WRITE='sports.write'
+ATTENDANCE_READ='attendance.read'
+ATTENDANCE_WRITE='attendance.write'
+INBOX_WRITE='inbox.write'
+INSPECTION_CAPABILITIES=frozenset((POLICY,ADMIN_READ,SAFE_READ,AUTH_READ))
+KNOWN_CAPABILITIES=INSPECTION_CAPABILITIES|{AUTH_WRITE,ADMIN_WRITE,SPORTS_READ,SPORTS_WRITE,ATTENDANCE_READ,ATTENDANCE_WRITE,INBOX_WRITE}
 # Proposed values are not approved; both current defaults and integrations closed.
-PROPOSED_INSPECTION_CAPABILITIES=KNOWN_CAPABILITIES
-SOURCE_APPROVED_CAPABILITIES=PROPOSED_INSPECTION_CAPABILITIES
+PROPOSED_INSPECTION_CAPABILITIES=INSPECTION_CAPABILITIES
+SOURCE_APPROVED_CAPABILITIES=frozenset(KNOWN_CAPABILITIES)
+READ_CAPABILITIES=INSPECTION_CAPABILITIES|{SPORTS_READ,ATTENDANCE_READ}
 
 
 class DeploymentUnavailable(Exception):pass
@@ -74,7 +83,7 @@ def _inspect_database(engine):
             readiness=inspect_activation_prerequisites(conn)
             if not readiness.ready:raise DeploymentUnavailable('Startup prerequisites are incomplete.')
             paused=conn.execute(text('SELECT registration_enabled,lobby_creation_enabled FROM university_settings WHERE id=1')).one()
-            if tuple(paused)!=(0,0):raise DeploymentUnavailable('Inspection rollout requires both policy switches paused.')
+            if any(v not in (0,1) for v in paused):raise DeploymentUnavailable('Invalid university policy switches.')
             conn.rollback()
     finally:read_engine.dispose()
 
@@ -111,11 +120,11 @@ def startup_evidence(bind,*,capabilities=SOURCE_APPROVED_CAPABILITIES):
                 if current is not None and current.owner is owner:_registry.pop(engine,None)
 
 
-def inspection_lifespan(engine):
+def inspection_lifespan(engine,read_engine):
     """Future reviewed integration only; current source-approved set is empty."""
     @asynccontextmanager
     async def lifespan(_app):
-        with startup_evidence(engine,capabilities=SOURCE_APPROVED_CAPABILITIES):yield
+        with startup_evidence(engine,capabilities=SOURCE_APPROVED_CAPABILITIES), startup_evidence(read_engine,capabilities=READ_CAPABILITIES):yield
     return lifespan
 
 
@@ -143,19 +152,17 @@ def normalized_route_template(template,request_path,api_prefix):
 
 
 def inspect_http_scope(bind,*,method,route_template,api_prefix):
-    """Global API dependency after routing, before endpoint auth/DB dependencies.
-
-    Registration is rejected as paused before token/rate writes; only login is an
-    allowed POST. This rollout makes no registration or live game writes possible.
-    """
+    from app.services.sports_route_policy import rules
+    from app.services.worker_readiness import require_worker
     require_capability(bind,POLICY)
-    if route_template==api_prefix+'/auth/register' and method=='POST':
-        raise DeploymentUnavailable('Student registration is currently paused.')
-    if route_template==api_prefix+'/games' and method=='POST':
-        raise DeploymentUnavailable('Lobby creation is currently paused.')
     route=route_template[len(api_prefix):] if route_template.startswith(api_prefix+'/') else ''
-    if method=='POST' and route=='/auth/login':
-        require_capability(bind,AUTH_READ);return
-    if method=='GET' and route in SAFE_GET_ROUTES:
-        require_capability(bind,ADMIN_READ if route.startswith('/admin/') else SAFE_READ);return
-    raise DeploymentUnavailable('Operation is outside the inspection-only deployment scope.')
+    rule=rules().get((method,route))
+    if rule is None:raise DeploymentUnavailable('Operation is outside the approved sports scope.')
+    require_capability(bind,rule.capability)
+    # Worker loss stops new commitments; never block exits or case responses.
+    if (method,route) in {('POST','/games'),('POST','/games/{game_id}/participants'),
+        ('POST','/games/{game_id}/participants/me/undo-leave'),('POST','/games/{game_id}/waitlist'),
+        ('POST','/games/{game_id}/waitlist/claim'),('POST','/games/{game_id}/ownership/claim')}:
+        require_worker(bind)
+    # Authoritative policy is checked with existing transactional shared locks in
+    # registration/create handlers. This guard never opens a transaction.

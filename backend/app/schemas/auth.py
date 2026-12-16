@@ -57,6 +57,7 @@ class StudentRegisterResponse(BaseModel):
 
     user: UserPublicResponse
     verification_email_sent: bool
+    delivery_mode: str = "smtp"
     message: str
 
 

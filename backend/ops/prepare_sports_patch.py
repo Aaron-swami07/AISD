@@ -121,6 +121,18 @@ def proposed_sources():
         "                    heartbeat_seen = None;last_success_at=None; offset = LOG.stat().st_size; tail = b''")
     source=replace(source,"                if any(b'Worker heartbeat games=' in line for line in lines): heartbeat_seen = time.monotonic()",
         "                if any(b'Worker heartbeat games=' in line for line in lines):\n                    heartbeat_seen = time.monotonic();last_success_at=datetime.now(timezone.utc).isoformat()")
+    source=replace(source,'    def publish(state):', '''    def replace_status(pending,target):
+        # Windows readers can briefly hold a file without delete-sharing.
+        # Retry only transient access denial; permanent publication failure
+        # still stops supervision and the API's age/PID checks fail closed.
+        for attempt in range(12):
+            try:pending.replace(target);return
+            except PermissionError:
+                if attempt==11:raise
+                time.sleep(.025)
+    def publish(state):''')
+    source=replace(source,'temp.replace(STATUS)','replace_status(temp,STATUS)')
+    source=replace(source,'pending.replace(readiness)','replace_status(pending,readiness)')
     result[path]=replace(source,"        lock.close()","        target_lock.close()\n        lock.close()")
     for value in result.values():ast.parse(value)
     return result

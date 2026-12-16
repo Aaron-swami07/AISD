@@ -12,8 +12,12 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "dev": "vite",
-    "start": "vite",
+    "dev": "node start-local.mjs",
+    "start": "node start-local.mjs",
+    "dev:all": "node start-local.mjs",
+    "dev:frontend": "vite",
+    "local:stop": "node stop-local.mjs",
+    "verify:local": "node open-local-verification.mjs",
     "preview": "vite preview",
     "test": "node --test test/*.test.mjs",
     "dev:test": "node dev-test.mjs"

@@ -1,0 +1,17 @@
+# Optional candidate; not selected by the existing Railway API Dockerfile.
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+COPY requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && useradd --create-home --uid 10001 unisport \
+    && mkdir -p /app/.local-ops/setup \
+    && chown -R unisport:unisport /app/.local-ops \
+    && chmod 700 /app/.local-ops /app/.local-ops/setup
+COPY --chown=unisport:unisport app ./app
+COPY --chown=unisport:unisport alembic ./alembic
+COPY --chown=unisport:unisport alembic.ini ./alembic.ini
+COPY --chown=unisport:unisport ops ./ops
+USER unisport
+# Deliberately plan-only. Activation requires an explicit start-command override.
+CMD ["python", "-B", "-m", "ops.railway_runtime"]

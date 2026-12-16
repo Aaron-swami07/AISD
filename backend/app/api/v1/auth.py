@@ -94,6 +94,7 @@ def register_student(
     return StudentRegisterResponse(
         user=UserPublicResponse.model_validate(result.user),
         verification_email_sent=result.verification_email_sent,
+        delivery_mode=settings.EMAIL_DELIVERY_MODE,
         message=message,
     )
 

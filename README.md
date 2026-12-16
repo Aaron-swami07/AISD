@@ -1,5 +1,34 @@
 # UniSport AI
 
+## Current local status — 16 December 2026
+
+The Sunday Liquid Glass appearance has been restored around the connected pages:
+photo-led cards, glass panels, compact booking forms and responsive navigation.
+The current API integrations and backend remain in place. See
+[the design restoration record](DESIGN-RESTORATION.md).
+
+Registration and lobby creation are enabled at campus settings version 2. The
+student UI now enables creation and joining, retaining all server eligibility,
+capacity, scheduling and restriction checks. Four clearly labelled, persisted
+demo lobbies are available on 18–19 December using synthetic hosts. Real API
+creation returned 201 and joining returned 200; a repeat seed performed no writes.
+The schema remains at `f80801000001`; no migrations or external emails were used.
+
+Run `npm run dev` and open [the local app](http://127.0.0.1:5173/). New accounts
+still require normal console-mode email verification. See
+[LOCAL-RUN.md](LOCAL-RUN.md) for verification, demo dates and operational limits.
+Waitlist/seat/ownership claims and Undo Leave retain their existing UI gates.
+
+The notes below record earlier milestones; their paused/unapplied status describes
+those earlier checkpoints. The current local status above supersedes those claims.
+
+The manual creation form loads the campus timetable automatically, filters the
+four-hour booking cutoff and checks consecutive extension slots. A live check
+through its actual frontend clients returned 201 and successful discovery/detail
+reads; see [the manual-client acceptance record](backend/docs/manual-lobby-client-acceptance.json).
+
+## Earlier implementation and acceptance notes
+
 The scoped activation review patch passed twelve owner-approved MySQL/HTTP tests
 on 15 December 2026 after correcting a nested route-prefix mismatch. All 113
 offline checks passed; scoped cleanup restored the test baseline. The patch is

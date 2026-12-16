@@ -1,0 +1,12 @@
+backend/
+.git/
+.env
+.env.*
+**/.local-ops/
+**/.venv/
+**/*.log
+**/*.sql
+**/*.zip
+test/
+node_modules/
+dist/

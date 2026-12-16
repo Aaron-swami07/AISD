@@ -1,0 +1,12 @@
+**/.env
+**/.env.*
+**/.local-ops
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.log
+**/*.sql
+**/*.zip
+tests
+docs
+.git

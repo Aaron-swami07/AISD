@@ -9,6 +9,9 @@ import AdminLive from '../src/AdminLive.jsx';
 import {AdminCommandDialog} from '../src/AdminPanels.jsx';
 import StudentCommitments from '../src/StudentCommitments.jsx';
 import '../src/campus.css';
+import StudentPages from '../src/StudentPages.jsx';
+import {LobbyCreate,LobbyDetails} from '../src/LobbyLive.jsx';
+import '../src/liquid-restore.css';
 const caseId='22222222-2222-4222-8222-222222222222',gameId='11111111-1111-4111-8111-111111111111';
 const originalFetch=window.fetch.bind(window);
 window.fetch=(input,options)=>{
@@ -29,6 +32,7 @@ function WitnessPreview(){
 }
 function Preview(){
  const location=useLocation(),user={id:'visual-user',name:'Aarav Sharma',email:'aarav.visual@kletech.ac.in',role:location.pathname.startsWith('/admin')?'ADMINISTRATOR':location.pathname.startsWith('/coordinator')?'SPORTS_COORDINATOR':'STUDENT'};
+ if(['/dashboard','/lobbies','/games','/create'].includes(location.pathname)||location.pathname.startsWith('/lobby/'))return <><div className="visualBanner"><strong>DESIGN CHECK · Isolated visual fixtures</strong><span>No database or email connection. All writes are rejected. This entry is excluded from the application build.</span><nav>{['dashboard','lobbies','games','create','coordinator','notifications','admin'].map(path=><Link key={path} to={'/'+path}>{path}</Link>)}<Link to={'/lobby/'+gameId}>lobby details</Link></nav></div><Routes>{['dashboard','lobbies','games'].map(page=><Route key={page} path={'/'+page} element={<StudentPages key={page+location.search} {...{user,Brand,page}}/>}/>)}<Route path="/create" element={<LobbyCreate {...{user,Brand}}/>}/><Route path="/lobby/:id" element={<LobbyDetails {...{user,Brand}}/>}/></Routes></>;
  if(location.pathname==='/student')return <StudentPreview user={user}/>;
  if(location.pathname==='/witness'||location.pathname==='/witness-dialog')return <WitnessPreview/>;
  if(location.pathname.startsWith('/admin'))return <><div className="visualBanner"><strong>VISUAL FIXTURES · No live data</strong><span>No database connection. All writes blocked. Populated settings/audit are simulated only.</span><nav><Link to="/admin">Admin gates</Link><Link to="/admin?state=populated">Populated admin</Link><Link to="/admin-access">Disabled access dialog</Link><Link to="/admin-settings">Disabled settings dialog</Link></nav></div>{location.pathname==='/admin-access'||location.pathname==='/admin-settings'?<div className="campus liveCampus liveOperations admin"><AdminCommandDialog kind={location.pathname==='/admin-access'?'access':'settings'} row={location.pathname==='/admin-access'?{id:'visual-student',full_name:'Ananya Krishnamurthy',role:'STUDENT',is_active:true}:null} available={false} onClose={()=>{window.location.hash='/admin';}} onSaved={()=>{throw Error('No visual fixture writes');}}/></div>:<AdminLive key={location.search} {...{user,Brand}}/>}</>;

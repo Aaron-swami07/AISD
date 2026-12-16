@@ -1,5 +1,92 @@
 # Completion phase — 15 December 2026
 
+## Local activation verified complete — 16 December 2026
+
+The owner entered the original Administrator password locally and the normal
+settings service completed its audited change. Independent server-enforced
+read-only verification confirmed registration_enabled=true,
+lobby_creation_enabled=true and settings version 2. The audit has the expected
+false/false version-1 before state and true/true version-2 after state, attributed
+to an active verified Administrator. Campus name and announcement are preserved.
+
+Frontend, API and supervised lifecycle worker are healthy. The schema still
+matches all 31 tables at f80801000001; no migration/schema change occurred.
+This verification created no accounts/games and wrote no database records;
+credentials/tokens were not printed. The earlier invalid-credentials attempt and
+pending-input notes below are history, superseded by this successful result.
+See [current activation evidence](local-activation-result.json).
+
+Students can now use `http://127.0.0.1:5173/#/register`. Verification remains a
+supervised local demo: the operator runs `npm run verify:local` and completes the
+latest link in the browser. No external email or outbox email simulation is
+activated. `npm run dev` starts the frontend/API/worker together. This activates
+the local application; physical-device/full browser matrix, OS service auto-start
+and public deployment operations are not certified by this settings check.
+
+## Current activation checkpoint: services healthy, Administrator login required
+
+Live existing Student login, protected profile and sports catalog through the
+frontend proxy returned 200. The local policy attempt returned InvalidCredentialsError,
+so that attempt did not alter settings. A fresh password prompt was opened for
+manual entry of the existing Administrator credentials. Do not bypass or reset
+that password, infer that campus switches are enabled, or retry a password from
+another account. The public result records AUTHENTICATION_REQUIRED; source/API/
+frontend/worker activation is ready, but signup and lobby policy unpause await a
+successful locally authenticated command and read-only result verification.
+
+## Full local source activated; campus unpause awaits local Administrator — 16 December 2026
+
+The owner requested full activation. The revised 15-backend-file/one-frontend-file
+candidate passed all 35 actual-source MySQL/HTTP cases, 71 offline checks and all
+99 frontend tests/build. The first auth run exposed a quota fixture/cleanup issue;
+a subsequent restart stopped early. Both stopped reports are retained. Bounded
+Windows publication retries were added, and the final combined run passed with
+full cleanup, independent read-only verification and all test processes exited.
+
+A fresh protected application export was retained alongside older backups. The
+current export's checksum/completion was verified; the prior isolated recovery
+passed, but the new export was not restored again. Read-only schema/legacy audit
+passed at f80801000001, all 31 tables with zero model diffs or orphaned FKs. No
+migration or schema change was needed. Applying the source preserved all 31
+application definitions/counts/fingerprints before worker startup.
+
+The accepted bundle is now applied, with private source rollback receipt. The
+frontend, API and lifecycle supervisor/worker are running through the new single
+`npm run dev` launcher. Worker readiness/heartbeat, API and proxy health passed.
+The worker generated timetable rows only; existing application records/schema
+and private environment remained unchanged at post-start comparison. Source
+gates now admit reviewed operations; current campus policy still governs signup
+and lobby creation. No external email or outbox delivery simulation is enabled.
+
+The existing Administrator must authenticate locally for the final audited switch
+change. The window “UniSport - activate local application - Administrator password”
+was opened; both switches were false/version 1 at the last read-only observation.
+Do not claim signup/creation enabled until its result and stored policy are
+verified. This password is not sent to chat, saved, reset or bypassed. The helper
+retains campus text and uses the current version/role checks plus SETTINGS_CHANGED
+audit. See [current rollout evidence](local-activation-result.json).
+
+Local verification now uses owner-only receipts without console/API token output.
+The operator runs `npm run verify:local` to open a verification link on this
+computer. This is supervised local/demo verification, not real remote mailbox
+ownership proof. Optional SMTP remains available but unconfigured for sending.
+The worker is supervised while the local launcher is running, not installed as a
+Windows service. Public deployment, OS auto-start, log rotation/monitoring and the
+uncompleted page/viewport matrix remain separate acceptance/operational work.
+See [local running instructions](../../LOCAL-RUN.md).
+
+## Registration-only activation plan prepared — 16 December 2026
+
+A separate local/demo signup plan preserves lobby=false and all sports gates.
+It proposes exact auth-write routes with separate read/command pools, profile-aware
+startup, protected console verification, duplicate-signup conflict coverage and
+an authenticated versioned/audited local policy command. Source application and
+registration unpause are distinct approval steps. Sixteen MySQL scenario groups
+and frontend acceptance are proposed, not collected or run. No database connection,
+write, migration, gate/switch change, restart, worker or email occurred; live
+source/configuration hashes and the existing sports proposal match. See
+[the concrete plan, findings and rollback](registration-activation-plan.md).
+
 ## Targeted remaining checks executed; cleanup verified — 16 December 2026
 
 Owner-approved browser execution passed independent-session deactivation and
